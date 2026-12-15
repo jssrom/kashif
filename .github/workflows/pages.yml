@@ -27,3 +27,9 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # GitHub sometimes fails the first deploy right after the upload; wait and try once more
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
