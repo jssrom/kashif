@@ -81,6 +81,7 @@
     const r = Kashif.check(text, { source });
     const [title, sub] = I18N[lang].levels[r.level];
     $("verdict").className = "verdict " + r.level;
+    result.className = "result lvl-" + r.level;
     $("vIcon").textContent = ICONS[r.level];
     $("vTitle").textContent = title;
     $("vSub").textContent = sub;
