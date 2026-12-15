@@ -157,12 +157,14 @@ mark{border-radius:4px;padding:1px 2px;color:inherit}
 .wrong svg{color:var(--muted)}
 .note{display:flex;gap:8px;font-size:0.824rem;color:var(--muted);margin:2px 4px 0;line-height:1.6}
 .note svg{flex:none;margin-top:3px}
+.trunc{margin:.6rem 0 0;padding:.55rem .8rem;border-radius:10px;background:rgba(180,120,0,.12);font-size:.88rem}
 </style>
   <section class="result" id="result" hidden aria-live="polite">
     <div class="verdict" id="verdict">
       <div class="ic" id="vIcon" aria-hidden="true">!</div>
       <div><h2 id="vTitle"></h2><p id="vSub"></p></div>
     </div>
+    <p class="trunc" id="truncNote" hidden></p>
     <div class="uwarn" id="uWarn" hidden role="alert">
       <div class="uwt"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b id="uwTitle"></b></div>
       <p id="uwBody"></p>

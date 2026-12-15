@@ -1159,6 +1159,17 @@
 };
   Object.keys(ADD5).forEach(function (lang) { Object.assign(I18N[lang].ui, ADD5[lang]); });
 
+  // v0.6: very long messages are checked up to a limit
+  var ADD6 = {
+    ar: { truncated: "الرسالة طويلة جدًا، فحصنا أول {n} حرف فقط. الصق الجزء المشكوك فيه وحده لفحص أدق." },
+    en: { truncated: "This message is very long; only the first {n} characters were checked. Paste just the suspicious part for a closer check." },
+    ur: { truncated: "یہ پیغام بہت لمبا ہے؛ صرف پہلے {n} حروف جانچے گئے۔ بہتر جانچ کے لیے صرف مشکوک حصہ پیسٹ کریں۔" },
+    hi: { truncated: "यह संदेश बहुत लंबा है; केवल पहले {n} अक्षर जाँचे गए। बेहतर जाँच के लिए सिर्फ़ संदिग्ध हिस्सा पेस्ट करें।" },
+    tl: { truncated: "Napakahaba ng mensaheng ito; ang unang {n} character lang ang nasuri. I-paste lang ang kahina-hinalang bahagi para mas masuri." },
+    bn: { truncated: "বার্তাটি খুব লম্বা; শুধু প্রথম {n}টি অক্ষর পরীক্ষা করা হয়েছে। ভালোভাবে পরীক্ষার জন্য শুধু সন্দেহজনক অংশটি পেস্ট করুন।" }
+  };
+  Object.keys(ADD6).forEach(function (lang) { Object.assign(I18N[lang].ui, ADD6[lang]); });
+
   var LANGS = ["ar", "en", "ur", "hi", "tl", "bn"];
 
   // Site names and words are wrapped in a left-to-right isolate so they stay readable inside Arabic or Urdu text

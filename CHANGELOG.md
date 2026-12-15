@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.0 — 2026-12
+Security hardening.
+
+- **Freeze fix (ReDoS):** a crafted message (for example a 6000-character link) could make the old link and
+  mixed-script patterns backtrack for over a minute. Link finding now splits the text into tokens first and tests each
+  one with an anchored pattern, so time grows only with the length of the message (worst case about 20 ms).
+  Messages longer than 5000 characters are checked up to that length, with a note in the app.
+  `tests/fuzz.test.js` keeps 20 crafted inputs under a time limit.
+- **Evasion fixes:** invisible characters (word joiner, soft hyphen, variation selectors and more), emoji or line
+  breaks between words, extra spaces, letters split by dots (ح.س.ا.ب), Cyrillic/Greek look-alike letters and
+  Arabic-Indic digits inside links no longer hide a scam. `tests/evasion.test.js` applies 13 hiding tricks to every
+  scam in the corpus: all 199 are still caught after each one, with no new false alarms.
+- **Supply chain:** every GitHub Action is pinned to a full commit SHA, with the smallest permissions each job needs
+  (the Android release step is the only one that can write). CodeQL scans JavaScript, Java and the workflows weekly.
+  Dependabot proposes Action updates.
+- **Vendored files checked:** `vendor/CHECKSUMS.sha256` lists every library, language file and font; CI checks it
+  and `scripts/verify-vendor.sh` compares each file with the original npm release. The Android test build has a
+  `.sha256` file next to it.
+
 ## 0.5.0 — 2026-12
 iPhone and Android.
 

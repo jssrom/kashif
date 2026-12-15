@@ -97,6 +97,11 @@
     $("vTitle").textContent = title;
     $("vSub").textContent = sub;
 
+    // Very long messages are only checked up to a limit (protects the page from freezing)
+    const tn = $("truncNote");
+    tn.hidden = !r.truncated;
+    if (r.truncated) tn.textContent = t("truncated").replace("{n}", String(Kashif.MAX_INPUT));
+
     // A clear warning when nothing was found: no signs does not mean safe
     const uw = $("uWarn");
     uw.hidden = r.level !== "unclear";

@@ -8,6 +8,16 @@ so the browser itself blocks this page from sending data to any other site. Font
 not from a CDN. `'wasm-unsafe-eval'` is allowed only so the OCR engine can run its WebAssembly code.
 The OCR runs in a Web Worker loaded from the same site.
 
+**Other protections**
+- **No freezing on crafted messages:** link and script checks run in linear time and input is capped at 5000
+  characters; `tests/fuzz.test.js` fails if any crafted input gets slow.
+- **Hiding tricks:** `tests/evasion.test.js` checks that invisible characters, emoji between words, look-alike
+  letters and similar tricks do not hide a scam.
+- **Vendored files:** `vendor/CHECKSUMS.sha256` is checked on every push, and `scripts/verify-vendor.sh` compares each
+  file byte for byte with the official npm release.
+- **Build pipeline:** every GitHub Action is pinned to a full commit SHA; each job gets only the permissions it needs;
+  CodeQL runs on every push and weekly; Dependabot updates the pins.
+
 المتصفح نفسه يمنع هذه الصفحة من إرسال أي بيانات لأي موقع آخر. If you find a way the site leaks message content, runs injected content, or a rule that could be abused to label scams as safe, please report it privately via GitHub's **Report a vulnerability** (Security tab), not a public issue. We aim to reply within 7 days.
 
 للإبلاغ عن ثغرة أمنية استخدم خيار Report a vulnerability في تبويب Security بدل فتح Issue عام.

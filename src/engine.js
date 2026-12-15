@@ -24,13 +24,23 @@
     "ک": "ك", "ګ": "ك", "ڪ": "ك",                          // ک ګ ڪ → ك
     "ہ": "ه", "ھ": "ه", "ۀ": "ه", "ە": "ه", "ۃ": "ه" // ہ ھ ۀ ە ۃ → ه
   };
-  var DROP = /[ً-ٰٟـ​-‏‪-‮⁦-⁩﻿]/;
+  // Harakat, tatweel and invisible characters (zero-width, soft hyphen, joiners, direction marks, variation selectors)
+  var DROP = /[\u064B-\u065F\u0670\u0640\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0]/;
+  // Emoji and pictographs count as a space between words
+  var PICTO = /\p{Extended_Pictographic}|[\u2190-\u21FF\u2300-\u23FF\u25A0-\u27BF\u2B00-\u2BFF]/u;
+  // Cyrillic and Greek letters that look like Latin ones (for matching words only; links are checked separately)
+  var HOMOGLYPH = { "\u0430": "a", "\u0435": "e", "\u043E": "o", "\u0440": "p", "\u0441": "c", "\u0443": "y", "\u0445": "x",
+    "\u0456": "i", "\u0458": "j", "\u0455": "s", "\u0501": "d", "\u04BB": "h", "\u0261": "g", "\u03BF": "o", "\u03B1": "a",
+    "\u03BD": "v", "\u03C1": "p", "\u03B9": "i", "\u03BA": "k", "\u03C4": "t", "\u03C5": "u" };
 
   // Fold one character. forPattern keeps case and digits (regex sources need \S, \D ...).
   function foldChar(c, forPattern) {
     if (DROP.test(c)) return "";
     if (FOLD[c]) return FOLD[c];
     if (forPattern) return c;
+    if (/\s/.test(c)) return " ";
+    var lower = c.toLowerCase();
+    if (HOMOGLYPH[lower]) return HOMOGLYPH[lower];
     var code = c.charCodeAt(0);
     if (code >= 0x0660 && code <= 0x0669) return String(code - 0x0660);
     if (code >= 0x06F0 && code <= 0x06F9) return String(code - 0x06F0);
@@ -45,6 +55,7 @@
       var ch = src[i];
       // keep surrogate pairs together
       if (/[\uD800-\uDBFF]/.test(ch) && i + 1 < src.length) { ch += src[i + 1]; }
+      if (!forPattern && PICTO.test(ch)) { out.push(" "); map.push(i); if (ch.length === 2) i++; continue; }
       var nk = ch.normalize ? ch.normalize("NFKC") : ch;   // Arabic presentation forms, full-width letters
       for (var j = 0; j < nk.length; j++) {
         var f = foldChar(nk[j], forPattern);
@@ -64,6 +75,7 @@
           n += run - 1; continue;
         }
       }
+      if (c === " " && (o2.length === 0 || o2[o2.length - 1] === " ")) continue;   // one space between words
       o2.push(c); m2.push(map[n]);
     }
     return { text: o2.join(""), map: m2 };
@@ -74,11 +86,11 @@
   // Second view of the text with spaced-out Arabic letters joined: "ر م ز" → "رمز"
   function joinSpacedLetters(folded) {
     var t = folded.text, map = folded.map, out = [], m = [];
-    var re = /(^|\s)([ء-ي](?: [ء-ي]){2,})(?=\s|$)/g, last = 0, mt;
+    var re = /(^|\s)([\u0621-\u064A](?:[ .\-_*•·|][\u0621-\u064A]){2,})(?=[\s.،:,]|$)/g, last = 0, mt;
     while ((mt = re.exec(t))) {
       var start = mt.index + mt[1].length;
       for (var i = last; i < start; i++) { out.push(t[i]); m.push(map[i]); }
-      for (var j = start; j < start + mt[2].length; j++) if (t[j] !== " ") { out.push(t[j]); m.push(map[j]); }
+      for (var j = start; j < start + mt[2].length; j++) if (/[\u0621-\u064A]/.test(t[j])) { out.push(t[j]); m.push(map[j]); }
       last = start + mt[2].length;
     }
     if (last === 0) return null;
@@ -437,20 +449,39 @@
     "account", "confirm", "support", "unlock", "billing", "refund", "reward", "bonus", "gift", "prize",
     "track", "tracking", "delivery", "parcel", "customs", "fine", "pay", "payment", "wallet", "bank"];
 
+  // Link finding is done in two linear steps so that no message, however long or
+  // strange, can make it slow: (1) cut the text into tokens at spaces, (2) test each
+  // token with an anchored pattern. (A single big regex here could take minutes on
+  // crafted input.)
   var HOSTCH = "a-z0-9\\u0370-\\u03FF\\u0400-\\u04FF";
-  var URL_RE = new RegExp("((?:https?:\\/\\/|www\\.)[^\\s<>\"'،]+|(?:^|(?<=[^" + HOSTCH + "@.-]))[" + HOSTCH + "][" + HOSTCH + "-]*(?:\\.[" + HOSTCH + "-]+)*\\.[a-z]{2,24}(?:\\/[^\\s<>\"'،]*)?)", "gi");
+  var URL_RE = /(?:https?:\/\/|www\.)[^\s<>"'،]+/gi;            // kept for warningText()
+  var TOKEN_RE = /[^\s<>"'،]+/g;
+  var LEAD_RE = new RegExp("^[^" + HOSTCH + "]+", "i");
+  var SCHEME_RE = /^(?:https?:\/\/|www\.)/i;
+  var BARE_RE = new RegExp("^[" + HOSTCH + "][" + HOSTCH + "-]*(?:\\.[" + HOSTCH + "-]+)*\\.[a-z]{2,24}(?:[/?#].*)?$", "i");
+  var MAX_TOKEN = 2048;
 
   // Links with their position in the original text
   function findLinks(text) {
     var found = [], m;
-    var src = String(text || "");
-    URL_RE.lastIndex = 0;
-    while ((m = URL_RE.exec(src))) {
-      var raw = m[1].replace(/[.,!?؟)\]]+$/, "");
-      // skip things that look like e-mail parts or plain decimals
-      if (/^\d+(\.\d+)+$/.test(raw)) continue;
-      if (src[m.index - 1] === "@") continue;
-      found.push({ raw: raw, start: m.index, end: m.index + raw.length });
+    // Arabic-Indic digits written inside a link (app١e-id.com): map them 1:1 so positions stay the same
+    var src = String(text || "").replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+    TOKEN_RE.lastIndex = 0;
+    while ((m = TOKEN_RE.exec(src))) {
+      var tok = m[0], start = m.index;
+      var schemeAt = tok.search(/https?:\/\/|www\./i);
+      if (schemeAt > 0) { start += schemeAt; tok = tok.slice(schemeAt); }
+      else if (schemeAt < 0) {
+        var lead = LEAD_RE.exec(tok);
+        if (lead) { if (lead[0].indexOf("@") >= 0) continue; start += lead[0].length; tok = tok.slice(lead[0].length); }
+      }
+      if (!tok || tok.length > MAX_TOKEN) continue;
+      var raw = tok.replace(/[.,!?؟)\]»"']+$/, "");
+      if (!(SCHEME_RE.test(raw) || BARE_RE.test(raw))) continue;
+      if (/^\d+(\.\d+)+$/.test(raw)) continue;          // plain decimals like 12.500
+      if (!SCHEME_RE.test(raw) && raw.indexOf("@") >= 0) continue;  // e-mail addresses
+      found.push({ raw: raw, start: start, end: start + raw.length });
     }
     return found;
   }
@@ -547,7 +578,8 @@
   }
 
   // A word that mixes Latin letters with Cyrillic or Greek ones that look the same (pаypal with a Cyrillic а)
-  var MIXED_RE = /[a-z0-9\u0370-\u03FF\u0400-\u04FF.\-]*(?:[a-z][a-z0-9.\-]*[\u0370-\u03FF\u0400-\u04FF]|[\u0370-\u03FF\u0400-\u04FF][a-z0-9.\-]*[a-z])[a-z0-9\u0370-\u03FF\u0400-\u04FF.\-]*/gi;
+  var WORDISH_RE = /[a-z0-9\u0370-\u03FF\u0400-\u04FF.\-]+/gi;
+  var LATIN_RE = /[a-z]/i, GRCY_RE = /[\u0370-\u03FF\u0400-\u04FF]/;
 
   function brandIn(tokens) {
     for (var i = 0; i < tokens.length; i++) if (BRANDS.indexOf(tokens[i]) >= 0) return tokens[i];
@@ -675,9 +707,12 @@
   // ------------------------------------------------------------------
   // Main check
   // ------------------------------------------------------------------
+  var MAX_INPUT = 5000;   // longer messages are checked up to this length
+
   function check(message, options) {
     var opts = options || {};
-    var text = String(message || "");
+    var full = String(message || "");
+    var text = full.length > MAX_INPUT ? full.slice(0, MAX_INPUT) : full;
     var folded = foldWithMap(text, false);
     var norm = folded.text;
     var joined = joinSpacedLetters(folded);   // "ر م ز" → "رمز"
@@ -717,8 +752,9 @@
     });
 
     // Words that mix Latin with look-alike Cyrillic or Greek letters
-    var mm; MIXED_RE.lastIndex = 0;
-    while ((mm = MIXED_RE.exec(text))) {
+    var mm; WORDISH_RE.lastIndex = 0;
+    while ((mm = WORDISH_RE.exec(text))) {
+      if (!(LATIN_RE.test(mm[0]) && GRCY_RE.test(mm[0]))) continue;
       if (!linkSigns.some(function (x) { return x.id === "link-mixed-script"; }))
         linkSigns.push({ id: "link-mixed-script", weight: 5, params: { word: mm[0] },
           reason: "«" + mm[0] + "» فيه حروف من أبجدية أخرى تشبه الحروف الإنجليزية — حيلة لتقليد اسم موقع معروف" });
@@ -808,7 +844,8 @@
       reasons: reasons,
       advice: advice.slice(0, 6),
       links: links.map(function (l) { return { host: l.host, real: l.real, official: l.official || null }; }),
-      spans: mergeSpans(spans)   // parts of the original message that raised a sign
+      spans: mergeSpans(spans),  // parts of the original message that raised a sign
+      truncated: full.length > MAX_INPUT
     };
   }
 
@@ -828,8 +865,11 @@
   function warningText(message, siteUrl, strings) {
     var t = strings || { intro: "تنبيه: وصلتني رسالة احتيال تقول:", dont: "لا تضغطوا أي رابط فيها ولا ترسلوا أي رمز.",
                          site: "افحصوا أي رسالة مشبوهة مجانًا هنا:", removed: "[رابط محذوف]" };
-    var excerpt = String(message || "")
-      .replace(URL_RE, t.removed)
+    var src = String(message || "").slice(0, MAX_INPUT);
+    var links = findLinks(src), cut = "", pos = 0;
+    links.forEach(function (l) { cut += src.slice(pos, l.start) + t.removed; pos = l.end; });
+    cut += src.slice(pos);
+    var excerpt = cut
       .replace(/\s+/g, " ")
       .trim();
     if (excerpt.length > 110) excerpt = excerpt.slice(0, 110) + "…";
@@ -839,7 +879,7 @@
   }
 
   var api = { check: check, normalize: normalize, extractLinks: extractLinks,
-              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, warningText: warningText, RULES: RULES, version: "0.4.0" };
+              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, warningText: warningText, RULES: RULES, version: "0.6.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Kashif = api;
 })(typeof self !== "undefined" ? self : this);
