@@ -10,10 +10,23 @@
 <title>كاشف — افحص رسائل الاحتيال</title>
 <meta name="claude:search" content="Kashif is a free Arabic tool that checks whether an SMS or WhatsApp message is a scam. Paste the message, upload a screenshot or a QR code photo and get a clear verdict, the warning signs found, and what to do next, all checked on the device. It looks like a calm, phone-friendly checker with a dark header, one input card and a colored result card, similar to a phishing or fraud message detector.">
 <meta name="description" content="أداة مجانية تفحص رسائل الاحتيال على جهازك دون إرسال أي شيء للإنترنت">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="كاشف">
+<meta property="og:title" content="كاشف — وصلتك رسالة مشبوهة؟ افحصها قبل أن تضغط">
+<meta property="og:description" content="مجاني، يعمل على جهازك، بدون تسجيل. الصق الرسالة أو صورتها أو رمز QR واعرف علامات الاحتيال وماذا تفعل.">
+<meta property="og:url" content="https://jssrom.github.io/kashif/">
+<meta property="og:image" content="https://jssrom.github.io/kashif/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="شعار كاشف ومثال لرسالة احتيال كُشفت">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jssrom.github.io/kashif/og.png">
 <meta name="theme-color" content="#0b0b10">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <!-- Privacy: this policy makes the browser block any request to another site.
      Nothing on this page can send your message anywhere. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
@@ -22,7 +35,7 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#f5f5f2,#0c0c10);--card:light-dark(#ffffff,#16161c);--soft:light-dark(#f0f0ec,#1d1d24);
   --ink:light-dark(#0b0b10,#ececf1);--muted:light-dark(#62626c,#9d9da8);--line:light-dark(#e6e5df,#2a2a33);
-  --band:#0b0b10;--band-ink:#f4f4f6;--band-muted:#a9a9b4;--green:#00a862;
+  --band:#0b0b10;--band-ink:#f4f4f6;--band-muted:#a9a9b4;--green:#00a862;--brand:#14d17f;
   --red:light-dark(#c8102e,#ff6b7d);--red-bg:light-dark(#fdecef,#341219);
   --amber:light-dark(#9a4a00,#ffb44d);--amber-bg:light-dark(#fff3e2,#33230d);
   --gray-bg:light-dark(#ecece8,#202027);--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.07)}
@@ -46,9 +59,9 @@ button:focus-visible,textarea:focus-visible,a:focus-visible,select:focus-visible
 <body>
 
 <style>
-header{background:var(--band);color:var(--band-ink);padding:calc(18px + env(safe-area-inset-top)) 0 96px}
+header{background:radial-gradient(60rem 22rem at 90% -20%,rgba(20,209,127,.16),transparent 70%),var(--band);border-bottom:1px solid light-dark(transparent,#262630);color:var(--band-ink);padding:calc(18px + env(safe-area-inset-top)) 0 96px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.235rem;letter-spacing:0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.35rem;letter-spacing:0}.brand svg{filter:drop-shadow(0 4px 14px rgba(20,209,127,.35))}
 .topr{display:flex;gap:8px;align-items:center}
 .install{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:7px 14px;border-radius:999px;border:0;background:var(--green);color:#fff;font-weight:600;font-size:0.882rem;cursor:pointer}
 .lang{position:relative}
@@ -65,7 +78,8 @@ h1 .sub{display:block;color:var(--green)}
   <div class="wrap">
     <div class="top">
       <div class="brand">
-        <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 8 13v17c0 15 10 26 24 30 14-4 24-15 24-30V13Z" fill="#f4f4f6"/><circle cx="29" cy="29" r="10" fill="none" stroke="#0b0b10" stroke-width="5"/><path d="m36 36 9 9" stroke="#0b0b10" stroke-width="5" stroke-linecap="round"/></svg>
+        <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14d17f"/><stop offset="1" stop-color="#00874e"/></linearGradient></defs><path d="M32 3C24.5 7 15.5 9.2 7 9.2V29c0 15.6 10.6 26.6 25 32 14.4-5.4 25-16.4 25-32V9.2C48.5 9.2 39.5 7 32 3Z" fill="url(#kg)"/><circle cx="29.5" cy="28.5" r="10.5" fill="none" stroke="#fff" stroke-width="5"/><circle cx="29.5" cy="28.5" r="3.2" fill="#fff"/><path d="m37.4 36.4 8.6 8.6" stroke="#fff" stroke-width="5.4" stroke-linecap="round"/></svg>
+
         <span data-i18n="brand">كاشف</span>
       </div>
       <div class="topr">

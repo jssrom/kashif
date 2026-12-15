@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.1 — 2026-12
+Identity.
+
+- New logo: a green shield with a magnifier (`brand/logo.svg`), used in the header, browser tab, home-screen and
+  Android icons. The header now has a soft green glow and a visible edge, so it no longer melts into a dark page.
+- Link preview: sharing the site in WhatsApp, X or Telegram now shows a card (`og.png`) with the logo, the tagline
+  and an example of a caught scam.
+
 ## 0.6.0 — 2026-12
 Security hardening.
 
