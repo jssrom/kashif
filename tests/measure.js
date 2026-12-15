@@ -1,21 +1,23 @@
-// Prints how well Kashif does on the corpus: node tests/measure.js
+// Prints how well Kashif does: node tests/measure.js
 const K = require("../src/engine.js");
-const { SCAMS, LEGIT } = require("./corpus.js");
+const main = require("./corpus.js");
+const tuned = require("./holdout.js");
+const blind = require("./blind.js");
 
-let total = 0, caught = 0, danger = 0;
-const missed = [];
-for (const [family, list] of Object.entries(SCAMS)) {
-  for (const text of list) {
-    total++;
-    const r = K.check(text);
-    if (r.level !== "unclear") caught++;
-    if (r.level === "danger") danger++;
-    else if (r.level === "unclear") missed.push(`[${family}] (${r.score}) ${text}`);
-  }
+function run(name, scams, legit) {
+  const missed = scams.filter((t) => K.check(t).level === "unclear");
+  const danger = scams.filter((t) => K.check(t).level === "danger").length;
+  const alarms = legit.filter((t) => K.check(t).level !== "unclear");
+  const withLinks = legit.filter((t) => /https?:\/\/|www\./.test(t));
+  const linkAlarms = alarms.filter((t) => /https?:\/\/|www\./.test(t));
+  if (!scams.length && !legit.length) { console.log(`${name}: empty`); return; }
+  console.log(`${name}: scams caught ${scams.length - missed.length}/${scams.length}` +
+    ` (${Math.round((scams.length - missed.length) / Math.max(1, scams.length) * 100)}%), as danger ${danger};` +
+    ` false alarms ${alarms.length}/${legit.length}` +
+    (withLinks.length ? ` (with official links: ${linkAlarms.length}/${withLinks.length})` : ""));
+  missed.forEach((t) => console.log("   MISSED: " + t));
+  alarms.forEach((t) => console.log("   FALSE ALARM: " + t));
 }
-const alarms = LEGIT.map((t) => [t, K.check(t)]).filter(([, r]) => r.level !== "unclear");
-console.log(`Scams caught: ${caught}/${total} (${Math.round(caught / total * 100)}%), as danger: ${danger}`);
-console.log(`False alarms: ${alarms.length}/${LEGIT.length}`);
-if (missed.length) console.log("\nMISSED:\n" + missed.join("\n"));
-if (alarms.length) console.log("\nFALSE ALARMS:\n" + alarms.map(([t, r]) => `(${r.level} ${r.score} ${r.reasons.map(x => x.id)}) ${t}`).join("\n"));
-module.exports = { total, caught, alarms: alarms.length, legit: LEGIT.length };
+
+run("Tuned corpus", [...Object.values(main.SCAMS).flat(), ...tuned.SCAMS], [...main.LEGIT, ...tuned.LEGIT]);
+run("Sealed blind set", blind.SCAMS, blind.LEGIT);

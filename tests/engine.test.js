@@ -38,7 +38,9 @@ test("real domain is found behind a disguise", () => {
   assert.strictEqual(K.realDomain("login.bank.co.uk"), "bank.co.uk");
   const r = K.check("https://omanpost.com.secure-pay.top/x");
   assert.ok(r.reasons.some(x => x.id === "link-disguise" && x.params.real === "secure-pay.top"));
-  assert.deepStrictEqual(r.links[0], { host: "omanpost.com.secure-pay.top", real: "secure-pay.top" });
+  assert.strictEqual(r.links[0].host, "omanpost.com.secure-pay.top");
+  assert.strictEqual(r.links[0].real, "secure-pay.top");
+  assert.strictEqual(r.links[0].official, null);
 });
 
 test("brand glued to other words is flagged", () => {

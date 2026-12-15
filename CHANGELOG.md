@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.0 — 2026-12
+Fixes from an outside review of v0.3.0.
+
+- **No more false alarms on official links.** Real messages from Google, PayPal, Bank Muscat and others were flagged
+  because words like "bank", "pay" and "account" were matched inside site names. Bait words now match whole words only,
+  and a verified list of official domains (Gulf banks, telecoms, couriers, airlines, big platforms) skips the lookalike checks.
+  An official link gets a neutral note only; the message is never called safe.
+- **Lookalike sites:** paypa1.com, bankmuskat.com, omantell-rewards.com (`link-lookalike`).
+- **Hidden foreign letters:** pаypal.com with a Cyrillic "а" is now caught (`link-mixed-script`).
+- **Spelling tricks:** Persian/Urdu letters (ی ک ہ), Arabic presentation forms from PDFs (NFKC), stretched letters
+  (عاااجل) and spaced-out letters (ر م ز) are folded the same way for messages and patterns.
+- **New families:** moving the chat to WhatsApp/Telegram (`chat-redirect`, stronger next to prizes, jobs, loans and
+  investments), callback scams ("if you did not order, call +1…"), "account limited" wording.
+- **Privacy enforced by the browser:** Content-Security-Policy (`connect-src 'self'`); fonts, Tesseract.js (core and
+  language data) and jsQR are served from the site itself. No request leaves the site.
+- **Highlights:** the parts of the message that raised a sign are marked in the result.
+- **"Is this result wrong?"** link on every result, opening a GitHub issue without the message pre-filled.
+- **Honest accuracy:** `tests/blind.js` is a sealed set for real reports; `tests/holdout.js` is now counted as tuned.
+- Tests: 199 scam and 120 legitimate messages (26 with official links), plus the 13 probe messages from the review.
+
 ## 0.3.0 — 2026-12
 - 61 scam families (was 21), built from warnings by Royal Oman Police, Dubai and Abu Dhabi Police, Gulf banks and telecoms, Saudi CST and the US FTC.
   New families include: reward points expiring, unpaid tolls (Salik, Darb, E-ZPass), fake traffic-fine discounts, "reply Y / copy the link to Safari" tricks,

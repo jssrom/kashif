@@ -952,6 +952,123 @@
     unclearEnd: "إذا كانت الإجابة \"نعم\" عن أي سؤال، فلا تتصرف قبل أن تتأكد من المرسل مباشرة عبر رقمه أو تطبيقه الرسمي."
   });
 
+
+  // ------------------------------------------------------------------ v0.4
+  var ADD4 = {
+ "ar": {
+  "ui": {
+   "msgLabel": "الأجزاء التي أثارت الشك في رسالتك",
+   "wrongBtn": "النتيجة غير صحيحة؟",
+   "wrongBody": "نتيجة كاشف: {verdict}\n\nالصق الرسالة هنا بعد حذف أي اسم أو رقم هاتف أو رقم حساب:\n\n\nلماذا تعتقد أن النتيجة غير صحيحة؟\n"
+  }
+ },
+ "en": {
+  "reasons": {
+   "link-official": "The link goes to «{real}», the known official site. That does not make the message safe; check the rest of it",
+   "link-lookalike": "The site name «{real}» imitates «{brand}» and is not its official site",
+   "link-mixed-script": "«{word}» hides letters from another alphabet that look like English letters — a trick to copy a known site name",
+   "link-chat": "The link ({host}) opens a chat with an unknown number or account, not an official website",
+   "chat-redirect": "Asks you to move to WhatsApp or Telegram with an unknown person — scammers avoid official channels",
+   "callback": "Claims an order or charge you didn't make and asks you to call a number in the message — the caller will ask for your details or install an app on your phone",
+   "chat-with-offer": "An offer of money, a prize or a job together with a request to talk on WhatsApp or Telegram — a known scam pattern"
+  },
+  "advice": {
+   "chat-unknown": "Don't move to WhatsApp or Telegram with someone you don't know; real organisations use their official channels.",
+   "callback-official": "Don't call the number in the message. Call the number on your card or in the official app."
+  },
+  "ui": {
+   "msgLabel": "The parts of your message that raised concern",
+   "wrongBtn": "Is this result wrong?",
+   "wrongBody": "Kashif result: {verdict}\n\nPaste the message here after deleting any names, phone numbers and account numbers:\n\n\nWhy do you think the result is wrong?\n"
+  }
+ },
+ "ur": {
+  "reasons": {
+   "link-official": "لنک «{real}» پر جاتا ہے جو معروف سرکاری ویب سائٹ ہے۔ اس سے پیغام محفوظ نہیں ہو جاتا؛ باقی پیغام بھی دیکھیں",
+   "link-lookalike": "ویب سائٹ «{real}» نام «{brand}» کی نقل ہے اور اس کی سرکاری سائٹ نہیں",
+   "link-mixed-script": "«{word}» میں دوسری زبان کے ایسے حروف چھپے ہیں جو انگریزی جیسے دکھتے ہیں — معروف سائٹ کی نقل کی چال",
+   "link-chat": "لنک ({host}) کسی نامعلوم نمبر یا اکاؤنٹ سے چیٹ کھولتا ہے، سرکاری ویب سائٹ نہیں",
+   "chat-redirect": "کسی نامعلوم شخص کے ساتھ واٹس ایپ یا ٹیلی گرام پر جانے کا کہتا ہے — فراڈ کرنے والے سرکاری ذرائع سے بچتے ہیں",
+   "callback": "ایسے آرڈر یا چارج کا دعویٰ جو آپ نے نہیں کیا اور پیغام میں دیے نمبر پر کال کا کہتا ہے — کال پر آپ کی معلومات مانگی جائیں گی یا فون میں ایپ ڈلوائی جائے گی",
+   "chat-with-offer": "رقم، انعام یا نوکری کی پیشکش کے ساتھ واٹس ایپ یا ٹیلی گرام پر بات کرنے کا کہنا — فراڈ کا معروف طریقہ"
+  },
+  "advice": {
+   "chat-unknown": "کسی انجان کے ساتھ واٹس ایپ یا ٹیلی گرام پر نہ جائیں؛ اصلی ادارے اپنے سرکاری ذرائع استعمال کرتے ہیں۔",
+   "callback-official": "پیغام میں دیے نمبر پر کال نہ کریں۔ کارڈ پر لکھے نمبر یا سرکاری ایپ سے رابطہ کریں۔"
+  },
+  "ui": {
+   "msgLabel": "آپ کے پیغام کے وہ حصے جن پر شک ہوا",
+   "wrongBtn": "کیا نتیجہ غلط ہے؟",
+   "wrongBody": "کاشف کا نتیجہ: {verdict}\n\nنام، فون نمبر اور اکاؤنٹ نمبر ہٹا کر پیغام یہاں پیسٹ کریں:\n\n\nآپ کے خیال میں نتیجہ غلط کیوں ہے؟\n"
+  }
+ },
+ "hi": {
+  "reasons": {
+   "link-official": "लिंक «{real}» पर जाता है, जो जानी-मानी आधिकारिक साइट है। इससे मैसेज सुरक्षित नहीं हो जाता; बाकी मैसेज भी जाँचें",
+   "link-lookalike": "वेबसाइट «{real}» नाम «{brand}» की नकल है और उसकी आधिकारिक साइट नहीं है",
+   "link-mixed-script": "«{word}» में दूसरी वर्णमाला के ऐसे अक्षर छिपे हैं जो अंग्रेज़ी जैसे दिखते हैं — जानी-मानी साइट की नकल की चाल",
+   "link-chat": "लिंक ({host}) किसी अनजान नंबर या अकाउंट से चैट खोलता है, आधिकारिक वेबसाइट नहीं",
+   "chat-redirect": "किसी अनजान व्यक्ति के साथ WhatsApp या Telegram पर जाने को कहता है — धोखेबाज़ आधिकारिक माध्यमों से बचते हैं",
+   "callback": "ऐसे ऑर्डर या शुल्क का दावा जो आपने नहीं किया और मैसेज के नंबर पर कॉल करने को कहता है — कॉल पर आपकी जानकारी माँगी जाएगी या फ़ोन में ऐप डलवाया जाएगा",
+   "chat-with-offer": "पैसे, इनाम या नौकरी के प्रस्ताव के साथ WhatsApp या Telegram पर बात करने को कहना — धोखाधड़ी का जाना-पहचाना तरीक़ा"
+  },
+  "advice": {
+   "chat-unknown": "किसी अनजान के साथ WhatsApp या Telegram पर न जाएँ; असली संस्थाएँ अपने आधिकारिक माध्यम इस्तेमाल करती हैं।",
+   "callback-official": "मैसेज में दिए नंबर पर कॉल न करें। कार्ड पर लिखे नंबर या आधिकारिक ऐप से संपर्क करें।"
+  },
+  "ui": {
+   "msgLabel": "आपके मैसेज के वे हिस्से जिन पर शक हुआ",
+   "wrongBtn": "क्या नतीजा ग़लत है?",
+   "wrongBody": "काशिफ का नतीजा: {verdict}\n\nनाम, फ़ोन नंबर और खाता नंबर हटाकर मैसेज यहाँ पेस्ट करें:\n\n\nआपको नतीजा ग़लत क्यों लगता है?\n"
+  }
+ },
+ "tl": {
+  "reasons": {
+   "link-official": "Papunta ang link sa «{real}», ang kilalang opisyal na site. Hindi nito ginagawang ligtas ang mensahe; tingnan pa rin ang iba pang bahagi",
+   "link-lookalike": "Ginagaya ng site na «{real}» ang «{brand}» at hindi ito ang opisyal nitong site",
+   "link-mixed-script": "May nakatagong titik mula sa ibang alpabeto ang «{word}» na kamukha ng Ingles — paraan para gayahin ang kilalang site",
+   "link-chat": "Nagbubukas ang link ({host}) ng chat sa di-kilalang numero o account, hindi opisyal na website",
+   "chat-redirect": "Pinapalipat ka sa WhatsApp o Telegram kasama ang di-kilalang tao — iniiwasan ng scammer ang opisyal na channel",
+   "callback": "Sinasabing may order o singil na hindi mo ginawa at pinatatawagan ang numero sa mensahe — hihingin ng tatawagan mo ang detalye mo o magpapa-install ng app",
+   "chat-with-offer": "Alok na pera, premyo o trabaho kasabay ng pag-uusap sa WhatsApp o Telegram — kilalang paraan ng scam"
+  },
+  "advice": {
+   "chat-unknown": "Huwag lumipat sa WhatsApp o Telegram kasama ang di-kilala; opisyal na channel ang gamit ng tunay na organisasyon.",
+   "callback-official": "Huwag tawagan ang numero sa mensahe. Tawagan ang numero sa card mo o sa opisyal na app."
+  },
+  "ui": {
+   "msgLabel": "Mga bahagi ng mensahe mo na nagdulot ng hinala",
+   "wrongBtn": "Mali ba ang resulta?",
+   "wrongBody": "Resulta ng Kashif: {verdict}\n\nI-paste dito ang mensahe matapos burahin ang mga pangalan, numero ng telepono at account:\n\n\nBakit sa tingin mo mali ang resulta?\n"
+  }
+ },
+ "bn": {
+  "reasons": {
+   "link-official": "লিংকটি «{real}»-এ যায়, যা পরিচিত অফিসিয়াল সাইট। এতে মেসেজটি নিরাপদ হয়ে যায় না; বাকি অংশও দেখুন",
+   "link-lookalike": "ওয়েবসাইট «{real}» নাম «{brand}»-এর নকল এবং এটি তার অফিসিয়াল সাইট নয়",
+   "link-mixed-script": "«{word}»-এ অন্য বর্ণমালার এমন অক্ষর লুকানো যা ইংরেজির মতো দেখায় — পরিচিত সাইটের নকলের কৌশল",
+   "link-chat": "লিংকটি ({host}) অজানা নম্বর বা অ্যাকাউন্টের সঙ্গে চ্যাট খোলে, অফিসিয়াল ওয়েবসাইট নয়",
+   "chat-redirect": "অজানা ব্যক্তির সঙ্গে হোয়াটসঅ্যাপ বা টেলিগ্রামে যেতে বলে — প্রতারকরা অফিসিয়াল মাধ্যম এড়িয়ে চলে",
+   "callback": "আপনি করেননি এমন অর্ডার বা চার্জের দাবি করে মেসেজের নম্বরে ফোন করতে বলে — ফোনে আপনার তথ্য চাওয়া হবে বা ফোনে অ্যাপ বসানো হবে",
+   "chat-with-offer": "টাকা, পুরস্কার বা চাকরির প্রস্তাবের সঙ্গে হোয়াটসঅ্যাপ বা টেলিগ্রামে কথা বলতে বলা — প্রতারণার পরিচিত কৌশল"
+  },
+  "advice": {
+   "chat-unknown": "অপরিচিত কারও সঙ্গে হোয়াটসঅ্যাপ বা টেলিগ্রামে যাবেন না; আসল প্রতিষ্ঠান তাদের অফিসিয়াল মাধ্যম ব্যবহার করে।",
+   "callback-official": "মেসেজের নম্বরে ফোন করবেন না। কার্ডে লেখা নম্বর বা অফিসিয়াল অ্যাপে যোগাযোগ করুন।"
+  },
+  "ui": {
+   "msgLabel": "আপনার মেসেজের যে অংশগুলো সন্দেহ জাগিয়েছে",
+   "wrongBtn": "ফলাফল কি ভুল?",
+   "wrongBody": "কাশিফের ফলাফল: {verdict}\n\nনাম, ফোন নম্বর ও অ্যাকাউন্ট নম্বর মুছে মেসেজটি এখানে পেস্ট করুন:\n\n\nআপনার মতে ফলাফল কেন ভুল?\n"
+  }
+ }
+};
+  Object.keys(ADD4).forEach(function (lang) {
+    ["reasons", "advice", "ui"].forEach(function (k) {
+      if (ADD4[lang][k]) { I18N[lang][k] = I18N[lang][k] || {}; Object.assign(I18N[lang][k], ADD4[lang][k]); }
+    });
+  });
+
   var LANGS = ["ar", "en", "ur", "hi", "tl", "bn"];
 
   // Site names and words are wrapped in a left-to-right isolate so they stay readable inside Arabic or Urdu text

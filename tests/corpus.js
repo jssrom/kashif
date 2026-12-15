@@ -155,6 +155,32 @@ const SCAMS = {
     "قرض فوري بدون كفيل وبدون تحويل راتب، الموافقة خلال ساعة، رسوم فتح الملف 20 ريال",
     "Instant loan approved! Pay the processing fee to receive the money today"
   ]
+  ,chat: [
+    "مبروك! للاستلام تواصل واتساب wa.me/447700900123",
+    "ربحت جائزة نقدية، كلمنا على الواتساب لاستلامها",
+    "Hi, I am Sara from HR. We offer part time job, earn 50-300 USD daily. Contact me on Telegram @hr_sara",
+    "Investment opportunity with daily profit. Join us: t.me/profit_daily_vip",
+    "قرض فوري بدون كفيل، تواصل معنا عبر الواتساب wa.me/96890000000"
+  ],
+  callback: [
+    "Your Amazon order of iPhone 15 for $999 is confirmed. If you did not order call +1 805 555 0199",
+    "Your Norton subscription was renewed for $399.99. If you didn't authorize this charge, call +1 888 555 0142 to cancel",
+    "تم تأكيد طلبك لجهاز آيفون بقيمة 450 ريال. إذا لم تقم بهذا الطلب اتصل على 80001234",
+    "PayPal invoice: you were charged $599 for Bitcoin. If you did not make this purchase call 1-808-555-0177"
+  ],
+  lookalike: [
+    "تم إيقاف بطاقتك مؤقتاً. للتفعيل: bankmuskat.com",
+    "Your receipt: https://paypa1.com/r/77",
+    "عزيزي العميل لديك رصيد مكافآت، تفضل بزيارة omantell-rewards.com",
+    "Your account is limited. Visit p\u0430ypal.com/login",
+    "Your Apple ID was locked. Unlock at https://app1e-id.com",
+    "Google: unusual activity, verify at https://g00gle-security.com"
+  ],
+  spelling: [
+    "تم ایقاف حسابک البنکی، حدث بیاناتک",
+    "عاااجل: تم ايقااااف بطاقتك اضغط هنا bit.ly/a",
+    "ارسل لي ر م ز التحقق اللي وصلك"
+  ]
 };
 
 const LEGIT = [
@@ -217,7 +243,38 @@ const LEGIT = [
   "خصم 25% على المخالفات المرورية؟ لا تصدق هذي الرسائل، شرطة عمان نفت ذلك",
   "Your Uber is arriving in 3 minutes.",
   "تم إلغاء موعدك بناءً على طلبك",
-  "Your code for Careem is 4417. Don't share it."
+  "Your code for Careem is 4417. Don't share it.",
+  // Real-style messages with official links (review 2.1)
+  "Security alert: A new sign-in on Windows. If this was you, you don't need to do anything. If not, check activity: https://myaccount.google.com/notifications",
+  "Your e-statement is ready. Log in at https://www.bankmuscat.com to view it.",
+  "You sent a payment of $20.00. View details at https://www.paypal.com/activity",
+  "Your Apple ID was used to sign in to iCloud on an iPhone. If this was you, you can ignore this message. https://appleid.apple.com",
+  "Microsoft account: we detected a new sign-in. If this was you, no action is needed. Review recent activity at https://account.microsoft.com/activity",
+  "Track your DHL shipment 1234567890 at https://www.dhl.com/om-en/home/tracking.html",
+  "Aramex: your shipment 44211 is out for delivery today. Track: https://www.aramex.com/track",
+  "Oman Post: your parcel has arrived at the post office. Details: https://omanpost.om",
+  "نذكركم بموعد تجديد الرخصة يوم الاثنين. للتفاصيل: https://www.rop.gov.om",
+  "Your Amazon.ae order has shipped. Track it at https://www.amazon.ae/orders",
+  "Netflix: a new device signed in to your account. Manage devices at https://www.netflix.com/account",
+  "عمانتل: فاتورتك الشهرية جاهزة، اطلع عليها عبر https://www.omantel.om",
+  "Ooredoo: Your monthly bill is ready. View it at https://www.ooredoo.om",
+  "Vodafone: Welcome to your new plan. Manage it at https://www.vodafone.om",
+  "Bank Dhofar: Your salary has been credited. View details at https://www.bankdhofar.com",
+  "NBO: your e-statement for November is available at https://www.nbo.om",
+  "Sohar International: your new card has been dispatched. Learn more at https://soharinternational.com",
+  "PayPal: You've received $50.00 from a friend. See details at https://www.paypal.com/activity",
+  "Talabat: your order is on the way. Track it at https://www.talabat.com",
+  "Emirates: your booking is confirmed. Manage booking at https://www.emirates.com/manage-booking",
+  "Oman Air: online check-in is now open for your flight. https://www.omanair.com",
+  "Careem: your ride receipt is ready https://www.careem.com",
+  "Instagram: we noticed a new login from Chrome. If this was you, ignore this message. https://www.instagram.com/accounts/login_activity",
+  "Google: your storage is almost full. Manage storage at https://one.google.com/storage",
+  "Uber: your trip receipt https://www.uber.com/receipts",
+  "WhatsApp code: 123-456. Don't share this code with others",
+  "للطلبات والاستفسارات تواصل معنا على واتساب 90000000، نسعد بخدمتكم",
+  "Your order has shipped. If you have questions, contact customer service in the app.",
+  "عرض الأسبوع في مطعمنا، احجز عبر تطبيق طلبات أو اتصل بنا",
+  "Your Uber is arriving. Contact your driver in the app."
 ];
 
 module.exports = { SCAMS, LEGIT };

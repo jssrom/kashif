@@ -1,8 +1,10 @@
 {
   // Change this to the address where you publish the site (used in the family warning)
   const SITE_URL = "https://jssrom.github.io/kashif/";
-  const OCR_VERSION = "7.0.0";
-  const JSQR_VERSION = "1.4.0";
+  const REPO = "https://github.com/jssrom/kashif";
+  // All libraries are served from this site (vendor/), never from another server.
+  const TESSERACT = { workerPath: "vendor/tesseract/worker.min.js", corePath: "vendor/tesseract/core",
+                      langPath: "vendor/tesseract/lang", workerBlobURL: false, gzip: true };
 
   const $ = (id) => document.getElementById(id);
   const msg = $("msg"), statusEl = $("status"), result = $("result");
@@ -101,6 +103,32 @@
     if (r.reasons.length) r.reasons.forEach((x) => why.appendChild(li(reasonText(lang, x))));
     else why.appendChild(li(t("noReasons")));
 
+    // The message with the parts that raised a sign marked
+    const hl = $("hlBox"), hlText = $("hlText");
+    hlText.replaceChildren();
+    if (r.spans && r.spans.length && source !== "qr") {
+      let pos = 0;
+      const shown = text.length > 1200 ? 1200 : text.length;
+      r.spans.forEach((sp) => {
+        if (sp.start >= shown) return;
+        if (sp.start > pos) hlText.appendChild(document.createTextNode(text.slice(pos, sp.start)));
+        const m = document.createElement("mark");
+        m.className = "m-" + r.level;
+        m.textContent = text.slice(Math.max(sp.start, pos), Math.min(sp.end, shown));
+        hlText.appendChild(m);
+        pos = Math.max(pos, Math.min(sp.end, shown));
+      });
+      if (pos < shown) hlText.appendChild(document.createTextNode(text.slice(pos, shown)));
+      if (shown < text.length) hlText.appendChild(document.createTextNode("…"));
+      hl.hidden = false;
+    } else hl.hidden = true;
+
+    // "This result is wrong": opens a GitHub issue. The message is never pre-filled.
+    const verdictName = I18N[lang].levels[r.level][0];
+    const tpl = r.level === "unclear" ? "new-scam.md" : "false-alarm.md";
+    $("wrongBtn").href = REPO + "/issues/new?template=" + tpl + "&body=" +
+      encodeURIComponent(String(t("wrongBody")).replace("{verdict}", verdictName));
+
     const box = $("links"); box.replaceChildren();
     if (source === "qr") {
       const q = el("div", "qrbox"); q.append(el("b", "", t("qrFound")), el("div", "lk", text)); box.appendChild(q);
@@ -168,9 +196,10 @@
     if (!file) return;
     try {
       setStatus(t("ocrPrep"));
-      await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@" + OCR_VERSION + "/dist/tesseract.min.js", "Tesseract");
+      await loadScript("vendor/tesseract/tesseract.min.js", "Tesseract");
       const langs = { ar: "ara+eng", ur: "urd+eng", hi: "hin+eng", bn: "ben+eng" }[lang] || "eng+ara";
       const { data } = await Tesseract.recognize(file, langs, {
+        ...TESSERACT,
         logger: (m) => {
           if (m.status === "recognizing text") setStatus(t("ocrRead") + " " + Math.round(m.progress * 100) + "%");
           else if (/loading/.test(m.status || "")) setStatus(t("ocrLoad") + " " + Math.round((m.progress || 0) * 100) + "%");
@@ -196,7 +225,7 @@
         }
       } catch (e) { /* fall back to jsQR */ }
     }
-    await loadScript("https://cdn.jsdelivr.net/npm/jsqr@" + JSQR_VERSION + "/dist/jsQR.js", "jsQR");
+    await loadScript("vendor/jsqr/jsQR.js", "jsQR");
     const bmp = await createImageBitmap(file);
     // Try the full image, then smaller sizes: large photos decode better scaled down
     for (const max of [1600, 1000, 600]) {

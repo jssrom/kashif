@@ -2,7 +2,7 @@
 
 **كاشف** أداة عربية مجانية ومفتوحة المصدر تفحص الرسائل النصية ورسائل واتساب المشبوهة، وتخبرك خلال ثانية: هل تحمل علامات احتيال؟ ولماذا؟ وماذا تفعل؟
 
-🔒 **الفحص يتم على جهازك بالكامل.** لا تُرسل رسالتك لأي خادم، حتى عند قراءة صورة الشاشة.
+🔒 **الفحص يتم على جهازك بالكامل، والمتصفح نفسه يمنع الصفحة من إرسال أي شيء.** الصفحة تحمل سياسة أمان (Content-Security-Policy) لا تسمح بأي اتصال إلا بموقع كاشف نفسه. كل الخطوط ومكتبات قراءة الصور ورموز QR محفوظة داخل الموقع، فلا يتصل كاشف بأي خادم آخر، ولا يستطيع إرسال رسالتك لأي مكان حتى لو أراد.
 
 **جرّبها:** https://jssrom.github.io/kashif/
 
@@ -34,11 +34,23 @@
 
 ## الدقة
 
-اختبرنا كاشف على 181 رسالة احتيال و90 رسالة سليمة. على مجموعة لم نرها أثناء كتابة القواعد، كشف **80%** من رسائل الاحتيال قبل التحسين، ولم ينبّه خطأً على أي رسالة سليمة. الدقة على الرسائل الحقيقية قد تكون أقل، ولهذا تهمّنا بلاغاتكم.
+نقيس كاشف بثلاثة أرقام، ونذكرها كما هي:
+
+| المقياس | النتيجة |
+|---|---|
+| مجموعة الاختبار المعدّلة (199 رسالة احتيال و120 رسالة سليمة، كتبناها ونعدّل القواعد عليها) | كشف كل رسائل الاحتيال، دون أي تنبيه خاطئ |
+| تنبيهات خاطئة على رسائل سليمة فيها روابط رسمية (Google، PayPal، بنك مسقط، عمانتل…) | 0 من 26 |
+| **المجموعة العمياء المغلقة** (رسائل حقيقية من البلاغات، لا نعدّل القواعد عليها) | **لم تكتمل بعد** — تُملأ من بلاغاتكم |
+
+نتيجة المجموعة المعدّلة لا تعني أن كاشف يكشف كل احتيال في الواقع، لأننا نعدّل القواعد عليها. أول اختبار أعمى أجريناه (قبل تعديل القواعد عليه) كشف 80% من رسائل احتيال لم يرها كاشف من قبل. الرقم الحقيقي سيأتي من المجموعة العمياء المغلقة في `tests/blind.js`.
 
 ## حدود الأداة
 
 كاشف يبحث عن علامات الاحتيال المعروفة، ولا يضمن أن أي رسالة آمنة. المحتالون يغيّرون أساليبهم باستمرار، لذلك نحدّث القواعد مع كل بلاغ جديد. عند الشك، تواصل مع الجهة من رقمها أو تطبيقها الرسمي.
+
+## يعمل بدون إنترنت؟
+
+فحص النص يعمل بدون إنترنت بعد أول زيارة. قراءة صورة الشاشة ورموز QR تحتاج اتصالًا في أول استخدام فقط، لتحميل أدواتها من موقع كاشف نفسه، ثم تعمل بعدها بدون إنترنت.
 
 ## ساهم
 
@@ -68,6 +80,6 @@ MIT — انظر [LICENSE](LICENSE).
 
 ## English
 
-**Kashif** ("detector") is a free, open-source Arabic tool that checks suspicious SMS and WhatsApp messages for scam signs: deceptive links, requests for codes or card details, pressure tactics, fake parcels, prizes and fines, relative-impersonation ("this is my new number"), and the WhatsApp "I sent you a code by mistake" trick. It understands Modern Standard Arabic, Gulf dialect and English, reveals the real site hidden in disguised links, checks where QR codes lead, and its interface is available in Arabic, English, Urdu, Hindi, Filipino and Bengali.
+**Kashif** ("detector") is a free, open-source Arabic tool that checks suspicious SMS and WhatsApp messages for scam signs: deceptive links, requests for codes or card details, pressure tactics, fake parcels, prizes and fines, relative-impersonation ("this is my new number"), and the WhatsApp "I sent you a code by mistake" trick. The page carries a Content-Security-Policy that only allows connections to its own origin, and all fonts and libraries (Tesseract.js, jsQR) are served from the site itself, so the browser blocks any attempt to send data elsewhere. It understands Modern Standard Arabic, Gulf dialect and English, reveals the real site hidden in disguised links, checks where QR codes lead, and its interface is available in Arabic, English, Urdu, Hindi, Filipino and Bengali.
 
 Everything runs on the user's device, including screenshot reading (Tesseract.js); no message ever leaves the browser. The engine (`src/engine.js`) is a single dependency-free file usable in browsers and Node. MIT licensed.

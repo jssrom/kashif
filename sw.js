@@ -1,6 +1,6 @@
 // Keeps Kashif working offline after the first visit.
-const CACHE = "kashif-v0.3.0";
-const FILES = ["./", "index.html", "app.js", "src/engine.js", "src/i18n.js", "manifest.webmanifest",
+const CACHE = "kashif-v0.4.0";
+const FILES = ["./", "index.html", "app.js", "src/engine.js", "src/i18n.js", "fonts/fonts.css", "manifest.webmanifest",
                "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
