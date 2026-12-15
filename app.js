@@ -6,7 +6,7 @@
 
   const $ = (id) => document.getElementById(id);
   const msg = $("msg"), statusEl = $("status"), result = $("result");
-  const { I18N, LANGS, reasonText, adviceText, examples } = KashifI18n;
+  const { I18N, LANGS, reasonText, adviceText } = KashifI18n;
   const ICONS = { danger: "!", suspicious: "?", unclear: "i" };
 
   let lang = "ar";
@@ -38,7 +38,6 @@
       const v = t(k); if (v != null) el.textContent = v;
     });
     document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
-    document.querySelectorAll("[data-ex]").forEach((b) => { b.textContent = t("ex")[+b.dataset.ex]; });
     $("how").innerHTML = "";
     t("how").forEach(([h, d]) => {
       const div = document.createElement("div"), b = document.createElement("b"), p = document.createElement("p");
@@ -140,9 +139,6 @@
       msg.value = s; runCheck();
     } catch (e) { setStatus(t("pasteDenied")); msg.focus(); }
   });
-
-  document.querySelectorAll("[data-ex]").forEach((b) =>
-    b.addEventListener("click", () => { msg.value = examples(lang)[+b.dataset.ex]; runCheck(); }));
 
   $("copyWarn").addEventListener("click", async () => {
     const s = $("warnBtn").dataset.text || "";

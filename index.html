@@ -70,8 +70,6 @@ textarea{width:100%;min-height:150px;resize:vertical;border:1px solid var(--line
 .btn{position:relative;overflow:hidden}.btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .status:empty{min-height:0;margin:0}
 .status{min-height:24px;margin:10px 2px 0;font-size:15px;color:var(--muted)}
-.examples{margin-top:14px;font-size:14px;color:var(--muted)}
-.examples button{border:1px dashed var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 12px;margin:4px 0 0 6px;cursor:pointer;font-size:14px;min-height:36px}
 </style>
 <main class="wrap">
   <section class="checker" aria-labelledby="lbl">
@@ -84,12 +82,6 @@ textarea{width:100%;min-height:150px;resize:vertical;border:1px solid var(--line
       <label class="btn" id="qrBtn"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2v2h-2zM18 14h2v2h-2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i18n="qr">رمز QR</span><input type="file" id="qrImg" accept="image/*"></label>
     </div>
     <p class="status" id="status" role="status" aria-live="polite"></p>
-    <div class="examples"><span data-i18n="examplesLabel">جرّب مثالًا:</span>
-      <button type="button" data-ex="0">بطاقة موقوفة</button>
-      <button type="button" data-ex="1">شحنة معلقة</button>
-      <button type="button" data-ex="2">رمز بالخطأ</button>
-      <button type="button" data-ex="3">رسالة عادية</button>
-    </div>
   </section>
 
 <style>
