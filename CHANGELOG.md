@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 — 2026-12
+- Refined logo: softer shield, a check mark inside the lens, and the lens centred in the shield. Updated everywhere
+  (header, guide pages, browser tab, home-screen and Android icons, link preview image).
+- Fixed the monochrome (themed) Android icon: the lens is now cut out of the shield instead of being drawn in black,
+  which Android ignored.
+
 ## 0.9.0 — 2026-12
 Easier to find in search engines.
 

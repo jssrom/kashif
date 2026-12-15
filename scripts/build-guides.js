@@ -17,7 +17,7 @@ const json = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
 const CSP = "default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; " +
   "object-src 'none'; base-uri 'self'; form-action 'none'";
 
-const LOGO = '<svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14d17f"/><stop offset="1" stop-color="#00874e"/></linearGradient></defs><path d="M32 3C24.5 7 15.5 9.2 7 9.2V29c0 15.6 10.6 26.6 25 32 14.4-5.4 25-16.4 25-32V9.2C48.5 9.2 39.5 7 32 3Z" fill="url(#kg)"/><circle cx="29.5" cy="28.5" r="10.5" fill="none" stroke="#fff" stroke-width="5"/><circle cx="29.5" cy="28.5" r="3.2" fill="#fff"/><path d="m37.4 36.4 8.6 8.6" stroke="#fff" stroke-width="5.4" stroke-linecap="round"/></svg>';
+const LOGO = '<svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19d987"/><stop offset="1" stop-color="#008a4f"/></linearGradient></defs><path d="M32 4.5c-6.6 3.6-14.3 5.6-22.5 5.8-.9 0-1.5.7-1.5 1.6V29c0 14.6 9.8 25.1 23.3 30.3.5.2 1 .2 1.4 0C46.2 54.1 56 43.6 56 29V11.9c0-.9-.6-1.6-1.5-1.6C46.3 10.1 38.6 8.1 32 4.5Z" fill="url(#kg)"/><circle cx="32" cy="29" r="10.5" fill="none" stroke="#fff" stroke-width="5"/><path d="m27.4 29.2 3.2 3.2 6-6.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="m39.8 36.8 6 6" stroke="#fff" stroke-width="5.4" stroke-linecap="round"/></svg>';
 
 function head({ title, desc, url, depth, ld }) {
   const up = "../".repeat(depth);
