@@ -113,9 +113,19 @@
       t("unclearQs").forEach((q) => qs.appendChild(li(q)));
     }
 
-    const why = $("why"); why.replaceChildren();
-    if (r.reasons.length) r.reasons.forEach((x) => why.appendChild(li(reasonText(lang, x))));
+    // Strongest reasons first; show the top 3 and keep the rest one tap away
+    const why = $("why"), more = $("moreBtn"); why.replaceChildren();
+    const TOP = 3;
+    const reasons = r.reasons.slice().sort((a, b) => b.weight - a.weight);
+    if (reasons.length) reasons.forEach((x, i) => {
+      const item = li(reasonText(lang, x));
+      if (i >= TOP) { item.className = "extra"; item.hidden = true; }
+      why.appendChild(item);
+    });
     else why.appendChild(li(t("noReasons")));
+    more.hidden = reasons.length <= TOP;
+    more.setAttribute("aria-expanded", "false");
+    more.textContent = t("showAll").replace("{n}", reasons.length);
 
     // The message with the parts that raised a sign marked
     const hl = $("hlBox"), hlText = $("hlText");
@@ -129,6 +139,8 @@
         const m = document.createElement("mark");
         m.className = "m-" + r.level;
         m.textContent = text.slice(Math.max(sp.start, pos), Math.min(sp.end, shown));
+        // Links and other Latin-only parts keep their own left-to-right order inside Arabic text
+        if (!/[\u0600-\u06FF]/.test(m.textContent) && /[a-z]/i.test(m.textContent)) { m.dir = "ltr"; if (m.textContent.length <= 30) m.classList.add("nw"); }
         hlText.appendChild(m);
         pos = Math.max(pos, Math.min(sp.end, shown));
       });
@@ -174,6 +186,43 @@
   }
 
   $("checkBtn").addEventListener("click", runCheck);
+
+  // Show all reasons / only the main ones
+  $("moreBtn").addEventListener("click", () => {
+    const more = $("moreBtn"), open = more.getAttribute("aria-expanded") !== "true";
+    document.querySelectorAll("#why li.extra").forEach((x) => { x.hidden = !open; });
+    more.setAttribute("aria-expanded", String(open));
+    more.textContent = open ? t("showLess") : t("showAll").replace("{n}", $("why").children.length);
+  });
+
+  // Check another message: clear everything and go back to the box
+  $("againBtn").addEventListener("click", () => {
+    msg.value = ""; setStatus("");
+    $("result").hidden = true; last = null;
+    msg.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    msg.focus({ preventScroll: true });
+  });
+
+  // Auto-check when a message is pasted into the box (typing still needs the button)
+  msg.addEventListener("paste", () => {
+    setTimeout(() => {
+      if (msg.value.trim().length < 12) return;
+      msg.blur();                       // closes the phone keyboard so the result is visible
+      runCheck();
+      setStatus(t("autoChecked"));
+    }, 0);
+  });
+
+  // Keep the check button just above the on-screen keyboard (iPhone does not resize the page)
+  if (window.visualViewport) {
+    const kb = () => {
+      const v = window.visualViewport;
+      const h = Math.max(0, window.innerHeight - v.height - v.offsetTop);
+      document.documentElement.style.setProperty("--kb", h > 80 ? h + "px" : "0px");
+    };
+    visualViewport.addEventListener("resize", kb);
+    visualViewport.addEventListener("scroll", kb);
+  }
   msg.addEventListener("input", () => setStatus(""));
   msg.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) runCheck(); });
 

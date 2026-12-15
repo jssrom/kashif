@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -141,6 +141,12 @@ textarea::placeholder{color:var(--muted)}
 .why{list-style:none;margin:0;padding:0}
 .why li{position:relative;padding:9px 0;padding-inline-start:20px;border-top:1px solid var(--line);font-size:0.941rem;line-height:1.65}
 .why li:first-child{border-top:0;padding-top:2px}
+.why li.extra[hidden]{display:none}
+.hltext mark[dir=ltr]{unicode-bidi:isolate;overflow-wrap:anywhere}.hltext mark.nw{white-space:nowrap}
+.more{margin-top:6px;padding:10px 0;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;font-size:.94rem;text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px}
+.again{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;min-height:54px;margin-top:16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:1.059rem;cursor:pointer}
+/* Check button stays in thumb reach, just above the keyboard, while typing */
+.main-btn{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom) + var(--kb,0px));z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 .why li::before{content:"";position:absolute;inset-inline-start:2px;top:19px;width:7px;height:7px;border-radius:50%;background:var(--red)}
 .why li:first-child::before{top:12px}
 .lvl-suspicious .why li::before{background:var(--amber)}.lvl-unclear .why li::before{background:var(--muted)}
@@ -192,6 +198,7 @@ mark{border-radius:4px;padding:1px 2px;color:inherit}
     <div class="card sec" id="whyBox">
       <h3><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="why">لماذا؟</span></h3>
       <ul class="why" id="why"></ul>
+      <button class="more" id="moreBtn" type="button" aria-expanded="false" aria-controls="why" hidden></button>
       <div class="links" id="links" hidden></div>
     </div>
     <div class="card sec">
@@ -202,6 +209,7 @@ mark{border-radius:4px;padding:1px 2px;color:inherit}
         <button class="sbtn" id="copyWarn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i18n="warnCopy">انسخ التحذير</span></button>
       </div>
     </div>
+    <button class="again" id="againBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="again">افحص رسالة أخرى</span></button>
     <a class="wrong" id="wrongBtn" href="#" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-i18n="wrongBtn">النتيجة غير صحيحة؟</span></a>
     <p class="note"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="note">كاشف يبحث عن علامات الاحتيال المعروفة، ولا يستطيع ضمان أن أي رسالة آمنة. إن شككت، تواصل مع الجهة من رقمها أو تطبيقها الرسمي.</span></p>
   </section>

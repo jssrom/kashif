@@ -1170,6 +1170,17 @@
   };
   Object.keys(ADD6).forEach(function (lang) { Object.assign(I18N[lang].ui, ADD6[lang]); });
 
+  // v0.7: shorter results and quicker checking
+  var ADD7 = {
+    ar: { showAll: "عرض كل الأسباب ({n})", showLess: "عرض أهم الأسباب فقط", again: "افحص رسالة أخرى", autoChecked: "فُحصت الرسالة تلقائيًا بعد اللصق" },
+    en: { showAll: "Show all reasons ({n})", showLess: "Show only the main reasons", again: "Check another message", autoChecked: "Checked automatically after pasting" },
+    ur: { showAll: "تمام وجوہات دکھائیں ({n})", showLess: "صرف اہم وجوہات دکھائیں", again: "دوسرا پیغام جانچیں", autoChecked: "پیسٹ کرنے کے بعد خودکار جانچ ہو گئی" },
+    hi: { showAll: "सभी कारण दिखाएँ ({n})", showLess: "सिर्फ़ मुख्य कारण दिखाएँ", again: "दूसरा संदेश जाँचें", autoChecked: "पेस्ट करने के बाद अपने आप जाँचा गया" },
+    tl: { showAll: "Ipakita ang lahat ng dahilan ({n})", showLess: "Ipakita lang ang pangunahing dahilan", again: "Suriin ang ibang mensahe", autoChecked: "Awtomatikong nasuri pagkatapos i-paste" },
+    bn: { showAll: "সব কারণ দেখুন ({n})", showLess: "শুধু প্রধান কারণগুলো দেখুন", again: "আরেকটি বার্তা পরীক্ষা করুন", autoChecked: "পেস্ট করার পর স্বয়ংক্রিয়ভাবে পরীক্ষা হয়েছে" }
+  };
+  Object.keys(ADD7).forEach(function (lang) { Object.assign(I18N[lang].ui, ADD7[lang]); });
+
   var LANGS = ["ar", "en", "ur", "hi", "tl", "bn"];
 
   // Site names and words are wrapped in a left-to-right isolate so they stay readable inside Arabic or Urdu text

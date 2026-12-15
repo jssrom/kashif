@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0 — 2026-12
+Faster to use on a phone.
+
+- **Checks on paste:** pasting a message into the box checks it straight away and closes the keyboard so the result
+  is visible. Typing still uses the button.
+- **Check button in thumb reach:** while typing, the button stays at the bottom of the screen, just above the keyboard
+  (iPhone and Android).
+- **Shorter results:** the 3 strongest reasons are shown first, with “Show all reasons (n)” for the rest.
+- **Check another message:** a button at the end of the result clears the box and takes you back to it.
+- Highlighted links inside Arabic text now keep their left-to-right order and no longer split across lines.
+
 ## 0.6.1 — 2026-12
 Identity.
 
