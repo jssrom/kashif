@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كاشف — افحص رسائل الاحتيال</title>
+<meta name="claude:search" content="Kashif is a free Arabic tool that checks whether an SMS or WhatsApp message is a scam. Paste the message or upload a screenshot and get a clear verdict, the warning signs found, and what to do next, all checked on the device. It looks like a simple phone-friendly checker with a dark header and a colored result card, similar to a phishing or fraud message detector.">
+<meta name="description" content="أداة مجانية تفحص رسائل الاحتيال على جهازك دون إرسال أي شيء للإنترنت">
+<meta name="theme-color" content="#0b0b10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;500;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e0e12);--ink:light-dark(#0b0b10,#ececf1);--muted:light-dark(#5b5b66,#a2a2ad);
+  --band:#0b0b10;--band-ink:#f4f4f6;--line:light-dark(#e4e4ea,#2a2a33);--card:light-dark(#f6f6f8,#17171d);
+  --red:light-dark(#c8102e,#ff6b7d);--red-bg:light-dark(#fde8eb,#3a1218);
+  --amber:light-dark(#9a4a00,#ffb44d);--amber-bg:light-dark(#fff1dc,#35240c);
+  --gray-bg:light-dark(#eef0f3,#20232a);--acc:light-dark(#0b0b10,#ececf1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic","Noto Sans Devanagari","Noto Sans Bengali","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button,textarea,input{font:inherit}
+button:focus-visible,textarea:focus-visible,a:focus-visible,label:focus-within{outline:3px solid #4f7cff;outline-offset:2px}
+html[lang=ur] body{font-family:"Noto Nastaliq Urdu","IBM Plex Sans Arabic",serif;line-height:2.1}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:var(--band-ink);padding:28px 0 88px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px}
+.brand svg{flex:none}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.15;margin:18px 0 10px;font-weight:700}
+.lead{margin:0;color:#c9c9d2;font-size:17px;max-width:34em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lang select{background:#1c1c24;color:#f4f4f6;border:1px solid #3a3a45;border-radius:10px;padding:8px 10px;font-size:16px;min-height:44px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.privacy{display:inline-flex;gap:8px;align-items:center;margin-top:16px;font-size:14px;color:#c9c9d2;border:1px solid #33333d;border-radius:999px;padding:6px 14px}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 8 13v17c0 15 10 26 24 30 14-4 24-15 24-30V13Z" fill="#f4f4f6"/><circle cx="29" cy="29" r="10" fill="none" stroke="#0b0b10" stroke-width="5"/><path d="m36 36 9 9" stroke="#0b0b10" stroke-width="5" stroke-linecap="round"/></svg>
+      <span data-i18n="brand">كاشف</span>
+    </div>
+    <label class="lang"><span class="sr" data-i18n="langLabel">اللغة</span>
+      <select id="lang" aria-label="Language"></select></label>
+    </div>
+    <h1><span data-i18n="h1a">وصلتك رسالة مشبوهة؟</span><br><span data-i18n="h1b">افحصها قبل أن تضغط.</span></h1>
+    <p class="lead" data-i18n="lead">الصق الرسالة أو ارفع صورتها أو صوّر رمز QR، وستعرف خلال ثانية هل تحمل علامات احتيال، ولماذا، وماذا تفعل.</p>
+    <span class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="privacy">الفحص يتم على جهازك، ولا تُرسل رسالتك لأي مكان</span></span>
+  </div>
+</header>
+
+<style>
+.checker{margin-top:-64px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.checker label.t{display:block;font-weight:500;margin-bottom:8px}
+textarea{width:100%;min-height:150px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:17px;background:var(--card);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500;text-decoration:none}
+.btn.main{background:var(--acc);color:var(--bg);border-color:var(--acc);flex:1 1 200px;font-size:18px}
+.btn{position:relative;overflow:hidden}.btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.status:empty{min-height:0;margin:0}
+.status{min-height:24px;margin:10px 2px 0;font-size:15px;color:var(--muted)}
+.examples{margin-top:14px;font-size:14px;color:var(--muted)}
+.examples button{border:1px dashed var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 12px;margin:4px 0 0 6px;cursor:pointer;font-size:14px;min-height:36px}
+</style>
+<main class="wrap">
+  <section class="checker" aria-labelledby="lbl">
+    <label class="t" id="lbl" for="msg" data-i18n="label">الرسالة المشبوهة</label>
+    <textarea id="msg" data-i18n-ph="placeholder" placeholder="الصق نص الرسالة هنا…"></textarea>
+    <div class="row">
+      <button class="btn main" id="checkBtn" type="button" data-i18n="check">افحص الرسالة</button>
+      <button class="btn" id="pasteBtn" type="button" data-i18n="paste">لصق</button>
+      <label class="btn" id="imgBtn"><span data-i18n="shot">صورة الشاشة</span><input type="file" id="img" accept="image/*"></label>
+      <label class="btn" id="qrBtn"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2v2h-2zM18 14h2v2h-2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i18n="qr">رمز QR</span><input type="file" id="qrImg" accept="image/*"></label>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <div class="examples"><span data-i18n="examplesLabel">جرّب مثالًا:</span>
+      <button type="button" data-ex="0">بطاقة موقوفة</button>
+      <button type="button" data-ex="1">شحنة معلقة</button>
+      <button type="button" data-ex="2">رمز بالخطأ</button>
+      <button type="button" data-ex="3">رسالة عادية</button>
+    </div>
+  </section>
+
+<style>
+.result{margin:22px 0 0}
+.verdict{display:flex;gap:14px;align-items:center;border-radius:16px;padding:18px}
+.verdict .ic{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:700}
+.verdict h2{margin:0;font-size:26px;line-height:1.2}
+.verdict p{margin:4px 0 0}
+.danger{background:var(--red-bg);color:var(--red)}.danger .ic{background:var(--red);color:var(--red-bg)}
+.suspicious{background:var(--amber-bg);color:var(--amber)}.suspicious .ic{background:var(--amber);color:var(--amber-bg)}
+.unclear{background:var(--gray-bg);color:var(--ink)}.unclear .ic{background:var(--ink);color:var(--gray-bg)}
+.box{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:12px}
+.box h3{margin:0 0 8px;font-size:18px}
+.box ul,.box ol{margin:0;padding-inline-start:22px}
+.box li{margin:6px 0}
+.links{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+.links b{display:block;font-size:14px;color:var(--muted);font-weight:500;margin-bottom:4px}
+.lk{direction:ltr;text-align:start;overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;margin:4px 0}
+.lk .fake{color:var(--muted)}.lk .real{background:var(--red-bg);color:var(--red);font-weight:700;padding:1px 4px;border-radius:4px}
+.lk small{display:block;font-family:"IBM Plex Sans Arabic","Noto Sans Devanagari","Noto Sans Bengali",sans-serif;color:var(--muted);direction:inherit}
+.qrbox{margin-top:10px;font-size:15px;overflow-wrap:anywhere}
+.uwarn{margin-top:12px;border:2px solid var(--amber);background:var(--amber-bg);color:var(--ink);border-radius:16px;padding:16px 18px}
+.uwt{display:flex;gap:10px;align-items:flex-start;color:var(--amber);font-size:18px;line-height:1.4}
+.uwt svg{flex:none;margin-top:2px}
+.uwarn p{margin:10px 0 6px}.uwarn ol{margin:0;padding-inline-start:22px}.uwarn li{margin:4px 0;font-weight:500}
+.uwarn .uwe{margin-top:10px;font-weight:500}
+.share{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.share .btn{flex:1 1 180px}
+.wa{background:#1f8f55;border-color:#1f8f55;color:#fff}
+.note{font-size:14px;color:var(--muted);margin:12px 2px 0}
+</style>
+  <section class="result" id="result" hidden aria-live="polite">
+    <div class="verdict" id="verdict">
+      <div class="ic" id="vIcon" aria-hidden="true">!</div>
+      <div><h2 id="vTitle"></h2><p id="vSub"></p></div>
+    </div>
+    <div class="uwarn" id="uWarn" hidden role="alert">
+      <div class="uwt"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b id="uwTitle"></b></div>
+      <p id="uwBody"></p>
+      <ol id="uwQs"></ol>
+      <p id="uwEnd" class="uwe"></p>
+    </div>
+    <div class="box" id="whyBox">
+      <h3 data-i18n="why">لماذا؟</h3>
+      <ul id="why"></ul>
+      <div class="links" id="links" hidden></div>
+    </div>
+    <div class="box">
+      <h3 data-i18n="todo">ماذا أفعل؟</h3>
+      <ol id="todo"></ol>
+      <div class="share">
+        <a class="btn wa" id="warnBtn" href="#" target="_blank" rel="noopener" data-i18n="warnWa">حذّر عائلتك في واتساب</a>
+        <button class="btn" id="copyWarn" type="button" data-i18n="warnCopy">انسخ التحذير</button>
+      </div>
+    </div>
+    <p class="note" data-i18n="note">كاشف يبحث عن علامات الاحتيال المعروفة، ولا يستطيع ضمان أن أي رسالة آمنة. إن شككت، تواصل مع الجهة من رقمها أو تطبيقها الرسمي.</p>
+  </section>
+
+<style>
+.how{margin:44px 0 0;border-top:1px solid var(--line);padding-top:28px}
+.how h2{font-size:24px;margin:0 0 14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.steps div{background:var(--card);border-radius:14px;padding:14px 16px}
+.steps b{display:block;font-size:17px;margin-bottom:4px}
+.steps p{margin:0;font-size:15px;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:12px}
+summary{cursor:pointer;font-weight:500}
+details p,details li{font-size:15px;color:var(--muted)}
+footer{margin:40px 0 30px;font-size:14px;color:var(--muted);text-align:center}
+footer a{color:inherit}
+</style>
+  <section class="how">
+    <h2 data-i18n="howTitle">ما الذي يكشفه؟</h2>
+    <div class="steps" id="how"></div>
+    <details>
+      <summary data-i18n="installSum">ثبّته على جوالك ليصير مثل التطبيق</summary>
+      <ul>
+        <li data-i18n="installAndroid"></li>
+        <li data-i18n="installIphone"></li>
+      </ul>
+    </details>
+    <details>
+      <summary data-i18n="privSum">هل يقرأ أحد رسائلي؟</summary>
+      <p data-i18n="privBody"></p>
+    </details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span data-i18n="footerFree">كاشف — مجاني ومفتوح المصدر (رخصة MIT)</span> ·
+  <a id="repoLink" href="https://github.com/jssrom/kashif" target="_blank" rel="noopener" data-i18n="footerCode">الكود على GitHub</a> ·
+  <a id="reportLink" href="https://github.com/jssrom/kashif/issues/new?template=new-scam.md" target="_blank" rel="noopener" data-i18n="footerReport">أبلغ عن نمط احتيال جديد</a>
+</footer>
+
+<script src="src/engine.js"></script>
+<script src="src/i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+{
+  // Change this to the address where you publish the site (used in the family warning)
+  const SITE_URL = "https://jssrom.github.io/kashif/";
+  const OCR_VERSION = "7.0.0";
+  const JSQR_VERSION = "1.4.0";
+
+  const $ = (id) => document.getElementById(id);
+  const msg = $("msg"), statusEl = $("status"), result = $("result");
+  const { I18N, LANGS, reasonText, adviceText, examples } = KashifI18n;
+  const ICONS = { danger: "!", suspicious: "?", unclear: "i" };
+
+  let lang = "ar";
+  let last = null; // { text, source }
+
+  // ---------- Language ----------
+  function pickLang() {
+    try {
+      const p = new URLSearchParams(location.search).get("lang");
+      if (p && I18N[p]) return p;
+    } catch (e) {}
+    try { const saved = localStorage.getItem("kashif-lang"); if (saved && I18N[saved]) return saved; } catch (e) {}
+    const nav = (navigator.languages || [navigator.language || "ar"]).map((l) => String(l).toLowerCase().split("-")[0]);
+    if (nav.includes("ar")) return "ar";
+    for (const l of nav) { const code = l === "fil" ? "tl" : l; if (["ur", "hi", "tl", "bn"].includes(code)) return code; }
+    return nav.includes("en") ? "en" : "ar";
+  }
+
+  function t(key) { return I18N[lang].ui[key] != null ? I18N[lang].ui[key] : I18N.en.ui[key]; }
+
+  function applyLang() {
+    const L = I18N[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = L.dir;
+    document.title = t("title");
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const k = el.dataset.i18n;
+      if (k === "brand") { el.textContent = lang === "ar" || lang === "ur" ? (lang === "ur" ? "کاشف" : "كاشف") : "Kashif"; return; }
+      const v = t(k); if (v != null) el.textContent = v;
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+    document.querySelectorAll("[data-ex]").forEach((b) => { b.textContent = t("ex")[+b.dataset.ex]; });
+    $("how").innerHTML = "";
+    t("how").forEach(([h, d]) => {
+      const div = document.createElement("div"), b = document.createElement("b"), p = document.createElement("p");
+      b.textContent = h; p.textContent = d; div.append(b, p); $("how").appendChild(div);
+    });
+    $("lang").value = lang;
+    if (last) render(last.text, last.source, false);
+  }
+
+  const sel = $("lang");
+  LANGS.forEach((code) => { const o = document.createElement("option"); o.value = code; o.textContent = I18N[code].name; sel.appendChild(o); });
+  sel.addEventListener("change", () => {
+    lang = sel.value;
+    try { localStorage.setItem("kashif-lang", lang); } catch (e) {}
+    applyLang();
+  });
+
+  // ---------- Helpers ----------
+  function siteUrl() {
+    if (/^https:/.test(location.protocol) && !/claude|anthropic|usercontent/.test(location.hostname))
+      return location.origin + location.pathname;
+    return SITE_URL;
+  }
+  function setStatus(s) { statusEl.textContent = s || ""; }
+  function li(text) { const el = document.createElement("li"); el.textContent = text; return el; }
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  // A link shown with the real site highlighted: omanpost.com.[secure-pay.top]
+  function linkLine(l) {
+    const row = el("div", "lk");
+    const cut = l.host.length - l.real.length;
+    if (cut > 0) row.appendChild(el("span", "fake", l.host.slice(0, cut)));
+    row.appendChild(el("span", cut > 0 ? "real" : "", l.real));
+    if (cut > 0) row.appendChild(el("small", "", t("realLabel") + ": " + l.real));
+    return row;
+  }
+
+  // ---------- Result ----------
+  function render(text, source, scroll = true) {
+    last = { text, source };
+    const r = Kashif.check(text, { source });
+    const [title, sub] = I18N[lang].levels[r.level];
+    $("verdict").className = "verdict " + r.level;
+    $("vIcon").textContent = ICONS[r.level];
+    $("vTitle").textContent = title;
+    $("vSub").textContent = sub;
+
+    // A clear warning when nothing was found: no signs does not mean safe
+    const uw = $("uWarn");
+    uw.hidden = r.level !== "unclear";
+    if (!uw.hidden) {
+      $("uwTitle").textContent = t("unclearTitle");
+      $("uwBody").textContent = t("unclearBody");
+      $("uwEnd").textContent = t("unclearEnd");
+      const qs = $("uwQs"); qs.replaceChildren();
+      t("unclearQs").forEach((q) => qs.appendChild(li(q)));
+    }
+
+    const why = $("why"); why.replaceChildren();
+    if (r.reasons.length) r.reasons.forEach((x) => why.appendChild(li(reasonText(lang, x))));
+    else why.appendChild(li(t("noReasons")));
+
+    const box = $("links"); box.replaceChildren();
+    if (source === "qr") {
+      const q = el("div", "qrbox"); q.append(el("b", "", t("qrFound")), el("div", "lk", text)); box.appendChild(q);
+    } else if (r.links.length) {
+      box.appendChild(el("b", "", t("linksLabel")));
+      r.links.forEach((l) => box.appendChild(linkLine(l)));
+    }
+    box.hidden = !box.childNodes.length;
+
+    const todo = $("todo"); todo.replaceChildren();
+    r.advice.forEach((a) => todo.appendChild(li(adviceText(lang, a))));
+
+    const warn = Kashif.warningText(text, siteUrl(), I18N[lang].warn);
+    $("warnBtn").href = "https://wa.me/?text=" + encodeURIComponent(warn);
+    $("warnBtn").dataset.text = warn;
+    $("warnBtn").closest(".share").hidden = r.level === "unclear";
+
+    result.hidden = false;
+    if (scroll) result.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }
+
+  function runCheck() {
+    const text = msg.value.trim();
+    if (!text) { setStatus(t("empty")); msg.focus(); return; }
+    setStatus("");
+    render(text, "text");
+  }
+
+  $("checkBtn").addEventListener("click", runCheck);
+  msg.addEventListener("input", () => setStatus(""));
+  msg.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) runCheck(); });
+
+  $("pasteBtn").addEventListener("click", async () => {
+    try {
+      const s = await navigator.clipboard.readText();
+      if (!s) { setStatus(t("pasteEmpty")); return; }
+      msg.value = s; runCheck();
+    } catch (e) { setStatus(t("pasteDenied")); msg.focus(); }
+  });
+
+  document.querySelectorAll("[data-ex]").forEach((b) =>
+    b.addEventListener("click", () => { msg.value = examples(lang)[+b.dataset.ex]; runCheck(); }));
+
+  $("copyWarn").addEventListener("click", async () => {
+    const s = $("warnBtn").dataset.text || "";
+    try { await navigator.clipboard.writeText(s); setStatus(t("copied")); }
+    catch (e) { msg.value = s; msg.select(); setStatus(t("copyManual")); }
+  });
+
+  // ---------- Load a library from the CDN only when needed ----------
+  const loading = {};
+  function loadScript(src, globalName) {
+    if (window[globalName]) return Promise.resolve();
+    if (loading[src]) return loading[src];
+    loading[src] = new Promise((ok, fail) => {
+      const s = document.createElement("script");
+      s.src = src; s.onload = ok;
+      s.onerror = () => { delete loading[src]; fail(new Error("load " + src)); };
+      document.head.appendChild(s);
+    });
+    return loading[src];
+  }
+
+  // ---------- Screenshot reading (on the device, Tesseract.js) ----------
+  $("img").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      setStatus(t("ocrPrep"));
+      await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@" + OCR_VERSION + "/dist/tesseract.min.js", "Tesseract");
+      const langs = { ar: "ara+eng", ur: "urd+eng", hi: "hin+eng", bn: "ben+eng" }[lang] || "eng+ara";
+      const { data } = await Tesseract.recognize(file, langs, {
+        logger: (m) => {
+          if (m.status === "recognizing text") setStatus(t("ocrRead") + " " + Math.round(m.progress * 100) + "%");
+          else if (/loading/.test(m.status || "")) setStatus(t("ocrLoad") + " " + Math.round((m.progress || 0) * 100) + "%");
+        }
+      });
+      const text = (data && data.text || "").trim();
+      if (!text) { setStatus(t("ocrNone")); return; }
+      msg.value = text;
+      setStatus(t("ocrDone"));
+      render(text, "image");
+    } catch (err) { setStatus(t("ocrFail")); }
+  });
+
+  // ---------- QR codes (on the device: BarcodeDetector, or jsQR) ----------
+  async function decodeQr(file) {
+    if ("BarcodeDetector" in window) {
+      try {
+        const formats = await BarcodeDetector.getSupportedFormats();
+        if (formats.includes("qr_code")) {
+          const bmp = await createImageBitmap(file);
+          const codes = await new BarcodeDetector({ formats: ["qr_code"] }).detect(bmp);
+          if (codes.length) return codes[0].rawValue;
+        }
+      } catch (e) { /* fall back to jsQR */ }
+    }
+    await loadScript("https://cdn.jsdelivr.net/npm/jsqr@" + JSQR_VERSION + "/dist/jsQR.js", "jsQR");
+    const bmp = await createImageBitmap(file);
+    // Try the full image, then smaller sizes: large photos decode better scaled down
+    for (const max of [1600, 1000, 600]) {
+      const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(bmp, 0, 0, w, h);
+      const found = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "attemptBoth" });
+      if (found && found.data) return found.data;
+    }
+    return null;
+  }
+
+  $("qrImg").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      setStatus(t("qrReading"));
+      const data = await decodeQr(file);
+      if (!data) { setStatus(t("qrNone")); return; }
+      setStatus("");
+      msg.value = data;
+      render(data, "qr");
+    } catch (err) { setStatus(t("qrFail")); }
+  });
+
+  // ---------- Opened from the phone's Share menu (Android) ----------
+  lang = pickLang();
+  applyLang();
+  try {
+    const p = new URLSearchParams(location.search);
+    const shared = [p.get("title"), p.get("text"), p.get("url")].filter(Boolean).join("\n").trim();
+    if (shared) { msg.value = shared; runCheck(); history.replaceState(null, "", location.pathname); }
+  } catch (e) {}
+
+  // ---------- Works offline once opened ----------
+  try {
+    if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude|anthropic|usercontent/.test(location.hostname))
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+  } catch (e) {}
+}

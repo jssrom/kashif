@@ -1,0 +1,627 @@
+/*
+ * كاشف — محرّك فحص رسائل الاحتيال
+ * Kashif scam-message checker engine.
+ *
+ * Runs fully on the user's device: no network calls.
+ * Works in the browser (window.Kashif) and in Node (require).
+ *
+ * To add a new scam pattern, edit RULES below and add a sample
+ * message to tests/samples.json. See CONTRIBUTING.md.
+ */
+(function (root) {
+  "use strict";
+
+  // ------------------------------------------------------------------
+  // Normalisation: make Arabic spelling and digits comparable
+  // ------------------------------------------------------------------
+  function normalize(text) {
+    return String(text || "")
+      .replace(/[ً-ٰٟـ]/g, "")       // tashkeel, tatweel
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي")
+      .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/[​-‏‪-‮⁦-⁩]/g, "")
+      .toLowerCase();
+  }
+
+  // Patterns are written in normalised form (ا not أ, ه not ة, ي not ى).
+  // weight: how strongly the sign points to a scam.
+  // advice: which advice group to show when the rule matches.
+  var RULES = [
+    { id: "code-by-mistake", weight: 6, advice: "otp",
+      reason: "يدّعي أنه أرسل لك رمزًا بالخطأ ويطلب إعادته — حيلة معروفة لسرقة حساب واتساب",
+      re: [/(ارسلت|ارسل|وصلك|وصلتك|جاك|جاتك).{0,25}(رمز|كود|كود التحقق).{0,25}(بالخطا|غلط|بالغلط)/,
+           /sent (you )?.{0,20}(code|otp).{0,25}(by mistake|accidentally|mistakenly|wrong number|to the wrong)/] },
+
+    { id: "otp", weight: 4, advice: "otp",
+      reason: "يطلب رمز التحقق أو كلمة المرور — لا توجد جهة موثوقة تطلبهما في رسالة",
+      re: [/(رمز|كود) (التحقق|التفعيل|التاكيد|المرور|السري)/, /الرقم السري|الرمز السري|\botp\b|\bpin\b|\bcvv\b/,
+           /(ارسل|ارسلي|ارسله|عطني|اعطني|ادخل|اكتب|شارك|زودنا|تزويدنا|ابعث|ابعثه|حول).{0,25}(الرمز|الكود|رمز|كود|كلمه المرور|كلمه السر)/,
+           /verification code|one[- ]time (password|code)/,
+           /(send|share|give|tell|forward|provide|enter|confirm) (me |us )?(the |your |this |that )?(otp|code|pin|password|passcode|verification code)/] },
+
+    { id: "card", weight: 4, advice: "card",
+      reason: "يطلب بيانات بطاقتك البنكية",
+      re: [/(رقم|بيانات|معلومات) (البطاقه|بطاقتك|الكرت)/, /تاريخ (الانتهاء|انتهاء البطاقه)/,
+           /card (number|details)|expiry date|billing (info|details)/] },
+
+    { id: "suspended", weight: 3, advice: "bank",
+      reason: "يخوّفك بإيقاف حسابك أو بطاقتك لتتصرف بسرعة",
+      re: [/(تم|سيتم|سوف يتم|راح يتم) (ايقاف|تعليق|تجميد|حظر|اغلاق|تقييد|الغاء) (حسابك|بطاقتك|خطك|اشتراكك|الحساب|البطاقه|خدماتك|الخدمات|رقمك|محفظتك|حسابكم)/,
+           /(حسابك|بطاقتك|خطك|اشتراكك) (موقوف|معلق|مجمد|محظور|مقيد)/,
+           /(account|card) (has been |will be |is )?(suspended|locked|blocked|frozen|deactivated|restricted)/] },
+
+    { id: "update-data", weight: 3, advice: "bank",
+      reason: "يطلب تحديث بياناتك أو تأكيد هويتك عبر رابط",
+      re: [/(حدث|تحديث|حدّث|اكمل|استكمال|تاكيد) (بياناتك|البيانات|معلوماتك|هويتك|حسابك)/,
+           /(update|verify|confirm|validate) (your )?(details|information|info|account|identity)/] },
+
+    { id: "urgency", weight: 2, advice: "general",
+      reason: "يستعجلك بمهلة قصيرة حتى لا تفكر",
+      re: [/خلال \d+ ?(ساعه|ساعات|دقيقه|دقايق|دقائق|يوم|ايام)/, /(فورا|حالا|عاجل|اخر فرصه|اخر تنبيه|قبل فوات الاوان|في اقرب وقت|اليوم فقط|الكميه محدوده|لفتره محدوده)/,
+           /within \d+ ?(hours?|minutes?|days?)|urgent|immediately|final (notice|warning|reminder)|last chance|act now|today only|limited (time|offer|stock)/] },
+
+    { id: "parcel", weight: 2, advice: "parcel",
+      reason: "يتحدث عن شحنة أو طرد معلّق — من أكثر رسائل الاحتيال انتشارًا",
+      re: [/(شحنتك|طردك|الشحنه|الطرد|طلبيتك|شحنه)/, /(رسوم|رسم) (جمركيه|الجمارك|التوصيل|الشحن|التخزين|اعاده التوصيل)/,
+           /عنوان(ك)? (غير مكتمل|غير صحيح|ناقص|غير واضح)/, /(تعذر|لم نتمكن من|فشل) (توصيل|تسليم|التوصيل|التسليم)/,
+           /(اعاده|اعد) (جدوله|ارسال) (التوصيل|الشحنه|الطرد)/, /(محجوز|محجوزه|موقوف|موقوفه|معلق|معلقه) (في|لدى) (الجمارك|المستودع|مكتب البريد)/,
+           /(الجمارك|جمركي|تخليص جمركي)/,
+           /parcel|package|shipment|delivery (fee|attempt|failed|was unsuccessful)|customs (fee|duty|hold|clearance)|redeliver|held at (customs|the warehouse)|could not be delivered|reschedule (your )?delivery/] },
+
+    { id: "prize", weight: 3, advice: "prize",
+      reason: "يبشّرك بجائزة أو ربح لم تشارك فيه",
+      re: [/(مبروك|مبارك).{0,30}(فزت|ربحت|جائزه|هديه)/, /(فزت|ربحت|كسبت) (ب|في)? ?(جائزه|سحب|مبلغ|سياره|ايفون|هديه)/,
+           /(تم اختيارك|تم اختيار رقمك|رقمك (فاز|ربح|من الفائزين))/, /(الفائز|الفائزين|فائز) (في|ب) (السحب|المسابقه|الجائزه)/,
+           /(سحب|مسابقه) (شهري|اسبوعي|العملاء|كبرى) .{0,30}(فزت|ربحت|اسمك|رقمك)/, /congratulations.{0,40}(won|winner|selected|prize)|you('ve| have) won|claim your (prize|reward|gift)|lucky winner|you('ve| have) been (chosen|selected) (as|to win|for)/, /(ايفون|سياره|جوال|ايباد|بلايستيشن|ساعه) (مجانا|مجاني|مجانيه|هديه) (ل|لكل|لاول)/] },
+
+    { id: "fine", weight: 2, advice: "gov",
+      reason: "يتحدث عن مخالفة أو غرامة أو قضية ويطلب الدفع عبر رابط",
+      re: [/(مخالفه|مخالفات|غرامه|غرامات|قضيه|المحكمه|الادعاء العام|امر قبض|بلاغ ضدك|مطلوب للتحقيق|تعميم باسمك|مخالفه وقوف|المواقف)/,
+           /traffic (fine|violation|ticket)|unpaid (fine|ticket)|parking (fine|violation)|court|arrest warrant|legal action|summons/] },
+
+    { id: "small-fee", weight: 2, advice: "parcel",
+      reason: "يطلب مبلغًا صغيرًا جدًا — الهدف الحقيقي أخذ بيانات بطاقتك",
+      re: [/(مبلغ|رسوم|رسم) (رمزي|بسيط|زهيد)/, /(ادفع|سدد|دفع) .{0,10}0[.,]\d+/,
+           /(small|nominal) fee|pay (only )?(\$|omr|aed|sar)? ?0[.,]\d+/] },
+
+    { id: "refund", weight: 2, advice: "bank",
+      reason: "يعدك باسترداد مبلغ أو تعويض",
+      re: [/(استرداد|استرجاع|مبلغ مسترد|تعويض|كاش باك)/, /(تستحق|يحق لك) (استرداد|مبلغ|تعويض)/,
+           /refund|cashback|reimburse|compensation|entitled to (a )?(refund|payment|compensation)/] },
+
+    { id: "job", weight: 2, advice: "job",
+      reason: "عرض عمل سهل بدخل يومي مرتفع — شائع في الاحتيال",
+      re: [/(عمل|وظيفه|شغل) (من المنزل|من البيت|اونلاين|جزئي)/, /(دخل|ربح|راتب|ارباح) (يومي|يوميا)/,
+           /work from home|part[- ]?time job|daily (income|salary|pay)|earn \$?\d+ (per|a) day/] },
+
+    { id: "like-earn", weight: 3, advice: "job",
+      reason: "يعدك بالمال مقابل لايكات أو متابعات أو مهام بسيطة — احتيال المهام المعروف",
+      re: [/(لايك|لايكات|متابعه|مشاهده|تقييم) .{0,20}(واربح|وتربح|واكسب|مقابل)/, /like and earn|simple tasks?|task (job|commission)|rat(e|ing) (hotels|products|apps|movies|restaurants)/, /تقييم (الفنادق|المنتجات|التطبيقات|المطاعم|الافلام)/] },
+
+    { id: "invest", weight: 4, advice: "invest",
+      reason: "يعد بأرباح مضمونة أو استثمار سريع",
+      re: [/(ارباح|عائد|ربح) (مضمون|مضمونه|ثابت|يومي)/, /(ضاعف|مضاعفه) (اموالك|فلوسك|مبلغك|راس مالك)/,
+           /guaranteed (profit|return)|double your (money|investment)|no risk|risk[- ]free (investment|profit)/,
+           /\d+ ?% (daily|per day|a day|every day|weekly|per week|monthly)|(trading|ai) bot/, /\d+ ?(%|٪) (يوميا|اسبوعيا|شهريا|يومي)|بدون مخاطره|بلا مخاطره|عائد ثابت/] },
+
+    { id: "crypto", weight: 2, advice: "invest",
+      reason: "يدعوك للاستثمار في العملات الرقمية أو التداول",
+      re: [/(بيتكوين|عملات رقميه|عمله رقميه|تداول|فوركس)/, /crypto|bitcoin|forex|trading signals/] },
+
+    { id: "new-number", weight: 3, advice: "family",
+      reason: "شخص يدّعي أنه قريبك برقم جديد — تأكد بالاتصال على رقمه القديم",
+      re: [/(هذا|هذي|هاذا|هذاك) رقمي (الجديد|الجديده|المؤقت|الثاني)/, /رقمي (المؤقت|الجديد)/, /(غيرت|بدلت) رقمي/, /(احفظ|احفظي|احفظو) رقمي/,
+           /(جوالي|تلفوني|هاتفي|موبايلي) (ضاع|خرب|انسرق|طاح|تكسر|انكسر|مقفل)/, /my (phone|mobile) (broke|is broken|was stolen|got stolen|died|is lost|fell)/,
+           /(it'?s|this is) (my )?new number|changed my number|save my new number/] },
+
+    { id: "money", weight: 2, advice: "family",
+      reason: "يطلب تحويل مال بسرعة",
+      re: [/(حول|حولي|حولو|ارسل|ارسلي) (لي|لى)? ?(مبلغ|فلوس|بيزات|ريال|درهم)/, /(سلفني|سلفيني|تسلفني|تسلفيني|ابي فلوس|احتاج فلوس|محتاج فلوس|محتاجه فلوس)/,
+           /(send|transfer|lend) (me )?(some )?(money|cash|\$?\d+)|need (some )?money|i'?m in (big )?trouble|wire (me|the)/] },
+
+    { id: "gift-card", weight: 3, advice: "family",
+      reason: "يطلب بطاقات شحن أو بطاقات هدايا — لا تُسترجع بعد إرسالها",
+      re: [/(بطاقه|بطاقات|كرت|كروت) (شحن|هدايا|جوجل بلاي|ايتونز|ستيم|ابل)/,
+           /gift ?cards?|itunes card|google play card|steam card/] },
+
+    { id: "secrecy", weight: 2, advice: "general",
+      reason: "يطلب منك السرية وعدم إخبار أحد",
+      re: [/(لا تخبر|لا تقول|لا تقل|لا تعلم|لا تبلغ) (ل)?(احد|اي احد|حد)/, /(خلها|خليها|خله) (سر|بيننا)/,
+           /don'?t tell (anyone|mom|mum|dad|my (mom|mum|dad|parents)|your (mom|mum|dad|parents))|keep (this|it) (a )?secret|between us/] },
+
+    { id: "click", weight: 1, advice: "general",
+      reason: "يدفعك للضغط على رابط",
+      re: [/(اضغط|انقر|افتح|ادخل) (على )?(الرابط|هنا|الرابط التالي)/, /click (here|the link|below)|tap (here|the link)|open the link/] },
+
+    // ---------------- Families added from police, bank and FTC warnings (v0.3) ----------------
+    { id: "reply-y", weight: 5, advice: "general",
+      reason: "يطلب منك الرد بحرف أو رقم أو نسخ الرابط في المتصفح لتفعيله — حيلة لتجاوز حماية الهاتف من الروابط",
+      re: [/(رد|ارسل|اكتب|ارد) (ب|بحرف|برقم)? ?(y|نعم|1)\b.{0,50}(لتفعيل|لفتح|ثم افتح|واعد فتح)/, /(اخرج من|اغلق) (الرساله|الرسايل) .{0,15}(ثم|واعد) (افتح|فتح)/,
+           /(انسخ|نسخ) الرابط .{0,25}(سفاري|المتصفح|كروم)/,
+           /reply (with )?["']?y["']? .{0,50}(activate|open|enable)/, /(exit|close) (the|this) (message|sms) .{0,20}(re-?open|open (it )?again)/, /copy (the|this) link (into|to|in) (your )?(safari|browser|chrome)/] },
+
+    { id: "apk", weight: 5, advice: "apk",
+      reason: "يطلب تنزيل تطبيق أو ملف من رابط وليس من المتجر الرسمي — قد يسرق رسائلك وحساباتك البنكية",
+      re: [/\.(apk|exe|scr)\b/, /(حمل|نزل|ثبت|تحميل|تنزيل|تثبيت) (التطبيق|البرنامج|تطبيق|برنامج|التحديث|النسخه الجديده) .{0,25}(من|عبر|على|من خلال) (الرابط|هذا الرابط|الموقع)/,
+           /(download|install) (the |our |this )?(app|application|update|apk|file) .{0,20}(from|via|using|through|at) (the |this )?(link|below|website)/] },
+
+    { id: "remote-access", weight: 5, advice: "remote",
+      reason: "يطلب تثبيت برنامج تحكّم عن بعد — يعطي المحتال السيطرة على جهازك وتطبيقات بنكك",
+      re: [/(anydesk|teamviewer|quick ?support|rustdesk|airdroid|any desk|team viewer|انى ديسك|اني ديسك|تيم فيور)/, /(مشاركه الشاشه|شارك الشاشه|share (your )?screen)/] },
+
+    { id: "seed-phrase", weight: 6, advice: "wallet",
+      reason: "يطلب عبارة الاسترداد أو ربط محفظتك الرقمية — من يملكها يسرق كل ما في المحفظة",
+      re: [/(عباره|كلمات) (الاسترداد|الاسترجاع|الاسترجاع السريه|الامان)/, /(اربط|ربط) (محفظتك|المحفظه)/,
+           /(seed|recovery|secret|mnemonic) phrase|connect (your )?wallet|validate (your )?wallet|private key/] },
+
+    { id: "fund-recovery", weight: 5, advice: "recovery",
+      reason: "يعرض استرجاع أموال خسرتها في احتيال سابق — احتيال ثانٍ يستهدف الضحايا",
+      re: [/(استرداد|استرجاع|نسترجع|نستعيد|نرجع) (اموالك|المبالغ|الاموال|فلوسك|مبالغك) (المسروقه|المفقوده|التي خسرتها|اللي راحت)/, /(خسرت|سرقت) (اموالك|فلوسك).{0,40}(نساعدك|نسترجع|نستعيد)/,
+           /(recover|recovery of|get back) (your )?(lost|stolen|scammed) (funds|money|crypto|assets)|fund recovery|funds recovery|we (can )?recover (your )?(funds|money|losses)|recover funds/] },
+
+    { id: "blackmail", weight: 6, advice: "blackmail",
+      reason: "تهديد بنشر صور أو مقاطع مقابل المال — ابتزاز، والدفع لا يوقفه",
+      re: [/(صورك|صوره لك|فيديو لك|مقطع لك|مقاطعك|فيديوهاتك|محادثاتك|تسجيلك).{0,50}(سانشر|ساشر|بنشر|راح انشر|سوف انشر|سارسل|بارسل|راح ارسل|لاهلك|لعائلتك|لاصدقائك|لمعارفك|فضيحه)/,
+           /(ادفع|حول|ارسل) .{0,30}(والا|او) (سانشر|سارسل|افضحك|بنشر|ستنتشر|سيتم نشر|بتنتشر)/, /(ستنتشر|سيتم نشر|سننشر|بنشر) (صورك|فيديوهاتك|مقاطعك|صورتك|محادثاتك)/,
+           /(i|we) (have|recorded|got) (your )?(video|photos|pictures|recording).{0,60}(send|share|post|leak|publish)/, /pay .{0,30}or (i|we) (will|'ll) (send|share|post|leak|publish)/] },
+
+    { id: "is-this-you", weight: 4, advice: "account",
+      reason: "يسألك \"هل هذا أنت في الفيديو؟\" برابط — حيلة لسرقة حسابات التواصل",
+      re: [/(هل هذا|هذا|هاذا|اهذا) (انت|انتي) .{0,20}(في|ب) ?(الفيديو|الصوره|المقطع|هالفيديو)/, /(شفتك|شفتج|لقيتك) (في|ب) ?(فيديو|مقطع|صوره)/,
+           /is (this|that|it) (really )?you in (this|the|that) (video|photo|pic|clip)/, /(look|see) (who|what) i found .{0,20}(video|photo)/] },
+
+    { id: "account-delete", weight: 4, advice: "account",
+      reason: "يهدد بحذف حسابك في التواصل الاجتماعي بسبب \"مخالفة\" ويطلب الاعتراض عبر رابط",
+      re: [/(حقوق النشر|انتهاك|بلاغات|مخالفه المعايير).{0,60}(حسابك|سيتم حذف|سيتم اغلاق|سيتم ايقاف)/, /(سيتم|راح يتم) (حذف|اغلاق|تعطيل) حسابك/, /(نموذج|طلب) (الاعتراض|التظلم)/,
+           /copyright (infringement|violation|complaint)/, /account (will be|has been) (permanently )?(deleted|closed|disabled|removed)/, /appeal (form|here|now)|(blue tick|verified badge|meta verified).{0,30}(apply|form|link|free)/] },
+
+    { id: "tech-support", weight: 4, advice: "tech",
+      reason: "يدّعي أن جهازك مصاب أو محظور ويطلب الاتصال أو الدفع — صفحة دعم فني مزيفة",
+      re: [/(فيروس|فايروس|برمجيه خبيثه).{0,30}(جهازك|هاتفك|جوالك)/, /(جهازك|هاتفك|جوالك) (مخترق|مصاب|محظور|مقفل|تم حظره|تم اختراقه)/, /(تم حظر|تم قفل) (جهازك|هاتفك)/,
+           /(virus|malware|trojan|spyware) (detected|found|alert)/, /your (device|computer|phone|pc|iphone) (is|has been) (infected|hacked|blocked|locked|compromised)/, /call (microsoft|apple|windows|google) (support|helpline)/] },
+
+    { id: "points-expiry", weight: 4, advice: "bank",
+      reason: "يقول إن نقاط المكافآت ستنتهي ويطلب استبدالها عبر رابط — احتيال منتشر باسم البنوك وشركات الاتصالات",
+      re: [/(نقاط|نقاطك|رصيد نقاط).{0,30}(ستنتهي|تنتهي|على وشك الانتهاء|تنتهي صلاحيتها|ستحذف|منتهيه)/, /(استبدل|استبدال|استرد|اصرف) (نقاطك|النقاط)/,
+           /points? (are |is )?(about to |will |going to )?expir/, /redeem (your )?(reward )?points/, /(reward|loyalty|bonus) points.{0,40}(expire|redeem|claim)/] },
+
+    { id: "toll", weight: 2, advice: "gov",
+      reason: "يطالب برسوم طرق أو بوابات غير مدفوعة — من أكثر رسائل الاحتيال انتشارًا",
+      re: [/(رسوم|رسم) (العبور|الطريق|الطرق|البوابه|البوابات|المرور على|بوابات التعرفه)/, /(سالك|درب|بوابات الطرق).{0,30}(غير مدفوع|مستحق|رصيد|سداد|ادفع)/,
+           /unpaid toll|toll (balance|fee|charge|bill|due)|e-?zpass|sunpass|fastrak|salik|darb/] },
+
+    { id: "fine-discount", weight: 4, advice: "gov",
+      reason: "يعرض خصمًا على المخالفات عبر رابط — حذّرت منه شرطة عُمان ومرور دبي وأبوظبي",
+      re: [/(خصم|تخفيض|تخفيضات).{0,25}(المخالفات|مخالفاتك|المخالفه|الغرامات|مخالفات المرور)/, /(المخالفات|مخالفاتك).{0,40}(خصم|بخصم|تخفيض|بتخفيض|نص السعر|نصف القيمه)/,
+           /(\d+ ?% )?(discount|off) (on|for) (your )?(traffic )?(fines|violations|tickets)/] },
+
+    { id: "utility", weight: 3, advice: "general",
+      reason: "يهدد بقطع الكهرباء أو الماء أو الخدمة ويطلب الدفع عبر رابط",
+      re: [/(فاتوره|فواتير|فاتورتك) (الكهرباء|الماء|المياه|الكهربا).{0,40}(قطع|فصل|متاخره|غير مدفوعه|مستحقه)/, /(سيتم|راح يتم) (قطع|فصل) (الكهرباء|الماء|المياه|التيار|الخدمه|الانترنت)/,
+           /(electricity|power|water|utility|gas) (bill|service|supply).{0,40}(disconnect|cut off|overdue|suspend)/, /will be disconnected/] },
+
+    { id: "telecom-line", weight: 3, advice: "account",
+      reason: "يهدد بإيقاف رقمك أو شريحتك ويطلب توثيقها عبر رابط",
+      re: [/(سيتم|راح يتم) (ايقاف|فصل|الغاء|تعطيل) (خطك|رقمك|شريحتك|الشريحه)/, /(توثيق|تحديث بيانات|تسجيل) (الشريحه|شريحتك|خطك|رقمك)/,
+           /(sim|line|number|mobile service) (will be |has been )?(suspended|deactivated|blocked|terminated)/, /re-?register (your )?sim|sim (verification|registration) (required|pending)/] },
+
+    { id: "subscription", weight: 3, advice: "account",
+      reason: "يدّعي فشل دفع اشتراكك ويطلب تحديث بطاقتك عبر رابط",
+      re: [/(فشل|تعذر|لم يتم) (الدفع|تجديد|التجديد|خصم|سداد) .{0,20}(اشتراك|الاشتراك|عضويه)/, /(اشتراكك|عضويتك|حسابك في (نتفلكس|شاهد|osn)) (منتهي|معلق|موقوف|سيتم ايقافه)/,
+           /payment (failed|declined|unsuccessful|issue)|subscription (has )?(expired|suspended|on hold|cancelled)|update (your )?(payment|billing) (method|details|information)/] },
+
+    { id: "storage-full", weight: 3, advice: "account",
+      reason: "يدّعي أن مساحة التخزين ممتلئة وأن صورك ستُحذف",
+      re: [/(مساحه|مساحة|التخزين|السحابه).{0,25}(ممتلئ|ممتليء|ممتلئه|ستحذف|سيتم حذف)/, /(صورك|ملفاتك).{0,25}(ستحذف|سيتم حذفها)/,
+           /(icloud|cloud|storage) (is )?(full|limit)|your (photos|files|videos).{0,25}(deleted|removed|lost)/] },
+
+    { id: "login-alert", weight: 2, advice: "account",
+      reason: "تنبيه دخول مشبوه مع طلب تأكيد عبر رابط — تحقق من داخل التطبيق نفسه",
+      re: [/(تسجيل دخول|محاوله دخول|محاوله تسجيل).{0,20}(جديد|جديده|غير معتاد|مشبوه|مشبوهه|من جهاز)/, /نشاط (مشبوه|غير معتاد).{0,20}(حسابك|بطاقتك)/,
+           /(unusual|suspicious|new|unrecognized) (login|sign-?in|activity|access)/, /someone (tried|is trying) to (log|sign) in/] },
+
+    { id: "tx-confirm", weight: 3, advice: "bank",
+      reason: "يطلب منك إلغاء أو تأكيد عملية لم تقم بها عبر رابط أو رد — البنك الحقيقي يطلب الاتصال برقمه الرسمي",
+      re: [/(لالغاء|لايقاف|لرفض) (العمليه|الحواله|الخصم|الطلب).{0,25}(اضغط|الرابط|رد|ارسل)/, /(ان|اذا) لم تكن (انت|قمت بها).{0,25}(اضغط|الرابط|رد ب)/,
+           /(if (this|it) (was|wasn'?t) (not )?you|not you\?).{0,30}(click|tap|visit|reply|link)/, /reply (yes|no|y|n) to (confirm|cancel|block|stop)/] },
+
+    { id: "upfront-fee", weight: 4, advice: "fee",
+      reason: "يطلب رسومًا مقدمة لتحصل على مال أو جائزة أو قرض أو وظيفة",
+      re: [/(رسوم|رسم|مبلغ) (التفعيل|تفعيل|التسجيل|تسجيل|التحويل|فتح الملف|الضمان|التامين|المعامله|الاستلام|التخليص)/, /(ضريبه|رسوم) (السحب|الارباح|الجائزه|التحويل)/, /(ادفع|سدد|حول) (رسوم|ضريبه|مبلغ) (لاستلام|لسحب|لتحويل|لتفعيل|لصرف)/,
+           /(processing|activation|registration|release|withdrawal|clearance|unlock|handling|insurance) fee/, /pay (a |the )?(tax|fee|deposit) (to|before) (withdraw|release|receive|unlock|claim)/, /(to (receive|claim|get) (the |your )?(reward|prize|gift|money)).{0,40}(pay|fee|charge)|pay the (delivery|shipping) (charge|fee)/, /(رسوم|رسم|تكلفه) (التوصيل|الشحن) .{0,20}(لاستلام|للاستلام)/] },
+
+    { id: "loan", weight: 3, advice: "loan",
+      reason: "يعرض قرضًا فوريًا أو سدادًا للديون بلا شروط — كثيرًا ما ينتهي بطلب رسوم مقدمة",
+      re: [/(قرض|قروض|تمويل|سلفه) (فوري|فوريه|بدون كفيل|بدون تحويل راتب|خلال ساعه|مضمون|شخصي فوري|سريع)/, /(سداد|تسديد) (ديونك|المتعثرات|القروض|المديونيات) .{0,20}(فوري|بدون|مضمون)?/,
+           /(instant|guaranteed|quick|easy|fast) (loan|approval|cash|financing)/, /pre-?approved (loan|credit|financing)|debt (relief|settlement|clearance)/] },
+
+    { id: "inheritance", weight: 4, advice: "prize",
+      reason: "يبشّرك بميراث أو مبلغ ضخم من الخارج — من أقدم أنواع الاحتيال",
+      re: [/(ميراث|ورث|تركه|وصيه).{0,40}(باسمك|لك|مليون|ملايين|دولار)/, /(مليون|ملايين) (دولار|يورو|جنيه).{0,40}(تحويل|نقل|لك|باسمك)/,
+           /inheritance|next of kin|beneficiary of|unclaimed (funds|estate)|(million|m) (usd|dollars|euros|pounds).{0,40}(transfer|claim|your name)|barrister|diplomat(ic)? (box|package)/] },
+
+    { id: "charity", weight: 3, advice: "charity",
+      reason: "يطلب تبرعًا لحساب شخصي أو رابط غير رسمي — تسوّل إلكتروني يكثر في رمضان",
+      re: [/(تبرع|تبرعوا|ساهم|ساهموا|صدقه|زكاه|كفاله|سقيا|حاله انسانيه|مريض بحاجه|اسره محتاجه).{0,50}(حساب|حول|حولوا|رقم الحساب|stc ?pay|محفظه|الرابط|ايبان|iban)/,
+           /(donate|donation|help (this|a) (family|child|patient)).{0,40}(account|link|transfer|wallet|iban|paypal)/] },
+
+    { id: "travel-deal", weight: 3, advice: "booking",
+      reason: "عرض حج أو عمرة أو سفر بسعر مغرٍ مع تحويل مسبق — حذّرت منه شرطة دبي",
+      re: [/(حج|عمره|حجز حج|تاشيره (حج|عمره)|باقه (حج|عمره)|حمله (حج|عمره)).{0,50}(سعر|خصم|عرض|محدود|ريال|درهم|تحويل|حول|حولوا|مقاعد|سريعه|خلال يوم)/,
+           /(hajj|umrah) (package|visa|offer|deal|booking)|cheap (flights?|tickets?).{0,30}(transfer|whatsapp)/] },
+
+    { id: "rental", weight: 3, advice: "booking",
+      reason: "إعلان تأجير بسعر مغرٍ يطلب عربونًا قبل المعاينة أو العقد",
+      re: [/(شاليه|استراحه|مزرعه|شقه|فيلا|سكن|غرفه).{0,50}(عربون|تحويل|احجز الان|بسعر رمزي|عرض خاص)/, /(عربون|مقدم) .{0,20}(لحجز|للحجز|لتثبيت الحجز)/,
+           /(chalet|apartment|villa|holiday home|room|flat).{0,40}(deposit|advance payment|transfer first)/] },
+
+    { id: "maid-agency", weight: 3, advice: "booking",
+      reason: "عرض عاملة منزلية أو سائق \"متوفر فورًا\" مقابل تحويل مسبق",
+      re: [/(عامله منزليه|عاملات منزليه|خادمه|خدامه|شغاله|سائق خاص|مربيه).{0,50}(عربون|تحويل|رسوم|متوفره فورا|بدون انتظار|نقل كفاله)/,
+           /(maid|housemaid|domestic worker|nanny|driver) .{0,40}(deposit|fee|available immediately|transfer)/] },
+
+    { id: "too-cheap", weight: 2, advice: "booking",
+      reason: "سعر أقل بكثير من السوق — فخ شائع في المتاجر والحسابات الوهمية",
+      re: [/(بنص السعر|بربع السعر|بسعر رمزي|ارخص من السوق|بسعر الجمله لفتره)/, /(خصم|تخفيض) (7\d|8\d|9\d) ?(%|٪|بالميه)/,
+           /\b(7\d|8\d|9\d) ?% off\b|half price|below market price|clearance sale/] },
+
+    { id: "gold", weight: 3, advice: "booking",
+      reason: "عرض ذهب أو سبائك بسعر مغرٍ مقابل تحويل مسبق",
+      re: [/(ذهب|سبائك|سبيكه|فضه).{0,40}(بسعر|اقل من|عرض|عربون|تحويل|خصم)/, /gold (bars?|bullion|coins?).{0,40}(discount|below|deposit|cheap)/] },
+
+    { id: "recruitment-fee", weight: 4, advice: "job",
+      reason: "عرض وظيفة أو تأشيرة عمل يطلب رسومًا — الجهات الحقيقية لا تأخذ رسوم توظيف",
+      re: [/(تاشيره عمل|فيزا عمل|عقد عمل|عرض عمل|وظيفه في (الخارج|اوروبا|كندا|بريطانيا|استراليا)).{0,50}(رسوم|تحويل|مبلغ|دفع)/, /(رسوم) (التاشيره|الفيزا|العقد|التوظيف|المقابله|الملف)/,
+           /(work|job) visa.{0,30}(fee|payment)|recruitment fee|(offer letter|job offer|interview).{0,40}(pay|fee|deposit)/] },
+
+    { id: "scholarship", weight: 3, advice: "job",
+      reason: "منحة دراسية تطلب رسومًا أو تحويلًا",
+      re: [/(منحه دراسيه|بعثه دراسيه|منح دراسيه).{0,40}(رسوم|تحويل|سجل الان|مبلغ)/, /scholarship.{0,40}(fee|apply now|payment|deposit)/] },
+
+    { id: "subsidy", weight: 3, advice: "gov",
+      reason: "يعدك بدعم أو منحة حكومية عبر رابط — الجهات الحكومية لا تصرف الدعم بهذه الطريقة",
+      re: [/(منحه|دعم|اعانه|مساعده|مكرمه) (حكوميه|ماليه|ملكيه|سلطانيه|شهريه|نقديه).{0,40}(رابط|سجل|اضغط|باسمك|لك)/, /(تم صرف|صرف) (دعم|منحه|مكافاه|مكرمه).{0,30}(لك|باسمك|رابط)/,
+           /(government|cash|federal) (grant|subsidy|stimulus|relief|benefit).{0,40}(claim|eligible|approved|apply)/, /you are eligible for (a |an )?(grant|subsidy|benefit|payment)/] },
+
+    { id: "id-update", weight: 3, advice: "gov",
+      reason: "يطلب تحديث بيانات الهوية أو الإقامة عبر رابط",
+      re: [/(تحديث|تجديد|توثيق) (بيانات )?(البطاقه المدنيه|بطاقتك المدنيه|الهويه|هويتك|الاقامه|اقامتك|الجواز|السجل التجاري)/, /(البطاقه المدنيه|الهويه|الاقامه).{0,25}(منتهيه|ستنتهي|موقوفه)/,
+           /(update|renew|verify) your (id|emirates id|civil id|residency|iqama|passport|national id)/, /kyc (update|verification|pending|expired|required)/] },
+
+    { id: "card-offer", weight: 3, advice: "bank",
+      reason: "يعرض ترقية بطاقتك أو بطاقة ائتمانية حصرية مقابل بياناتك",
+      re: [/(ترقيه|تطوير) (بطاقتك|البطاقه|حسابك)/, /بطاقه (ائتمانيه|ائتمان).{0,30}(مجانيه|بدون رسوم|معتمده مسبقا|حصريه|بخصم)/,
+           /(upgrade|renew) your (card|account)|pre-?approved credit card|exclusive (discounted )?credit card offer/] },
+
+    { id: "survey-gift", weight: 4, advice: "prize",
+      reason: "هدايا أو تذاكر مجانية بمناسبة \"ذكرى\" الشركة مقابل استبيان — تتكرر باسم شركات الطيران والهايبرماركت",
+      re: [/(ذكرى|الذكرى|بمناسبه|احتفالا).{0,40}(تذاكر|تذكره|قسائم|كوبونات|بطاقات هدايا|هدايا) (مجانيه|مجانا)/, /(تذاكر|قسائم|كوبون|قسيمه) (مجانيه|مجانا).{0,40}(استبيان|اكمل|شارك|اجب)/,
+           /(anniversary|celebrat).{0,40}free (tickets?|vouchers?|gifts?|flights?)/, /complete (a|the|this|our) (short |quick )?survey/] },
+
+    { id: "share-chain", weight: 3, advice: "prize",
+      reason: "يطلب نشر الرسالة في عدة مجموعات لتحصل على الجائزة — حيلة لنشر الاحتيال",
+      re: [/(ارسلها|انشرها|شاركها|ارسل الرساله|شارك الرساله|انشر الرساله|ارسل الرابط|شارك الرابط) (مع|ل|الى|على|في) ?\d+ (مجموعات|مجموعه|قروبات|قروب|اشخاص|اصدقاء|جروبات)/, /(share|send|forward) (this|it|this message|the message) (with|to) \d+ (groups|friends|contacts|people|chats)/] },
+
+    { id: "greeting-link", weight: 3, advice: "greeting",
+      reason: "تهنئة بمناسبة تطلب فتح رابط أو كتابة اسمك — قد تسرق حسابك",
+      re: [/(تهنئه|عيد|رمضان|معايده|بطاقه تهنئه).{0,40}(افتح|اضغط|شاهد|اكتب اسمك).{0,20}(الرابط|التهنئه|البطاقه|اسمك)?/, /(اكتب|ضع) اسمك .{0,25}(لتظهر|وشاهد|وشوف)/,
+           /(eid|ramadan|new year|christmas|birthday) (greeting|card|wishes).{0,30}(click|open|tap|link)/, /type your name .{0,20}(see|reveal)/] },
+
+    { id: "wrong-number", weight: 3, advice: "wrong",
+      reason: "رسالة \"رقم خطأ\" أو تعارف من غريب — بداية شائعة لاحتيال الاستثمار والعلاقات",
+      re: [/(عفوا|اسف|اسفه|المعذره|سامحني).{0,25}(رقم غلط|الرقم خطا|رقم خطا|الرقم الغلط|ارسلت لرقم خطا|مو انت)/, /(هل انت|انت) (الاستاذ|استاذ|السيد|الدكتور|الدكتوره) \S+\?/,
+           /(sorry,? )?(wrong number|texted the wrong|sent (this|it) to the wrong)/, /^(hi|hello|hey),? (is this|are you) \w+\??$/, /are we still (on|meeting)|do you remember me|long time no see/] },
+
+    { id: "invest-group", weight: 3, advice: "invest",
+      reason: "يدعوك إلى مجموعة توصيات أو \"خبير\" استثمار في واتساب أو تيليجرام",
+      re: [/(انضم|انضمام|ادخل).{0,20}(قروب|مجموعه|قناه|جروب).{0,20}(تداول|استثمار|توصيات|اسهم|عملات)/, /(مستشار|خبير|مدرب) (مالي|استثمار|استثماري|تداول)/, /(منصه|منصة) (تداول|استثمار)/,
+           /join (our|my|the) (whatsapp|telegram|vip) (group|channel)/, /investment (mentor|advisor|coach|platform)|trading (mentor|platform|signals)/] },
+
+    { id: "shares", weight: 3, advice: "invest",
+      reason: "يروّج لشراء أسهم شركات كبرى عبر وسيط مجهول — حذّرت منه أرامكو وهيئات السوق",
+      re: [/(اسهم|اكتتاب).{0,20}(ارامكو|ادنوك|stc|اعمار|تسلا|امازون|ابل)/, /(استثمر|استثمار).{0,20}(ارامكو|ادنوك|تسلا|امازون).{0,30}(وابدا|واربح|بمبلغ|ب\s?\d)/,
+           /(aramco|adnoc|tesla|amazon|apple) (shares|stock|ipo).{0,40}(invest|buy|earn|profit)/] },
+
+    { id: "emergency-relative", weight: 3, advice: "family",
+      reason: "يدّعي أن قريبك في حادث أو مشكلة ويطلب مالًا عاجلًا",
+      re: [/(حادث|بالمستشفى|في المستشفى|محجوز|بالشرطه|مسجون|موقوف|عالق).{0,40}(حول|ارسل|محتاج|مبلغ|فلوس|بيزات)/,
+           /(accident|hospital|jail|arrested|stuck|stranded).{0,40}(send|need|money|wire|transfer)/] },
+
+    { id: "overpayment", weight: 4, advice: "overpay",
+      reason: "يدّعي أنه حوّل لك مبلغًا زائدًا بالخطأ ويطلب إرجاعه",
+      re: [/(حولت|ارسلت|دفعت) (لك |لكم )?(مبلغ|زياده|اكثر|زياده عن).{0,40}(بالخطا|بالغلط|غلط|رجعه|رجع|اعد|ارجع)/,
+           /(حولت|ارسلت|دفعت|نزلت) (لك|لكم)? ?.{0,25}(غلط|بالغلط|بالخطا|خطا).{0,40}(رجع|ارجع|اعد|رد|رجعها|رجعه)/,
+           /(sent|paid|transferred) (you )?(too much|extra|more than).{0,40}(refund|return|send back)|overpaid/, /(sent|paid|transferred) you .{0,25}by (mistake|accident).{0,40}(return|send (it )?back|refund)/] },
+
+    { id: "generic-greeting", weight: 1, advice: "general",
+      reason: "تحية عامة بلا اسمك — الجهات الحقيقية تعرف اسمك",
+      re: [/(عزيزي|عزيزتي) (العميل|العميله|المشترك|المستخدم)/, /عميلنا العزيز/, /dear (customer|user|client|member|sir\/madam)/] }
+  ];
+
+  // Patterns can be written with any Arabic spelling (ئ ة أ ى ...): they are
+  // normalised here exactly like the message, so both always match.
+  function normalizeArabicLetters(src) {
+    return src.replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي");
+  }
+  RULES.forEach(function (r) {
+    r.re = r.re.map(function (re) { return new RegExp(normalizeArabicLetters(re.source), re.flags); });
+  });
+
+  // ------------------------------------------------------------------
+  // Link analysis
+  // ------------------------------------------------------------------
+  var SHORTENERS = ["bit.ly", "tinyurl.com", "cutt.ly", "is.gd", "rb.gy", "shorturl.at", "tiny.cc",
+    "ow.ly", "s.id", "t.ly", "v.gd", "rebrand.ly", "goo.su", "t.co", "short.gy", "bit.do", "lnkd.in",
+    "qrco.de", "u.to", "clck.ru", "tinu.be", "shorturl.asia"];
+
+  var RISKY_TLDS = ["top", "xyz", "icu", "click", "live", "shop", "online", "site", "buzz", "vip", "cc",
+    "cyou", "sbs", "rest", "monster", "work", "loan", "info", "win", "bond", "lol", "cfd", "qpon",
+    "today", "life", "support", "help", "link", "ru", "su", "tk", "ml", "ga", "cf", "gq"];
+
+  var BAIT_WORDS = ["login", "log-in", "signin", "verify", "verification", "secure", "security", "update",
+    "account", "confirm", "support", "unlock", "billing", "refund", "reward", "bonus", "gift", "prize",
+    "track", "tracking", "delivery", "parcel", "customs", "fine", "pay", "payment", "wallet", "bank"];
+
+  var URL_RE = /((?:https?:\/\/|www\.)[^\s<>"'،]+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.[a-z]{2,24}(?:\/[^\s<>"'،]*)?)/gi;
+
+  function extractLinks(text) {
+    var found = [], m;
+    var src = String(text || "");
+    URL_RE.lastIndex = 0;
+    while ((m = URL_RE.exec(src))) {
+      var raw = m[1].replace(/[.,!?؟)\]]+$/, "");
+      // skip things that look like e-mail parts or plain decimals
+      if (/^\d+(\.\d+)+$/.test(raw)) continue;
+      if (src[m.index - 1] === "@") continue;
+      found.push(raw);
+    }
+    return found;
+  }
+
+  function hostOf(link) {
+    var s = link.replace(/^https?:\/\//i, "").replace(/^www\./i, "");
+    var host = s.split(/[\/?#]/)[0].toLowerCase();
+    if (host.indexOf("@") >= 0) host = host.split("@").pop();
+    return host.split(":")[0];
+  }
+
+  // Second-level labels used under country domains (example: com.om, co.uk, gov.sa)
+  var SECOND_LEVEL = ["com", "co", "net", "org", "gov", "edu", "ac", "mil", "med", "sch", "ltd", "plc", "me", "info", "biz", "nic"];
+
+  // The part of a host name that says who really owns the site.
+  // "omanpost.com.secure-pay.top" → "secure-pay.top"
+  function realDomain(host) {
+    var parts = String(host || "").toLowerCase().split(".").filter(Boolean);
+    if (parts.length <= 2) return parts.join(".");
+    if (/^\d+$/.test(parts[parts.length - 1])) return parts.join("."); // IP address
+    var tld = parts[parts.length - 1], sld = parts[parts.length - 2];
+    var n = (tld.length === 2 && SECOND_LEVEL.indexOf(sld) >= 0) ? 3 : 2;
+    return parts.slice(-n).join(".");
+  }
+
+  // Names scammers like to imitate. Matched as whole words inside a host name.
+  var BRANDS = ["paypal", "apple", "icloud", "amazon", "netflix", "whatsapp", "google", "microsoft", "outlook",
+    "facebook", "instagram", "tiktok", "snapchat", "dhl", "aramex", "fedex", "ups", "usps", "smsa",
+    "omanpost", "omantel", "ooredoo", "vodafone", "bankmuscat", "nbo", "bankdhofar", "sohar", "ahlibank",
+    "alizz", "etisalat", "stc", "zain", "batelco", "emiratespost", "saudipost", "absher", "visa", "mastercard",
+    "emirates", "qatarairways", "omanair", "salamair", "talabat", "noon", "careem", "uber", "binance"];
+
+  function brandIn(tokens) {
+    for (var i = 0; i < tokens.length; i++) if (BRANDS.indexOf(tokens[i]) >= 0) return tokens[i];
+    return null;
+  }
+
+  function analyseLink(link) {
+    var host = hostOf(link);
+    var signs = [];
+    var parts = host.split(".");
+    var tld = parts[parts.length - 1];
+    var real = realDomain(host);
+    var sub = host.length > real.length ? host.slice(0, host.length - real.length - 1) : "";
+    var subLabels = sub ? sub.split(".") : [];
+    var subTokens = sub ? sub.split(/[.\-_0-9]+/).filter(Boolean) : [];
+    var realName = real.split(".")[0];
+    var realTokens = realName.split(/[\-_0-9]+/).filter(Boolean);
+
+    // A domain name hidden at the start of the link: omanpost.com.evil.top
+    var fakeLooksLikeSite = subLabels.some(function (l) {
+      return ["com", "net", "org", "gov", "om", "ae", "sa", "qa", "kw", "bh"].indexOf(l) >= 0;
+    });
+    var subBrand = brandIn(subTokens);
+    if (fakeLooksLikeSite || subBrand) {
+      signs.push({ id: "link-disguise", weight: 4, params: { real: real, fake: sub },
+        reason: "الرابط يبدأ بـ «" + sub + "» ليبدو رسميًا، لكن الموقع الحقيقي هو «" + real + "»" });
+    }
+    // A known name glued to other words: omanpost-delivery.top
+    var realBrand = realTokens.length > 1 ? brandIn(realTokens) : null;
+    if (realBrand) {
+      signs.push({ id: "link-brand", weight: 3, params: { brand: realBrand, real: real },
+        reason: "اسم الموقع «" + real + "» يقلّد اسم «" + realBrand + "» بإضافة كلمات أخرى" });
+    }
+
+    if (SHORTENERS.indexOf(host) >= 0)
+      signs.push({ id: "link-short", weight: 3, params: { host: host }, reason: "رابط مختصر (" + host + ") يخفي الموقع الحقيقي" });
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host))
+      signs.push({ id: "link-ip", weight: 4, reason: "الرابط رقم بدل اسم موقع — لا تستخدمه الجهات الموثوقة" });
+    if (host.indexOf("xn--") >= 0)
+      signs.push({ id: "link-punycode", weight: 4, reason: "اسم الموقع فيه حروف مقنّعة تشبه حروفًا أخرى" });
+    if (RISKY_TLDS.indexOf(tld) >= 0 && SHORTENERS.indexOf(host) < 0)
+      signs.push({ id: "link-tld", weight: 3, params: { tld: tld }, reason: "امتداد الموقع (." + tld + ") يكثر استخدامه في الاحتيال" });
+    var bait = BAIT_WORDS.filter(function (w) { return host.indexOf(w) >= 0; });
+    if (bait.length)
+      signs.push({ id: "link-bait", weight: 3, params: { word: bait[0] }, reason: "اسم الموقع يحتوي كلمات مثل «" + bait[0] + "» لإيهامك أنه رسمي" });
+    if ((host.match(/-/g) || []).length >= 2)
+      signs.push({ id: "link-hyphens", weight: 2, reason: "اسم الموقع فيه شرطات كثيرة، وهذا شائع في المواقع المزيّفة" });
+    if (parts.length >= 5)
+      signs.push({ id: "link-deep", weight: 2, reason: "اسم الموقع طويل بأجزاء كثيرة ليخفي الاسم الحقيقي" });
+    if (/^http:\/\//i.test(link))
+      signs.push({ id: "link-http", weight: 1, reason: "الرابط غير مشفّر (http)" });
+    if (/^https?:\/\/[^\/]*@/i.test(link))
+      signs.push({ id: "link-at", weight: 3, reason: "الرابط فيه علامة @ تخفي الموقع الحقيقي" });
+    return { link: link, host: host, real: real, signs: signs };
+  }
+
+  // ------------------------------------------------------------------
+  // Advice
+  // ------------------------------------------------------------------
+  var ADVICE = {
+    general: [["no-click", "لا تضغط أي رابط في الرسالة ولا ترد عليها."],
+              ["official", "إن كانت تدّعي أنها من جهة معروفة، تواصل مع الجهة من تطبيقها أو رقمها الرسمي، وليس من الرسالة."]],
+    otp:     [["otp-never", "لا ترسل أي رمز يصلك لأي شخص، حتى لو كان صديقًا أو قريبًا."],
+              ["otp-2fa", "فعّل التحقق بخطوتين في واتساب: الإعدادات ← الحساب ← التحقق بخطوتين."]],
+    card:    [["card-never", "لا تكتب بيانات بطاقتك في أي رابط وصلك برسالة."]],
+    bank:    [["bank-nolink", "البنوك لا تطلب تحديث البيانات أو التفعيل عبر رابط في رسالة."],
+              ["bank-call", "اتصل ببنكك على الرقم المكتوب خلف بطاقتك إن كنت قلقًا."]],
+    parcel:  [["parcel-official", "تابع شحنتك من موقع شركة الشحن أو تطبيقها مباشرة، وليس من الرابط."]],
+    prize:   [["prize-nofee", "لا توجد جائزة تطلب منك دفع رسوم أو بيانات بطاقة لاستلامها."]],
+    gov:     [["gov-official", "ادفع المخالفات والرسوم الحكومية من التطبيقات والمواقع الرسمية فقط."]],
+    job:     [["job-nopay", "الوظيفة الحقيقية لا تطلب منك دفع مال أو إيداع مبلغ لتبدأ."]],
+    invest:  [["invest-none", "لا يوجد استثمار حقيقي بأرباح مضمونة. لا تحوّل أي مبلغ."]],
+    family:  [["family-call", "اتصل بقريبك على رقمه القديم المعروف قبل أن تحوّل أي مبلغ."]],
+    apk:     [["apk-store", "لا تثبّت أي تطبيق من رابط في رسالة. حمّل التطبيقات من المتجر الرسمي فقط."],
+              ["apk-installed", "إن ثبّته بالفعل: افصل الإنترنت، واحذف التطبيق، واتصل ببنكك فورًا."]],
+    remote:  [["remote-never", "لا تثبّت برامج التحكم عن بعد بطلب من أي شخص، ولا تشارك شاشتك أثناء مكالمة."]],
+    wallet:  [["wallet-phrase", "لا تكتب عبارة الاسترداد ولا تربط محفظتك بأي موقع وصلك برابط."]],
+    recovery:[["recovery-scam", "لا توجد جهة تسترجع الأموال المسروقة مقابل رسوم مقدمة. تواصل مع الشرطة وبنكك فقط."]],
+    blackmail:[["blackmail-nopay", "لا تدفع ولا تتفاوض؛ الدفع عادةً يزيد الطلبات ولا يوقفها."],
+               ["blackmail-report", "احتفظ بالرسائل كدليل، وأوقف التواصل، وأبلغ الشرطة. طلب المساعدة هو التصرف الصحيح."]],
+    account: [["account-official", "افتح التطبيق نفسه للتحقق من أي تنبيه عن حسابك، ولا تسجّل الدخول من رابط في رسالة."]],
+    tech:    [["tech-ignore", "أغلق الصفحة ولا تتصل بأي رقم يظهر فيها؛ الشرطة والشركات لا تحظر جهازك عبر صفحة إنترنت."]],
+    fee:     [["fee-upfront", "أي جهة تطلب رسومًا مقدمة لتعطيك مالًا أو جائزة أو قرضًا أو وظيفة هي على الأغلب محتالة."]],
+    loan:    [["loan-licensed", "تعامل مع البنوك وجهات التمويل المرخصة فقط، ولا تدفع أي رسوم مقدمة عبر تحويل أو رابط."]],
+    charity: [["charity-licensed", "تبرّع عبر الجهات الخيرية المرخصة وقنواتها الرسمية فقط، وليس لحسابات شخصية."]],
+    booking: [["booking-verify", "لا تدفع عربونًا قبل التأكد أن المعلن جهة مرخصة، وبعقد أو إيصال رسمي."]],
+    greeting:[["greeting-link", "التهاني الحقيقية لا تحتاج رابطًا ولا كتابة اسمك. لا تفتح الرابط."]],
+    wrong:   [["wrong-noreply", "لا ترد على رسائل \"الرقم الخطأ\" من الغرباء؛ الرد يؤكد أن رقمك فعّال. احظر الرقم."]],
+    overpay: [["overpay-check", "تحقق من رصيدك في تطبيق البنك نفسه، ولا تُرجع أي مبلغ بناءً على رسالة أو صورة إيصال."]],
+    qr:      [["qr-sticker", "تأكد أن رمز QR ليس ملصقًا فوق الرمز الأصلي، وأن الموقع يخص الجهة نفسها."],
+              ["qr-nopay", "لا تدفع ولا تكتب بياناتك في موقع فتحته من رمز QR في مكان عام، إلا إذا تأكدت أنه موقع الجهة الرسمي."]]
+  };
+
+  var AFTER_CLICK = ["after-click", "إن ضغطت الرابط أو أدخلت بياناتك: كلّم بنكك فورًا لإيقاف البطاقة، وغيّر كلمات المرور."];
+
+  // ------------------------------------------------------------------
+  // Main check
+  // ------------------------------------------------------------------
+  function check(message, options) {
+    var opts = options || {};
+    var text = String(message || "");
+    var norm = normalize(text);
+    var hits = [];
+
+    RULES.forEach(function (r) {
+      if (r.re.some(function (re) { return re.test(norm); })) {
+        hits.push({ id: r.id, weight: r.weight, reason: r.reason, advice: r.advice });
+      }
+    });
+
+    var links = extractLinks(text).map(analyseLink);
+    var linkSigns = [];
+    links.forEach(function (l) {
+      l.signs.forEach(function (s) {
+        if (!linkSigns.some(function (x) { return x.id === s.id; })) linkSigns.push(s);
+      });
+    });
+
+    var score = 0;
+    hits.forEach(function (h) { score += h.weight; });
+    linkSigns.forEach(function (s) { score += s.weight; });
+
+    // A link next to a request for money or data is the classic combination
+    // Asks that are dangerous with any link, and asks that are dangerous only with a risky link
+    var strongAsks = ["otp", "card", "suspended", "update-data", "small-fee", "upfront-fee", "points-expiry", "fine-discount",
+                      "subscription", "telecom-line", "id-update", "account-delete", "storage-full", "tx-confirm", "survey-gift",
+                      "subsidy", "card-offer", "is-this-you", "utility", "prize", "fine", "toll"];
+    var softAsks = ["parcel", "refund", "login-alert", "greeting-link", "inheritance", "loan"];
+    var hasDangerousAsk = hits.some(function (h) { return strongAsks.indexOf(h.id) >= 0; }) ||
+      (linkSigns.length > 0 && hits.some(function (h) { return softAsks.indexOf(h.id) >= 0; }));
+    if (links.length && hasDangerousAsk) {
+      score += 2;
+      hits.push({ id: "link-with-ask", weight: 2, advice: "general",
+        reason: "رابط مع طلب بيانات أو مال — هذا أخطر مزيج في رسائل الاحتيال" });
+    }
+
+    // A normal one-time-code message: gives a code, tells you not to share it, no link
+    var looksLikeRealCode = /\b\d{4,8}\b/.test(norm) &&
+      /(لا تشارك|لا تعطي|لا تعط|لا تفصح|do not share|don'?t share|never share)/.test(norm) &&
+      !links.length && !hits.some(function (h) { return h.id === "code-by-mistake"; });
+    if (looksLikeRealCode) {
+      score = Math.max(0, score - 4);
+      hits = hits.filter(function (h) { return h.id !== "otp"; });
+      hits.push({ id: "real-code", weight: 0, advice: "otp",
+        reason: "تبدو رسالة رمز تحقق عادية. إن لم تطلب هذا الرمز بنفسك فقد يحاول أحد دخول حسابك — لا تعطه لأحد" });
+    }
+
+    // "New number" plus a request for money is the classic relative-impersonation scam
+    var ids = hits.map(function (h) { return h.id; });
+    if (ids.indexOf("new-number") >= 0 && (ids.indexOf("money") >= 0 || ids.indexOf("gift-card") >= 0)) {
+      score += 2;
+      hits.push({ id: "relative-money", weight: 2, advice: "family",
+        reason: "رقم جديد يدّعي أنه قريبك ويطلب مالًا — اتصل بقريبك على رقمه القديم أولًا" });
+    }
+
+    // A message that warns about a scam (it says it is fake) is not itself a scam
+    if (/(لا تصدق|لا تصدقوا|لا تصدقون|نفت|تنفي|ينفي|اشاعه|رسايل احتيال|رساله احتياليه|don'?t (believe|fall for)|(is|are) (a )?scams?\b|fake message)/.test(norm) && !links.length) {
+      score = Math.max(0, score - 4);
+      hits.push({ id: "warning-about-scam", weight: 0, advice: "general",
+        reason: "تبدو رسالة تحذير من احتيال، وليست احتيالًا بنفسها" });
+    }
+
+    var level = score >= 6 ? "danger" : score >= 3 ? "suspicious" : "unclear";
+
+    if (opts.source === "qr") {
+      hits.push({ id: "qr-dest", weight: 0, advice: "qr", params: { real: links.length ? links[0].real : "" },
+        reason: links.length ? "هذا الرمز يفتح موقع «" + links[0].real + "» — تأكد أنه موقع الجهة التي وضعت الرمز"
+                             : "هذا الرمز لا يحتوي رابطًا" });
+    }
+
+    var adviceKeys = ["general"];
+    hits.forEach(function (h) { if (adviceKeys.indexOf(h.advice) < 0) adviceKeys.push(h.advice); });
+    if (opts.source === "qr") adviceKeys = ["qr"].concat(adviceKeys.filter(function (k) { return k !== "qr"; }));
+    var advice = [];
+    adviceKeys.forEach(function (k) {
+      (ADVICE[k] || []).forEach(function (a) {
+        if (!advice.some(function (x) { return x.id === a[0]; })) advice.push({ id: a[0], text: a[1] });
+      });
+    });
+    if (level !== "unclear" && (links.length || hasDangerousAsk)) advice.push({ id: AFTER_CLICK[0], text: AFTER_CLICK[1] });
+
+    var reasons = hits.concat(linkSigns)
+      .sort(function (a, b) { return b.weight - a.weight; })
+      .map(function (h) { return { id: h.id, reason: h.reason, weight: h.weight, params: h.params || {} }; });
+
+    return {
+      level: level,       // "danger" | "suspicious" | "unclear"
+      score: score,
+      reasons: reasons,
+      advice: advice.slice(0, 6),
+      links: links.map(function (l) { return { host: l.host, real: l.real }; })
+    };
+  }
+
+  // Short warning to share with family, without the scam's links.
+  // strings (optional) translates it: { intro, dont, site, removed }
+  function warningText(message, siteUrl, strings) {
+    var t = strings || { intro: "تنبيه: وصلتني رسالة احتيال تقول:", dont: "لا تضغطوا أي رابط فيها ولا ترسلوا أي رمز.",
+                         site: "افحصوا أي رسالة مشبوهة مجانًا هنا:", removed: "[رابط محذوف]" };
+    var excerpt = String(message || "")
+      .replace(URL_RE, t.removed)
+      .replace(/\s+/g, " ")
+      .trim();
+    if (excerpt.length > 110) excerpt = excerpt.slice(0, 110) + "…";
+    var lines = [t.intro, "«" + excerpt + "»", t.dont];
+    if (siteUrl) lines.push(t.site + " " + siteUrl);
+    return lines.join("\n");
+  }
+
+  var api = { check: check, normalize: normalize, extractLinks: extractLinks,
+              analyseLink: analyseLink, realDomain: realDomain, warningText: warningText, RULES: RULES, version: "0.3.0" };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.Kashif = api;
+})(typeof self !== "undefined" ? self : this);
