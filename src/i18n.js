@@ -1170,6 +1170,133 @@
   };
   Object.keys(ADD6).forEach(function (lang) { Object.assign(I18N[lang].ui, ADD6[lang]); });
 
+  // v0.8: scam types warned about in 2026
+  var ADD8 = {
+   "en": {
+    "reasons": {
+     "photo-bait": "Says it found your photo or a video of you and sends a link — a known lure to steal WhatsApp accounts",
+     "device-link": "Asks you to enter a linking code or scan a code to link a device to your account — this is how scammers get into WhatsApp and read your messages",
+     "flight-refund": "Mentions a cancelled flight or a refund — handle this only in the airline's app; scammers exploited cancellations during the airspace closures",
+     "evacuation": "Offers “evacuation” or a “safe exit” for a fee or registration — fake sites like this appeared during the regional crisis",
+     "insurance": "Offers insurance at a very low price or a big discount — Oman police warned about fake insurance accounts on Instagram",
+     "official-video-call": "Claims the police or an official body will question or verify you by video call — police don't work this way; Oman police warned about it",
+     "customs-hold": "Says your parcel is held at customs and asks for a fee or a classification — Abu Dhabi Customs warned about a message like this",
+     "event-tickets": "Sells tickets to a big event as “guaranteed” or “last chance” — thousands of fake World Cup ticket sites were found",
+     "card-pickup": "Asks you to cut up your card or hand it to a courier — banks never send anyone to collect your card",
+     "id-app-approve": "Asks you to approve a request in your digital ID app or pick a number in it — approving gives the scammer access in your name",
+     "dm-details": "Asks you to send your booking or card details in a private message — airlines don't handle refunds this way, and fake support accounts have done exactly this"
+    },
+    "advice": {
+     "device-code": "Don't enter any linking code or scan a QR code because a message asked you to. Check linked devices in WhatsApp: Settings → Linked devices.",
+     "travel-official": "Handle cancellations and refunds only in the airline's own app or website, and don't send booking details to an account in private messages.",
+     "insurance-licensed": "Buy insurance directly from the company or a licensed broker, and check the policy before you pay.",
+     "officialcall-hangup": "Police and official bodies don't question you over a video call or ask for a code or card details. Hang up and call the official number.",
+     "tickets-official": "Buy tickets only from the event's official platform; don't pay for a screenshot or a ticket offered in a message.",
+     "cardpickup-never": "Your bank never sends anyone to collect your card or asks you to cut it up. Call the number on the back of your card.",
+     "idapp-own": "Never approve a request in your ID app that you didn't start yourself, even if someone asks you to."
+    }
+   },
+   "ur": {
+    "reasons": {
+     "photo-bait": "کہتا ہے کہ آپ کی تصویر یا ویڈیو ملی ہے اور لنک بھیجتا ہے — واٹس ایپ اکاؤنٹ چرانے کا مشہور جال",
+     "device-link": "لنک کوڈ درج کرنے یا اکاؤنٹ سے ڈیوائس جوڑنے کے لیے کوڈ اسکین کرنے کو کہتا ہے — اسی طرح دھوکے باز واٹس ایپ میں داخل ہو کر پیغامات پڑھتے ہیں",
+     "flight-refund": "منسوخ پرواز یا رقم واپسی کا ذکر — یہ صرف ایئرلائن کی ایپ سے کریں؛ فضائی حدود بند ہونے کے دوران دھوکے بازوں نے اس سے فائدہ اٹھایا",
+     "evacuation": "فیس یا رجسٹریشن کے بدلے «انخلا» یا «محفوظ راستہ» پیش کرتا ہے — علاقائی بحران میں ایسی جعلی سائٹس سامنے آئیں",
+     "insurance": "بہت کم قیمت یا بڑی رعایت پر انشورنس پیش کرتا ہے — عمان پولیس نے انسٹاگرام پر جعلی انشورنس اکاؤنٹس سے خبردار کیا",
+     "official-video-call": "دعویٰ کرتا ہے کہ پولیس یا سرکاری ادارہ ویڈیو کال پر آپ سے تفتیش یا تصدیق کرے گا — پولیس ایسا نہیں کرتی؛ عمان پولیس نے اس سے خبردار کیا",
+     "customs-hold": "کہتا ہے کہ آپ کا پارسل کسٹمز میں روکا گیا ہے اور فیس یا درجہ بندی مانگتا ہے — ابوظہبی کسٹمز نے ایسے پیغام سے خبردار کیا",
+     "event-tickets": "بڑے ایونٹ کے ٹکٹ «یقینی» یا «آخری موقع» کہہ کر بیچتا ہے — ورلڈ کپ ٹکٹوں کی ہزاروں جعلی سائٹس ملیں",
+     "card-pickup": "کارڈ کاٹنے یا کوریئر کو دینے کو کہتا ہے — بینک کبھی کارڈ لینے کسی کو نہیں بھیجتے",
+     "id-app-approve": "ڈیجیٹل شناختی ایپ میں درخواست منظور کرنے یا نمبر چننے کو کہتا ہے — منظوری دینے سے دھوکے باز کو آپ کے نام پر رسائی مل جاتی ہے",
+     "dm-details": "نجی پیغام میں بکنگ یا کارڈ کی تفصیلات بھیجنے کو کہتا ہے — ایئرلائنز اس طرح رقم واپس نہیں کرتیں، اور جعلی سپورٹ اکاؤنٹس یہی کرتے رہے ہیں"
+    },
+    "advice": {
+     "device-code": "کسی پیغام کے کہنے پر لنک کوڈ درج نہ کریں نہ QR کوڈ اسکین کریں۔ واٹس ایپ میں جڑی ڈیوائسز چیک کریں: Settings ← Linked devices۔",
+     "travel-official": "منسوخی اور رقم واپسی صرف ایئرلائن کی اپنی ایپ یا ویب سائٹ سے کریں، اور نجی پیغامات میں بکنگ کی تفصیلات نہ بھیجیں۔",
+     "insurance-licensed": "انشورنس براہِ راست کمپنی یا لائسنس یافتہ بروکر سے خریدیں، اور ادائیگی سے پہلے پالیسی کی تصدیق کریں۔",
+     "officialcall-hangup": "پولیس اور سرکاری ادارے ویڈیو کال پر تفتیش نہیں کرتے نہ کوڈ یا کارڈ کی تفصیلات مانگتے ہیں۔ کال بند کریں اور سرکاری نمبر پر رابطہ کریں۔",
+     "tickets-official": "ٹکٹ صرف ایونٹ کے سرکاری پلیٹ فارم سے خریدیں؛ اسکرین شاٹ یا پیغام میں پیش کردہ ٹکٹ کے لیے ادائیگی نہ کریں۔",
+     "cardpickup-never": "بینک کبھی آپ کا کارڈ لینے کسی کو نہیں بھیجتا نہ اسے کاٹنے کو کہتا ہے۔ کارڈ کی پشت پر لکھے نمبر پر کال کریں۔",
+     "idapp-own": "شناختی ایپ میں کوئی ایسی درخواست منظور نہ کریں جو آپ نے خود شروع نہ کی ہو، چاہے کوئی کہے۔"
+    }
+   },
+   "hi": {
+    "reasons": {
+     "photo-bait": "कहता है कि आपकी फ़ोटो या वीडियो मिली है और लिंक भेजता है — व्हाट्सऐप अकाउंट चुराने का जाना-माना जाल",
+     "device-link": "लिंकिंग कोड डालने या अकाउंट से डिवाइस जोड़ने के लिए कोड स्कैन करने को कहता है — ऐसे ही ठग व्हाट्सऐप में घुसकर आपके संदेश पढ़ते हैं",
+     "flight-refund": "रद्द फ़्लाइट या रिफ़ंड का ज़िक्र — यह केवल एयरलाइन के ऐप से करें; हवाई क्षेत्र बंद होने के दौरान ठगों ने इसका फ़ायदा उठाया",
+     "evacuation": "फ़ीस या रजिस्ट्रेशन के बदले «निकासी» या «सुरक्षित रास्ता» देता है — क्षेत्रीय संकट में ऐसी नकली साइटें दिखीं",
+     "insurance": "बहुत कम कीमत या भारी छूट पर बीमा देता है — ओमान पुलिस ने इंस्टाग्राम पर नकली बीमा खातों से सावधान किया",
+     "official-video-call": "दावा करता है कि पुलिस या सरकारी संस्था वीडियो कॉल पर आपसे पूछताछ या सत्यापन करेगी — पुलिस ऐसा नहीं करती; ओमान पुलिस ने इससे सावधान किया",
+     "customs-hold": "कहता है कि आपका पार्सल कस्टम में रुका है और फ़ीस या वर्गीकरण माँगता है — अबू धाबी कस्टम ने ऐसे संदेश से सावधान किया",
+     "event-tickets": "बड़े इवेंट के टिकट «पक्के» या «आख़िरी मौका» कहकर बेचता है — वर्ल्ड कप टिकटों की हज़ारों नकली साइटें मिलीं",
+     "card-pickup": "कार्ड काटने या कूरियर को देने को कहता है — बैंक कभी कार्ड लेने किसी को नहीं भेजते",
+     "id-app-approve": "डिजिटल आईडी ऐप में अनुरोध मंज़ूर करने या नंबर चुनने को कहता है — मंज़ूरी देने से ठग को आपके नाम पर पहुँच मिल जाती है",
+     "dm-details": "निजी संदेश में बुकिंग या कार्ड की जानकारी भेजने को कहता है — एयरलाइंस रिफ़ंड ऐसे नहीं करतीं, और नकली सपोर्ट अकाउंट यही करते रहे हैं"
+    },
+    "advice": {
+     "device-code": "किसी संदेश के कहने पर लिंकिंग कोड न डालें और QR कोड स्कैन न करें। व्हाट्सऐप में जुड़े डिवाइस देखें: Settings → Linked devices।",
+     "travel-official": "रद्दीकरण और रिफ़ंड केवल एयरलाइन के अपने ऐप या वेबसाइट से करें, और निजी संदेशों में बुकिंग की जानकारी न भेजें।",
+     "insurance-licensed": "बीमा सीधे कंपनी या लाइसेंस प्राप्त ब्रोकर से खरीदें, और भुगतान से पहले पॉलिसी जाँचें।",
+     "officialcall-hangup": "पुलिस और सरकारी संस्थाएँ वीडियो कॉल पर पूछताछ नहीं करतीं, न कोड या कार्ड की जानकारी माँगती हैं। कॉल काटें और आधिकारिक नंबर पर संपर्क करें।",
+     "tickets-official": "टिकट केवल इवेंट के आधिकारिक प्लेटफ़ॉर्म से खरीदें; स्क्रीनशॉट या संदेश में दिए टिकट के लिए भुगतान न करें।",
+     "cardpickup-never": "बैंक कभी आपका कार्ड लेने किसी को नहीं भेजता और न उसे काटने को कहता है। कार्ड के पीछे लिखे नंबर पर कॉल करें।",
+     "idapp-own": "आईडी ऐप में ऐसा कोई अनुरोध मंज़ूर न करें जो आपने ख़ुद शुरू न किया हो, चाहे कोई कहे।"
+    }
+   },
+   "tl": {
+    "reasons": {
+     "photo-bait": "Sinasabing nakita ang litrato o video mo at nagpapadala ng link — kilalang pain para nakawin ang WhatsApp account",
+     "device-link": "Pinapalagay ka ng linking code o pinapa-scan ng code para i-link ang device sa account mo — ganito nakakapasok ang scammer sa WhatsApp at nababasa ang mga mensahe mo",
+     "flight-refund": "Binabanggit ang kanseladong flight o refund — sa app lang ng airline ito asikasuhin; sinamantala ito ng mga scammer noong sarado ang himpapawid",
+     "evacuation": "Nag-aalok ng “evacuation” o “ligtas na paglabas” kapalit ng bayad o pagpaparehistro — lumabas ang mga pekeng site na ganito sa krisis sa rehiyon",
+     "insurance": "Nag-aalok ng insurance sa napakababang presyo o malaking diskwento — nagbabala ang pulisya ng Oman tungkol sa pekeng insurance account sa Instagram",
+     "official-video-call": "Sinasabing iimbestigahan o beberipikahin ka ng pulis o ahensya sa video call — hindi ganito ang pulisya; nagbabala rito ang pulisya ng Oman",
+     "customs-hold": "Sinasabing naka-hold sa customs ang parcel mo at humihingi ng bayad o klasipikasyon — nagbabala ang Abu Dhabi Customs sa ganitong mensahe",
+     "event-tickets": "Nagbebenta ng tiket sa malaking event na “garantisado” o “huling pagkakataon” — libu-libong pekeng site ng tiket sa World Cup ang natagpuan",
+     "card-pickup": "Pinapagupit ang card mo o pinapaabot sa courier — hindi nagpapadala ang bangko ng kukuha ng card mo",
+     "id-app-approve": "Pinapa-approve ang request sa digital ID app o pinapapili ng numero doon — ang pag-approve ay nagbibigay sa scammer ng access sa pangalan mo",
+     "dm-details": "Pinapadala ang booking o card details sa private message — hindi ganito nagre-refund ang airline, at ganito mismo ang ginawa ng mga pekeng support account"
+    },
+    "advice": {
+     "device-code": "Huwag maglagay ng linking code o mag-scan ng QR code dahil lang sa isang mensahe. Tingnan ang linked devices sa WhatsApp: Settings → Linked devices.",
+     "travel-official": "Asikasuhin ang kanselasyon at refund sa sariling app o website lang ng airline, at huwag ipadala ang booking details sa account sa private message.",
+     "insurance-licensed": "Bumili ng insurance direkta sa kompanya o sa lisensyadong broker, at tingnan ang polisiya bago magbayad.",
+     "officialcall-hangup": "Hindi nag-iimbestiga ang pulis at mga ahensya sa video call at hindi humihingi ng code o card details. Ibaba ang tawag at tawagan ang opisyal na numero.",
+     "tickets-official": "Bumili lang ng tiket sa opisyal na platform ng event; huwag magbayad para sa screenshot o tiket na alok sa mensahe.",
+     "cardpickup-never": "Hindi nagpapadala ang bangko ng kukuha ng card mo at hindi ka pinapagupit nito. Tawagan ang numero sa likod ng card.",
+     "idapp-own": "Huwag mag-approve ng request sa ID app na hindi ikaw ang nagsimula, kahit may nag-uutos."
+    }
+   },
+   "bn": {
+    "reasons": {
+     "photo-bait": "বলে আপনার ছবি বা ভিডিও পাওয়া গেছে এবং লিংক পাঠায় — হোয়াটসঅ্যাপ অ্যাকাউন্ট চুরির পরিচিত ফাঁদ",
+     "device-link": "লিংকিং কোড দিতে বা অ্যাকাউন্টে ডিভাইস যুক্ত করতে কোড স্ক্যান করতে বলে — এভাবেই প্রতারক হোয়াটসঅ্যাপে ঢুকে আপনার বার্তা পড়ে",
+     "flight-refund": "বাতিল ফ্লাইট বা রিফান্ডের উল্লেখ — এটি শুধু এয়ারলাইনের অ্যাপে করুন; আকাশপথ বন্ধের সময় প্রতারকরা এর সুযোগ নিয়েছে",
+     "evacuation": "ফি বা নিবন্ধনের বিনিময়ে «উদ্ধার» বা «নিরাপদ প্রস্থান» দেয় — আঞ্চলিক সংকটে এমন ভুয়া সাইট দেখা গেছে",
+     "insurance": "খুব কম দামে বা বড় ছাড়ে বিমা দেয় — ওমান পুলিশ ইনস্টাগ্রামে ভুয়া বিমা অ্যাকাউন্ট নিয়ে সতর্ক করেছে",
+     "official-video-call": "দাবি করে পুলিশ বা সরকারি সংস্থা ভিডিও কলে আপনাকে জিজ্ঞাসাবাদ বা যাচাই করবে — পুলিশ এভাবে কাজ করে না; ওমান পুলিশ এ নিয়ে সতর্ক করেছে",
+     "customs-hold": "বলে আপনার পার্সেল কাস্টমসে আটকে আছে এবং ফি বা শ্রেণিবিন্যাস চায় — আবুধাবি কাস্টমস এমন বার্তা নিয়ে সতর্ক করেছে",
+     "event-tickets": "বড় ইভেন্টের টিকিট «নিশ্চিত» বা «শেষ সুযোগ» বলে বিক্রি করে — বিশ্বকাপ টিকিটের হাজারো ভুয়া সাইট পাওয়া গেছে",
+     "card-pickup": "কার্ড কাটতে বা কুরিয়ারকে দিতে বলে — ব্যাংক কখনো কার্ড নিতে কাউকে পাঠায় না",
+     "id-app-approve": "ডিজিটাল আইডি অ্যাপে অনুরোধ অনুমোদন করতে বা নম্বর বাছতে বলে — অনুমোদন দিলে প্রতারক আপনার নামে প্রবেশ পায়",
+     "dm-details": "ব্যক্তিগত বার্তায় বুকিং বা কার্ডের তথ্য পাঠাতে বলে — এয়ারলাইন এভাবে রিফান্ড দেয় না, আর ভুয়া সাপোর্ট অ্যাকাউন্টগুলো ঠিক এটাই করেছে"
+    },
+    "advice": {
+     "device-code": "কোনো বার্তার কথায় লিংকিং কোড দেবেন না বা QR কোড স্ক্যান করবেন না। হোয়াটসঅ্যাপে যুক্ত ডিভাইস দেখুন: Settings → Linked devices।",
+     "travel-official": "বাতিল ও রিফান্ড শুধু এয়ারলাইনের নিজস্ব অ্যাপ বা ওয়েবসাইটে করুন, এবং ব্যক্তিগত বার্তায় বুকিংয়ের তথ্য পাঠাবেন না।",
+     "insurance-licensed": "সরাসরি কোম্পানি বা লাইসেন্সধারী ব্রোকার থেকে বিমা কিনুন, এবং টাকা দেওয়ার আগে পলিসি যাচাই করুন।",
+     "officialcall-hangup": "পুলিশ ও সরকারি সংস্থা ভিডিও কলে জিজ্ঞাসাবাদ করে না, কোড বা কার্ডের তথ্যও চায় না। কল কেটে সরকারি নম্বরে যোগাযোগ করুন।",
+     "tickets-official": "শুধু ইভেন্টের অফিসিয়াল প্ল্যাটফর্ম থেকে টিকিট কিনুন; স্ক্রিনশট বা বার্তায় দেওয়া টিকিটের জন্য টাকা দেবেন না।",
+     "cardpickup-never": "ব্যাংক কখনো আপনার কার্ড নিতে কাউকে পাঠায় না বা কাটতে বলে না। কার্ডের পেছনের নম্বরে কল করুন।",
+     "idapp-own": "আইডি অ্যাপে এমন কোনো অনুরোধ অনুমোদন করবেন না যা আপনি নিজে শুরু করেননি, কেউ বললেও।"
+    }
+   }
+  };
+  Object.keys(ADD8).forEach(function (lang) {
+    ["reasons", "advice"].forEach(function (k) { Object.assign(I18N[lang][k], ADD8[lang][k]); });
+  });
+
   // v0.7: shorter results and quicker checking
   var ADD7 = {
     ar: { showAll: "عرض كل الأسباب ({n})", showLess: "عرض أهم الأسباب فقط", again: "افحص رسالة أخرى", autoChecked: "فُحصت الرسالة تلقائيًا بعد اللصق" },

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0 — 2026-12
+Scam types warned about by police and regulators in 2026.
+
+- **New families (10):** WhatsApp takeover through a device-linking code and the “I found your photo” lure;
+  flight-cancellation refunds and fake support accounts asking for details in private messages; paid “evacuation”
+  flights; cheap insurance offers (Royal Oman Police, April 2026); police “verification” by video call (Royal Oman
+  Police, April 2026); customs hold notices (Abu Dhabi Customs); World Cup and event tickets; “cut up your card,
+  a courier will collect it”; approving a request in a digital ID app (Nafath, Absher, UAE PASS).
+- A cancelled-flight notice on its own is not treated as a scam; only the link, card or private-message request is.
+- Bank awareness messages (“staff will never ask for your PIN”) are recognised as warnings, unless they also ask
+  you to send or enter something.
+- 21 new scam examples and 14 genuine look-alikes in the test corpus; all pass the 13 evasion tricks.
+
 ## 0.7.0 — 2026-12
 Faster to use on a phone.
 

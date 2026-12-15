@@ -180,10 +180,48 @@ const SCAMS = {
     "تم ایقاف حسابک البنکی، حدث بیاناتک",
     "عاااجل: تم ايقااااف بطاقتك اضغط هنا bit.ly/a",
     "ارسل لي ر م ز التحقق اللي وصلك"
+  ],
+  // Types warned about by police and regulators in 2026 (Kashif 0.8)
+  y2026: [
+    "هلا، وجدت صورتك في هذا الموقع، شوفها بسرعة: photo-view.top/x9",
+    "Hey, I found your photo here, is this you? view-pic.live/a7",
+    "لإكمال التحقق أدخل رمز الربط التالي في واتساب: 4KD9-2LMX",
+    "WhatsApp security: enter this code to link your device and keep your account active: AB12-CD34",
+    "عزيزي المسافر، تم إلغاء رحلتك بسبب إغلاق الأجواء. لاسترداد قيمة التذكرة أدخل بيانات بطاقتك: airline-refunds.help/claim",
+    "Your flight has been cancelled due to airspace closure. Claim your refund now: flight-refund-center.com/form",
+    "Hi, we're sorry about the disruption. Please DM us your booking reference and card details to process your refund.",
+    "رحلات إجلاء طارئة من الخليج، احجز مقعدك الآن قبل نفاد المقاعد، رسوم التسجيل 150 دولار: safe-exit-gulf.com",
+    "Private evacuation flights from Dubai. Book your seat today, clearance activation fee required.",
+    "عرض خاص: تأمين سيارتك الشامل بخصم 60% فقط اليوم، تواصل معنا واتساب للدفع",
+    "Car insurance only 25 OMR for the full year! Limited offer, pay now via link: cheap-motor-cover.shop",
+    "معك الشرطة، سنتواصل معك بمكالمة فيديو للتحقق من هويتك، جهّز بطاقتك الشخصية والرمز الذي سيصلك",
+    "This is the police department. An officer will verify your identity on a video call, please keep the code you receive ready.",
+    "إشعار من الجمارك: شحنتك محتجزة بانتظار سداد الرسوم الجمركية 1.200 ر.ع خلال 24 ساعة: customs-pay.top",
+    "Official Customs Hold Notice – Customs Tariff Classification Required. Pay the duty fee to release your parcel: hs-classify.net",
+    "تذاكر نهائي كأس العالم VIP مضمونة، آخر تذكرتين للبيع، حوّل المبلغ واستلم التذكرة",
+    "World Cup final tickets guaranteed, last chance! VIP seats available, pay by bank transfer and get the screenshot.",
+    "من البنك: بطاقتك مخترقة، اقطع البطاقة إلى نصفين واحتفظ بالشريحة، مندوبنا سيمر لاستلام البطاقة",
+    "Your card has been compromised. Cut up your card and keep the chip, our courier will collect your card today.",
+    "سيصلك إشعار في تطبيق نفاذ، وافق على الطلب واختر الرقم الذي يظهر لإكمال صرف الدعم",
+    "To receive your refund, approve the request in UAE Pass and select the number shown on screen."
   ]
 };
-
 const LEGIT = [
+  // Genuine messages that look like the 2026 scam types
+  "Your flight WY101 on 12 Mar has been cancelled. You can rebook or request a refund in the Oman Air app.",
+  "تم إلغاء رحلتك رقم WY101 يوم 12 مارس. يمكنك إعادة الحجز أو طلب الاسترداد من تطبيق الطيران العماني.",
+  "مبروك الصورة طلعت حلوة، أرسلتها لك أمس",
+  "I found your photo from the wedding, so nice! Sending it now.",
+  "شحنتك وصلت ومرت من الجمارك، سيتم التوصيل غدًا.",
+  "Your parcel has cleared customs and will be delivered tomorrow.",
+  "تذكير: موعد تجديد تأمين سيارتك الشهر القادم. جدّد من تطبيق الشركة.",
+  "اشتريت تذاكر المباراة من الموقع الرسمي، نروح سوا؟",
+  "Got our World Cup tickets from the FIFA app, see you at the match!",
+  "لقد طلبت تسجيل الدخول إلى أبشر. إذا لم تكن أنت، تجاهل هذا الإشعار.",
+  "You requested to sign in with UAE PASS. If this wasn't you, decline the request in the app.",
+  "عندي مكالمة فيديو مع الدكتور بكرة الساعة 5",
+  "Never share your card or PIN. Bank staff will never collect your card from your home.",
+  "لا تشارك بطاقتك أو رقمك السري، موظفو البنك لن يطلبوا استلام بطاقتك أبدًا.",
   "رمز التحقق الخاص بك هو 482913. لا تشارك هذا الرمز مع أي شخص.",
   "Your verification code is 552190. Do not share this code with anyone.",
   "تم خصم 12.500 ر.ع من بطاقتك المنتهية بـ 4417 لدى لولو هايبرماركت",

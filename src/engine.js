@@ -422,6 +422,74 @@
            /(طلبك|طلب|اشتراك|اشتراكك|تجديد|فاتوره|عمليه شراء|شراء).{0,80}(اذا|ان) (لم|ما) (تقم|تطلب|طلبت|تكن|قمت).{0,40}(اتصل|كلمنا|تواصل).{0,20}\+?\d[\d -]{6,}/,
            /(لالغاء|للالغاء|للاعتراض على) (الطلب|الاشتراك|التجديد|الفاتوره).{0,30}(اتصل|كلمنا|تواصل).{0,20}\+?\d[\d -]{6,}/] },
 
+    // ---- v0.8: types warned about by police and regulators in 2026 ----
+    { id: "photo-bait", weight: 2, advice: "device",
+      reason: "يقول إنه وجد صورتك أو فيديو لك ويرسل رابطًا — طُعم معروف لسرقة حساب واتساب",
+      re: [/(وجدت|لقيت|شفت|شوف|شاهد|انظر) (صورتك|صورك|صوره لك|صوره ليك|فيديو لك|الفيديو حقك|صورتك هنا)/,
+           /(i )?(found|saw|look at|check out|is this) (your|ur|ya) (photo|picture|pic|pics|video)/] },
+
+    { id: "device-link", weight: 4, advice: "device",
+      reason: "يطلب إدخال رمز ربط أو مسح رمز لربط جهاز بحسابك — هكذا يدخل المحتال إلى واتساب ويقرأ رسائلك",
+      re: [/(رمز|كود) (الربط|ربط|الاقتران|اقتران)/, /(اربط|ربط) (جهاز|الجهاز|جهازك|حسابك) .{0,30}(رمز|كود|امسح|ادخل)/,
+           /(pairing|linking) code/, /(enter|type|use) (this|the) code to (link|pair|connect|verify)/,
+           /(link|pair|connect) (a |your |the )?device.{0,40}(code|scan|qr)/] },
+
+    { id: "flight-refund", weight: 0, advice: "travel",
+      reason: "يتحدث عن إلغاء رحلة أو استرداد قيمتها — تابع ذلك من تطبيق شركة الطيران فقط؛ المحتالون استغلوا إلغاء الرحلات بسبب إغلاق الأجواء",
+      re: [/(رحلتك|رحلتكم|حجزك|تذكرتك|رحلتكم رقم).{0,50}(الغيت|ملغاه|تم الغاء|الغاء|تاجيل|تعطلت)/,
+           /(استرداد|تعويض|استرجاع|ارجاع) (قيمه )?(التذكره|تذكرتك|التذاكر|الرحله|رحلتك|الحجز|حجزك)/,
+           /(your )?(flight|booking|reservation|trip).{0,50}(cancel+ed|disrupted|suspended|grounded)/,
+           /(refund|compensation|reimbursement).{0,30}(flight|ticket|booking|reservation)/] },
+
+    { id: "dm-details", weight: 4, advice: "travel",
+      reason: "يطلب إرسال بيانات حجزك أو بطاقتك في رسالة خاصة — شركات الطيران لا تعالج الاسترداد هكذا، وظهرت حسابات دعم مزيفة تفعل ذلك",
+      re: [/(dm|message|send|inbox) us (your )?(booking|reference|pnr|details|card|full name|phone)/,
+           /(ارسل|راسلنا|ارسلنا|ابعث).{0,20}(بيانات حجزك|رقم الحجز|رقم حجزك|تفاصيل الحجز).{0,30}(خاص|الخاص|واتساب|رساله)/] },
+
+    { id: "evacuation", weight: 4, advice: "travel",
+      reason: "يعرض «إجلاء» أو «خروجًا آمنًا» مقابل رسوم أو تسجيل — ظهرت مواقع وهمية من هذا النوع في أزمة المنطقة",
+      re: [/(اجلاء|خروج امن|ممر امن|رحلات الطوارئ|رحله طوارئ).{0,50}(رسوم|احجز|سجل|مقعد|مقاعد|ادفع|تسجيل)/,
+           /(evacuation|emergency exit|private exit|extraction|emergency flight).{0,50}(fee|book|register|seat|pay|reserve)/,
+           /(clearance|activation) fee/] },
+
+    { id: "insurance", weight: 3, advice: "insurance",
+      reason: "يعرض تأمينًا بسعر منخفض جدًا أو بخصم كبير — حذّرت شرطة عُمان من حسابات تأمين وهمية في إنستغرام",
+      re: [/(تامين|التامين) (سيارتك|السيارات|سياره|المركبه|مركبتك|شامل|ضد الغير).{0,60}(خصم|عرض|بسعر|فقط|ب ?\d+|ارخص|نص السعر)/,
+           /(خصم|عرض|تخفيض).{0,30}(على )?(تامين|التامين) (سيارتك|السيارات|المركبات)/,
+           /(car|vehicle|motor|auto) insurance.{0,60}(only|discount|offer|\d+ ?% off|cheap|lowest)/] },
+
+    { id: "official-video-call", weight: 6, advice: "officialcall",
+      reason: "يدّعي أن الشرطة أو جهة رسمية ستحقق معك أو تتحقق منك بمكالمة فيديو — الشرطة لا تعمل هكذا، حذّرت منه شرطة عُمان",
+      re: [/(مكالمه|اتصال) (فيديو|مرئي|مرئيه).{0,60}(الشرطه|شرطه|التحقق|للتحقق|النيابه|المحكمه|التحقيق|الادعاء)/,
+           /(الشرطه|النيابه|المباحث|الادعاء العام|التحريات|المحكمه).{0,60}(مكالمه فيديو|اتصال فيديو|فيديو كول|اتصال مرئي)/,
+           /video call.{0,60}(police|verification|verify|officer|court|investigation)/,
+           /(police|officer|investigator|court|prosecutor).{0,60}video call/] },
+
+    { id: "customs-hold", weight: 3, advice: "parcel",
+      reason: "يقول إن شحنتك محتجزة في الجمارك ويطلب رسومًا أو تصنيفًا — حذّرت جمارك أبوظبي من رسالة بهذا الشكل",
+      re: [/(الجمارك|جمركي|جمركيه|الجمركيه).{0,60}(احتجاز|محتجزه|محتجز|حجز|رسوم|سداد|ادفع|تصنيف|تخليص)/,
+           /(customs).{0,40}(hold|held|duty|fee|clearance|tariff|classification)/] },
+
+    { id: "event-tickets", weight: 3, advice: "tickets",
+      reason: "يبيع تذاكر حدث كبير بعرض «مضمون» أو «آخر فرصة» — رُصدت آلاف المواقع الوهمية لتذاكر كأس العالم",
+      re: [/(تذاكر|تذكره|تذكرتين).{0,40}(كاس العالم|المونديال|المباراه|النهائي|الحفل|حفله).{0,60}(متبقيه|اخر|مضمونه|vip|خصم|للبيع|احجز|محدوده)/,
+           /(world cup|fifa|final|match|concert).{0,30}tickets?.{0,60}(guaranteed|last chance|vip|limited|available|for sale|resale)/,
+           /tickets?.{0,30}(world cup|fifa).{0,60}(guaranteed|last chance|vip|limited|for sale|cheap)/] },
+
+    { id: "card-pickup", weight: 6, advice: "cardpickup",
+      reason: "يطلب قصّ بطاقتك أو تسليمها لمندوب — البنوك لا ترسل أحدًا لاستلام البطاقة أبدًا",
+      re: [/(مندوب|موظف|مندوبنا|ممثل|سائق).{0,40}(سيستلم|لاستلام|يستلم|ياخذ|سياخذ|سيمر).{0,20}(بطاقتك|البطاقه|الشريحه)/,
+           /(اقطع|قص|اكسر|اتلف|قطع).{0,20}(بطاقتك|البطاقه).{0,60}(الشريحه|سلم|مندوب|ارسل|احتفظ)/,
+           /(courier|agent|representative|officer|driver).{0,40}(collect|pick up|pickup|come for).{0,20}(your )?(card|chip)/,
+           /(cut|destroy|cut up).{0,20}(your )?card.{0,60}(chip|courier|collect|hand)/] },
+
+    { id: "id-app-approve", weight: 6, advice: "idapp",
+      reason: "يطلب الموافقة على طلب في تطبيق الهوية الرقمية أو اختيار رقم فيه — من يوافق يعطي المحتال الدخول باسمه",
+      re: [/(وافق|اقبل|اضغط موافق|اعتمد|اكد|قبول).{0,30}(الطلب|طلب الدخول|الاشعار|التنبيه|الطلب اللي).{0,40}(نفاذ|ابشر|الهويه الرقميه|uae ?pass|الهويه الوطنيه الرقميه|تطبيق الهويه)/,
+           /(نفاذ|ابشر|uae ?pass|الهويه الرقميه).{0,50}(وافق|اقبل|موافق|اعتمد|الرقم الذي يظهر|الرقم اللي يطلع|اختر الرقم)/,
+           /(approve|accept|confirm|tap).{0,30}(request|notification|prompt).{0,40}(uae ?pass|nafath|absher|digital id|id app)/,
+           /(uae ?pass|nafath|absher|digital id).{0,50}(approve|accept|select the number|tap the number)/] },
+
     { id: "generic-greeting", weight: 1, advice: "general",
       reason: "تحية عامة بلا اسمك — الجهات الحقيقية تعرف اسمك",
       re: [/(عزيزي|عزيزتي) (العميل|العميله|المشترك|المستخدم)/, /عميلنا العزيز/, /dear (customer|user|client|member|sir\/madam)/] }
@@ -698,6 +766,13 @@
     overpay: [["overpay-check", "تحقق من رصيدك في تطبيق البنك نفسه، ولا تُرجع أي مبلغ بناءً على رسالة أو صورة إيصال."]],
     chat:    [["chat-unknown", "لا تنتقل إلى واتساب أو تيليجرام مع جهة لا تعرفها؛ الجهات الحقيقية تتواصل عبر قنواتها الرسمية."]],
     callback:[["callback-official", "لا تتصل بالرقم الموجود في الرسالة. اتصل بالرقم المكتوب على بطاقتك أو في التطبيق الرسمي."]],
+    device:  [["device-code", "لا تُدخل أي رمز ربط ولا تمسح رمز QR بطلب من رسالة. افحص الأجهزة المرتبطة في واتساب: الإعدادات ← الأجهزة المرتبطة."]],
+    travel:  [["travel-official", "تابع إلغاء الرحلة أو الاسترداد من تطبيق شركة الطيران أو موقعها الرسمي فقط، ولا ترسل بيانات حجزك لحساب في الرسائل الخاصة."]],
+    insurance:[["insurance-licensed", "اشترِ التأمين من الشركة مباشرة أو من وسيط مرخص، وتأكد من الوثيقة قبل أن تدفع."]],
+    officialcall:[["officialcall-hangup", "الشرطة والجهات الرسمية لا تحقق معك عبر مكالمة فيديو ولا تطلب رمزًا أو بيانات بطاقة. أغلق المكالمة واتصل بالرقم الرسمي."]],
+    tickets: [["tickets-official", "اشترِ التذاكر من المنصة الرسمية للحدث فقط؛ لا تدفع مقابل لقطة شاشة أو تذكرة معروضة في رسالة."]],
+    cardpickup:[["cardpickup-never", "البنك لا يرسل أحدًا لاستلام بطاقتك ولا يطلب قصّها. اتصل بالرقم المكتوب خلف البطاقة."]],
+    idapp:   [["idapp-own", "لا توافق على أي طلب في تطبيق الهوية لم تبدأه أنت بنفسك، حتى لو طلب منك شخص ذلك."]],
     qr:      [["qr-sticker", "تأكد أن رمز QR ليس ملصقًا فوق الرمز الأصلي، وأن الموقع يخص الجهة نفسها."],
               ["qr-nopay", "لا تدفع ولا تكتب بياناتك في موقع فتحته من رمز QR في مكان عام، إلا إذا تأكدت أنه موقع الجهة الرسمي."]]
   };
@@ -770,8 +845,10 @@
     // Asks that are dangerous with any link, and asks that are dangerous only with a risky link
     var strongAsks = ["otp", "card", "suspended", "update-data", "small-fee", "upfront-fee", "points-expiry", "fine-discount",
                       "subscription", "telecom-line", "id-update", "account-delete", "storage-full", "tx-confirm", "survey-gift",
-                      "subsidy", "card-offer", "is-this-you", "utility", "prize", "fine", "toll", "callback"];
-    var softAsks = ["parcel", "refund", "login-alert", "greeting-link", "inheritance", "loan"];
+                      "subsidy", "card-offer", "is-this-you", "utility", "prize", "fine", "toll", "callback",
+                      "photo-bait", "device-link", "evacuation", "card-pickup", "id-app-approve", "official-video-call", "dm-details"];
+    var softAsks = ["parcel", "refund", "login-alert", "greeting-link", "inheritance", "loan",
+                    "flight-refund", "insurance", "customs-hold", "event-tickets"];
     var hasDangerousAsk = hits.some(function (h) { return strongAsks.indexOf(h.id) >= 0; }) ||
       (riskySigns.length > 0 && hits.some(function (h) { return softAsks.indexOf(h.id) >= 0; }));
     if (links.length && hasDangerousAsk) {
@@ -808,8 +885,18 @@
         reason: "عرض مال أو جائزة أو وظيفة مع طلب التواصل عبر واتساب أو تيليجرام — أسلوب معروف للاحتيال" });
     }
 
+    // Awareness messages from banks ("staff will never ask for your PIN") are warnings too,
+    // but only when nothing in the message asks you to send, enter or transfer anything
+    var awareness = /(will never|would never|never ask|لن (يطلب|يطلبوا|نطلب|يتصل|نتصل|يستلم|يستلموا)|لا نطلب|لا يطلب)/.test(norm);
+    var imperativeAsk = /(^|[^a-z])(send|give|enter|type|transfer|reply with|forward)( (me|us))? (the |your |this )?(code|otp|pin|password|card|money|amount)/.test(norm.replace(/(never|don'?t|do not|not) (send|give|enter|share|type|transfer|forward)/g, "")) ||
+      /(^|\s)(ارسل|ارسلي|اعطني|عطني|ادخل|اكتب|حول|ابعث|زودنا)(\s|$)/.test(norm);
+    if (awareness && !imperativeAsk && !links.length) {
+      score = Math.max(0, score - 4);
+      hits.push({ id: "warning-about-scam", weight: 0, advice: "general",
+        reason: "تبدو رسالة تحذير من احتيال، وليست احتيالًا بنفسها" });
+    }
     // A message that warns about a scam (it says it is fake) is not itself a scam
-    if (/(لا تصدق|لا تصدقوا|لا تصدقون|نفت|تنفي|ينفي|اشاعه|رسايل احتيال|رساله احتياليه|don'?t (believe|fall for)|(is|are) (a )?scams?\b|fake message)/.test(norm) && !links.length) {
+    else if (/(لا تصدق|لا تصدقوا|لا تصدقون|نفت|تنفي|ينفي|اشاعه|رسايل احتيال|رساله احتياليه|don'?t (believe|fall for)|(is|are) (a )?scams?\b|fake message)/.test(norm) && !links.length) {
       score = Math.max(0, score - 4);
       hits.push({ id: "warning-about-scam", weight: 0, advice: "general",
         reason: "تبدو رسالة تحذير من احتيال، وليست احتيالًا بنفسها" });
@@ -879,7 +966,7 @@
   }
 
   var api = { check: check, normalize: normalize, extractLinks: extractLinks,
-              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, warningText: warningText, RULES: RULES, version: "0.7.0" };
+              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, warningText: warningText, RULES: RULES, version: "0.8.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Kashif = api;
 })(typeof self !== "undefined" ? self : this);
