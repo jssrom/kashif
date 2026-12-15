@@ -192,7 +192,9 @@
 
     { id: "money", weight: 2, advice: "family",
       reason: "يطلب تحويل مال بسرعة",
-      re: [/(حول|حولي|حولو|ارسل|ارسلي) (لي|لى)? ?(مبلغ|فلوس|بيزات|ريال|درهم)/, /(سلفني|سلفيني|تسلفني|تسلفيني|ابي فلوس|احتاج فلوس|محتاج فلوس|محتاجه فلوس)/,
+      re: [/(حول|حولي|حولو|ارسل|ارسلي) (لي|لى)? ?(مبلغ|فلوس|بيزات|ريال|درهم)/,
+           /(تحولين|تحولي|تحولون|تحول|تحوله|تحولها|تحولوا|ترسلين|ترسلي|ترسل) (لي|لى)? ?(\d+ )?(مبلغ|فلوس|بيزات|ريال|درهم|دينار)?/,
+           /(احتاج|محتاج|محتاجه|ابي|ابغى|ابغي) \d+ (ريال|درهم|دينار|ر ?ع)/, /(سلفني|سلفيني|تسلفني|تسلفيني|ابي فلوس|احتاج فلوس|محتاج فلوس|محتاجه فلوس)/,
            /(send|transfer|lend) (me )?(some )?(money|cash|\$?\d+)|need (some )?money|i'?m in (big )?trouble|wire (me|the)/] },
 
     { id: "gift-card", weight: 3, advice: "family",
@@ -202,7 +204,9 @@
 
     { id: "secrecy", weight: 2, advice: "general",
       reason: "يطلب منك السرية وعدم إخبار أحد",
-      re: [/(لا تخبر|لا تقول|لا تقل|لا تعلم|لا تبلغ) (ل)?(احد|اي احد|حد)/, /(خلها|خليها|خله) (سر|بيننا)/,
+      re: [/(لا تخبر|لا تخبرين|لا تخبري|لا تقول|لا تقولين|لا تقولي|لا تقل|لا تعلم|لا تعلمين|لا تبلغ|لا تبلغين|لا تقولون) (ل)?(احد|اي احد|حد|ابوي|ابوك|اخوي|اخواني)/,
+           /(لا تتصل|لا تتصلين|لا تتصلي|لا تتصلون|لا تكلم|لا تكلمين|لا تدق|لا تدقين) (على|ع) ?(الرقم )?(القديم|رقمي القديم)/,
+           /(don'?t|do not) call (my )?(the )?old number/, /(خلها|خليها|خله) (سر|بيننا)/,
            /don'?t tell (anyone|mom|mum|dad|my (mom|mum|dad|parents)|your (mom|mum|dad|parents))|keep (this|it) (a )?secret|between us/] },
 
     { id: "click", weight: 1, advice: "general",
@@ -966,7 +970,7 @@
   }
 
   var api = { check: check, normalize: normalize, extractLinks: extractLinks,
-              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, warningText: warningText, RULES: RULES, version: "0.8.0" };
+              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, warningText: warningText, RULES: RULES, version: "0.9.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Kashif = api;
 })(typeof self !== "undefined" ? self : this);

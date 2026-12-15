@@ -1,6 +1,6 @@
 // Kashif service worker: works offline after the first visit, and receives
 // shared messages WITHOUT sending them over the network.
-const CACHE = "kashif-v0.8.0";
+const CACHE = "kashif-v0.9.0";
 const SHARE_CACHE = "kashif-share";
 const FILES = ["./", "index.html", "app.js", "src/engine.js", "src/i18n.js", "fonts/fonts.css", "manifest.webmanifest",
                "icons/icon-192.png", "icons/icon-512.png", "icons/icon-mono.png", "icons/logo.svg", "icons/apple-touch-icon.png"];

@@ -1307,6 +1307,10 @@
     bn: { showAll: "সব কারণ দেখুন ({n})", showLess: "শুধু প্রধান কারণগুলো দেখুন", again: "আরেকটি বার্তা পরীক্ষা করুন", autoChecked: "পেস্ট করার পর স্বয়ংক্রিয়ভাবে পরীক্ষা হয়েছে" }
   };
   Object.keys(ADD7).forEach(function (lang) { Object.assign(I18N[lang].ui, ADD7[lang]); });
+  // v0.9: link to the guide pages (in Arabic)
+  var ADD9 = { ar: "أشهر رسائل الاحتيال وكيف تكشفها", en: "Common scam messages (Arabic guides)", ur: "عام دھوکہ دہی کے پیغامات (عربی گائیڈ)",
+    hi: "आम धोखाधड़ी संदेश (अरबी गाइड)", tl: "Karaniwang scam message (gabay sa Arabic)", bn: "সাধারণ প্রতারণার বার্তা (আরবি গাইড)" };
+  Object.keys(ADD9).forEach(function (lang) { I18N[lang].ui.footerGuides = ADD9[lang]; });
 
   var LANGS = ["ar", "en", "ur", "hi", "tl", "bn"];
 

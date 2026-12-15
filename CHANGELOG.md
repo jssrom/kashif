@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.0 — 2026-12
+Easier to find in search engines.
+
+- **15 guide pages in Arabic** (`guides/`), one for each common scam message in Oman and the Gulf (card blocked,
+  parcel fee, fine discount, code “sent by mistake”, “I found your photo”, prizes, task jobs, guaranteed investments,
+  “this is my new number”, police video calls, data updates, points expiry, flight refunds, customs holds, digital-ID
+  approvals). Each has an example, the signs, what to do, questions and answers, and a button that checks the example
+  in Kashif. Plain HTML with no scripts; built by `scripts/build-guides.js`, checked by `tests/guides.test.js`.
+- `sitemap.xml`, canonical links, and structured data (WebApplication, Article, FAQ, breadcrumbs).
+- Better page title and description with the words people search for.
+- Requests for money and secrecy now also match the feminine and plural verb forms used when writing to a mother
+  or sister (تحوّلين، لا تتصلين على الرقم القديم).
+
 ## 0.8.0 — 2026-12
 Scam types warned about by police and regulators in 2026.
 
