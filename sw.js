@@ -1,7 +1,9 @@
-// Keeps Kashif working offline after the first visit.
-const CACHE = "kashif-v0.4.0";
+// Kashif service worker: works offline after the first visit, and receives
+// shared messages WITHOUT sending them over the network.
+const CACHE = "kashif-v0.5.0";
+const SHARE_CACHE = "kashif-share";
 const FILES = ["./", "index.html", "app.js", "src/engine.js", "src/i18n.js", "fonts/fonts.css", "manifest.webmanifest",
-               "icons/icon-192.png", "icons/icon-512.png"];
+               "icons/icon-192.png", "icons/icon-512.png", "icons/icon-mono.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -9,12 +11,39 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) =>
-    Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+    Promise.all(keys.filter((k) => k !== CACHE && k !== SHARE_CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
+
+// The app page, from the cache first (no network), then the network
+function appPage() {
+  return caches.match("./").then((r) => r || caches.match("index.html")).then((r) => r || fetch("./"));
+}
 
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  if (url.origin !== location.origin) return;
+
+  // Android "Share → Kashif": the message arrives as a POST. It is kept on the
+  // device in a cache and the page reads it from there. It never reaches a server.
+  if (e.request.method === "POST" && url.pathname.endsWith("/share-target")) {
+    e.respondWith((async () => {
+      const form = await e.request.formData();
+      const text = ["title", "text", "url"].map((k) => form.get(k)).filter(Boolean).join("\n").trim();
+      const c = await caches.open(SHARE_CACHE);
+      await c.put("shared", new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } }));
+      return Response.redirect("./#shared", 303);
+    })());
+    return;
+  }
+  if (e.request.method !== "GET") return;
+
+  // Old links that put the message in the address (?text=): answer from the cache
+  // so the message is not sent to the server.
+  if (e.request.mode === "navigate" && (url.searchParams.has("text") || url.searchParams.has("title"))) {
+    e.respondWith(appPage());
+    return;
+  }
+
   // Network first so updates arrive quickly; cache when offline.
   e.respondWith(
     fetch(e.request).then((res) => {

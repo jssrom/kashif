@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0 — 2026-12
+iPhone and Android.
+
+- **Privacy fix:** the Android share target used `GET ?text=…`, so a shared message reached the web server in the address.
+  It is now a `POST` handled by the service worker on the phone and kept in a local cache; old `?text=` links are answered
+  from the cache. Shortcuts and the Android app pass the message after `#`, which is never sent to a server.
+- **iPhone:** Shortcuts guide for “Check with Kashif” from the Share menu and with Siri (`docs/iphone-shortcut.md`);
+  home-screen app polish (full-screen, status bar, safe areas for the notch and home bar); text follows the iPhone
+  Larger Text setting (all sizes in rem, `-apple-system-body`); stronger colours with Increase Contrast.
+- **Android:** “Install app” button; long-press icon shortcuts (check a message, check a QR code); themed monochrome
+  and maskable icons; tiny Android app (no permissions) that adds “Check with Kashif” to the text-selection and Share
+  menus, built by GitHub Actions (`android/`).
+- **Phone protection tips:** for scam results, Kashif reminds iPhone users of Filter Unknown Senders and Report Junk,
+  and Android users of Google Messages spam reporting and Play Protect. In all six languages.
+
 ## 0.4.0 — 2026-12
 Fixes from an outside review of v0.3.0.
 

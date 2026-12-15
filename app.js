@@ -2,6 +2,11 @@
   // Change this to the address where you publish the site (used in the family warning)
   const SITE_URL = "https://jssrom.github.io/kashif/";
   const REPO = "https://github.com/jssrom/kashif";
+  // iCloud link of the ready-made iPhone shortcut (fill in after sharing it from the Shortcuts app)
+  const SHORTCUT_URL = "";
+  const UA = navigator.userAgent || "";
+  const IS_IOS = /iP(hone|ad|od)/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  const IS_ANDROID = /Android/i.test(UA);
   // All libraries are served from this site (vendor/), never from another server.
   const TESSERACT = { workerPath: "vendor/tesseract/worker.min.js", corePath: "vendor/tesseract/core",
                       langPath: "vendor/tesseract/lang", workerBlobURL: false, gzip: true };
@@ -45,6 +50,10 @@
       const div = document.createElement("div"), b = document.createElement("b"), p = document.createElement("p");
       b.textContent = h; p.textContent = d; div.append(b, p); $("how").appendChild(div);
     });
+    const steps = $("iosSteps"); steps.replaceChildren();
+    (t("iosSteps") || []).forEach((x) => { const li2 = document.createElement("li"); li2.textContent = x; steps.appendChild(li2); });
+    $("iosBox").hidden = !IS_IOS;
+    if (SHORTCUT_URL) { $("iosLink").href = SHORTCUT_URL; $("iosLink").hidden = false; }
     $("lang").value = lang;
     if (last) render(last.text, last.source, false);
   }
@@ -140,6 +149,8 @@
 
     const todo = $("todo"); todo.replaceChildren();
     r.advice.forEach((a) => todo.appendChild(li(adviceText(lang, a))));
+    // The phone's own protection, for this phone
+    if (r.level !== "unclear" && (IS_IOS || IS_ANDROID)) todo.appendChild(li(t(IS_IOS ? "tipIos" : "tipAndroid")));
 
     const warn = Kashif.warningText(text, siteUrl(), I18N[lang].warn);
     $("warnBtn").href = "https://wa.me/?text=" + encodeURIComponent(warn);
@@ -254,18 +265,48 @@
     } catch (err) { setStatus(t("qrFail")); }
   });
 
-  // ---------- Opened from the phone's Share menu (Android) ----------
+  // ---------- Opened with a message: shortcut (#text=), Android share (#shared), icon shortcuts ----------
   lang = pickLang();
   applyLang();
-  try {
-    const p = new URLSearchParams(location.search);
-    const shared = [p.get("title"), p.get("text"), p.get("url")].filter(Boolean).join("\n").trim();
-    if (shared) { msg.value = shared; runCheck(); history.replaceState(null, "", location.pathname); }
-  } catch (e) {}
+
+  async function openedWith() {
+    const h = location.hash || "";
+    let text = "";
+    try {
+      if (h.startsWith("#text=")) text = decodeURIComponent(h.slice(6).replace(/\+/g, " "));
+      else if (h === "#shared" && "caches" in window) {
+        const c = await caches.open("kashif-share");
+        const r = await c.match("shared");
+        if (r) { text = await r.text(); await c.delete("shared"); }
+      } else {
+        // old links that carried the message in ?text= (served from the cache by sw.js)
+        const p = new URLSearchParams(location.search);
+        text = [p.get("title"), p.get("text"), p.get("url")].filter(Boolean).join("\n").trim();
+      }
+    } catch (e) {}
+    // Remove the message from the address bar and history
+    if (h.startsWith("#text=") || h === "#shared" || location.search) history.replaceState(null, "", location.pathname);
+    if (text) { msg.value = text.trim(); runCheck(); return; }
+    if (h === "#check") { msg.focus(); }
+    if (h === "#qr") { const q = $("qrBtn"); q.scrollIntoView({ block: "center" }); q.classList.add("pulse"); }
+  }
+  openedWith();
+  window.addEventListener("hashchange", openedWith);
+
+  // ---------- "Install app" button (Android Chrome and others that support it) ----------
+  let installEvent = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; $("installBtn").hidden = false; });
+  window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; installEvent = null; });
+  $("installBtn").addEventListener("click", async () => {
+    if (!installEvent) return;
+    installEvent.prompt();
+    try { await installEvent.userChoice; } catch (e) {}
+    installEvent = null; $("installBtn").hidden = true;
+  });
 
   // ---------- Works offline once opened ----------
   try {
-    if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude|anthropic|usercontent/.test(location.hostname))
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost") && !/claude|anthropic|usercontent/.test(location.hostname))
       navigator.serviceWorker.register("sw.js").catch(() => {});
   } catch (e) {}
 }

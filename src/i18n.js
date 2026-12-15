@@ -1069,6 +1069,96 @@
     });
   });
 
+
+  // ------------------------------------------------------------------ v0.5: phones
+  var ADD5 = {
+ "ar": {
+  "installBtn": "ثبّت التطبيق",
+  "iosSum": "آيفون: افحص من قائمة المشاركة ومن سيري",
+  "iosSteps": [
+   "افتح تطبيق «الاختصارات» واضغط +، وسمِّ الاختصار «افحص بكاشف».",
+   "من زر (i) فعّل «إظهار في ورقة المشاركة»، واختر النص فقط، و«إذا لم يكن هناك إدخال: الحصول على الحافظة».",
+   "أضف إجراء «ترميز URL» (URL Encode) لمدخل الاختصار.",
+   "أضف إجراء «نص»: https://jssrom.github.io/kashif/#text= ثم النص المرمّز، ثم إجراء «فتح عناوين URL»."
+  ],
+  "iosSiri": "بعدها: اضغط مطولًا على أي رسالة ← مشاركة ← «افحص بكاشف». أو انسخ الرسالة وقل: «يا سيري، افحص بكاشف». الرسالة تبقى في جوالك، فهي توضع بعد علامة # في الرابط، وهذا الجزء لا يُرسل إلى أي خادم.",
+  "iosAddBtn": "أضف اختصار كاشف",
+  "tipIos": "في الآيفون: فعّل «تصفية المرسلين غير المعروفين» من إعدادات «الرسائل»، واضغط «الإبلاغ عن رسالة مزعجة» أسفل أي رسالة احتيال.",
+  "tipAndroid": "في أندرويد: في تطبيق «رسائل Google» اضغط مطولًا على المحادثة ثم «حظر» و«الإبلاغ عن رسالة غير مرغوب فيها»، وتأكد أن «Google Play Protect» مفعّل من متجر Play."
+ },
+ "en": {
+  "installBtn": "Install app",
+  "iosSum": "iPhone: check from the Share menu and with Siri",
+  "iosSteps": [
+   "Open the Shortcuts app, tap + and name the shortcut “Check with Kashif”.",
+   "In (i), turn on “Show in Share Sheet”, accept Text only, and set “If there’s no input: Get Clipboard”.",
+   "Add the action “URL Encode” for the Shortcut Input.",
+   "Add a “Text” action: https://jssrom.github.io/kashif/#text= followed by the encoded text, then “Open URLs”."
+  ],
+  "iosSiri": "Then press and hold any message → Share → “Check with Kashif”. Or copy the message and say “Hey Siri, Check with Kashif”. The message stays on your phone: it goes after the # in the link, and that part is never sent to any server.",
+  "iosAddBtn": "Add the Kashif shortcut",
+  "tipIos": "On iPhone: turn on “Filter Unknown Senders” in Messages settings, and tap “Report Junk” under any scam message.",
+  "tipAndroid": "On Android: in Google Messages, press and hold the conversation, then “Block” and “Report spam”, and make sure Google Play Protect is on in the Play Store."
+ },
+ "ur": {
+  "installBtn": "ایپ انسٹال کریں",
+  "iosSum": "آئی فون: شیئر مینو اور سیری سے چیک کریں",
+  "iosSteps": [
+   "Shortcuts ایپ کھولیں، + دبائیں اور نام «Check with Kashif» رکھیں۔",
+   "(i) میں «Show in Share Sheet» آن کریں، صرف Text منتخب کریں، اور «If there’s no input: Get Clipboard» رکھیں۔",
+   "Shortcut Input کے لیے «URL Encode» ایکشن شامل کریں۔",
+   "«Text» ایکشن: https://jssrom.github.io/kashif/#text= اور اس کے بعد انکوڈ شدہ متن، پھر «Open URLs»۔"
+  ],
+  "iosSiri": "پھر کسی بھی پیغام کو دیر تک دبائیں ← شیئر ← «Check with Kashif»۔ یا پیغام کاپی کر کے کہیں «Hey Siri, Check with Kashif»۔ پیغام آپ کے فون میں رہتا ہے: یہ لنک میں # کے بعد جاتا ہے، اور یہ حصہ کسی سرور کو نہیں بھیجا جاتا۔",
+  "iosAddBtn": "کاشف شارٹ کٹ شامل کریں",
+  "tipIos": "آئی فون پر: Messages کی سیٹنگز میں «Filter Unknown Senders» آن کریں، اور فراڈ پیغام کے نیچے «Report Junk» دبائیں۔",
+  "tipAndroid": "اینڈرائیڈ پر: Google Messages میں گفتگو کو دیر تک دبائیں، پھر «Block» اور «Report spam»، اور Play Store میں Google Play Protect آن رکھیں۔"
+ },
+ "hi": {
+  "installBtn": "ऐप इंस्टॉल करें",
+  "iosSum": "iPhone: शेयर मेनू और Siri से जाँचें",
+  "iosSteps": [
+   "Shortcuts ऐप खोलें, + दबाएँ और नाम «Check with Kashif» रखें।",
+   "(i) में «Show in Share Sheet» चालू करें, सिर्फ़ Text चुनें, और «If there’s no input: Get Clipboard» रखें।",
+   "Shortcut Input के लिए «URL Encode» एक्शन जोड़ें।",
+   "«Text» एक्शन: https://jssrom.github.io/kashif/#text= और उसके बाद एन्कोड किया टेक्स्ट, फिर «Open URLs»।"
+  ],
+  "iosSiri": "फिर किसी भी मैसेज को देर तक दबाएँ → शेयर → «Check with Kashif»। या मैसेज कॉपी करके कहें «Hey Siri, Check with Kashif»। मैसेज आपके फ़ोन में ही रहता है: यह लिंक में # के बाद जाता है, और यह हिस्सा किसी सर्वर को नहीं भेजा जाता।",
+  "iosAddBtn": "काशिफ शॉर्टकट जोड़ें",
+  "tipIos": "iPhone पर: Messages की सेटिंग्स में «Filter Unknown Senders» चालू करें, और धोखाधड़ी वाले मैसेज के नीचे «Report Junk» दबाएँ।",
+  "tipAndroid": "Android पर: Google Messages में बातचीत को देर तक दबाएँ, फिर «Block» और «Report spam», और Play Store में Google Play Protect चालू रखें।"
+ },
+ "tl": {
+  "installBtn": "I-install ang app",
+  "iosSum": "iPhone: suriin mula sa Share menu at gamit si Siri",
+  "iosSteps": [
+   "Buksan ang Shortcuts app, pindutin ang + at pangalanang “Check with Kashif”.",
+   "Sa (i), i-on ang “Show in Share Sheet”, Text lang ang tanggapin, at itakda ang “If there’s no input: Get Clipboard”.",
+   "Idagdag ang action na “URL Encode” para sa Shortcut Input.",
+   "Magdagdag ng “Text” action: https://jssrom.github.io/kashif/#text= kasunod ang encoded na teksto, saka “Open URLs”."
+  ],
+  "iosSiri": "Pagkatapos, pindutin nang matagal ang anumang mensahe → Share → “Check with Kashif”. O kopyahin ang mensahe at sabihing “Hey Siri, Check with Kashif”. Nananatili sa phone mo ang mensahe: inilalagay ito pagkatapos ng # sa link, at hindi ipinapadala ang bahaging iyon sa anumang server.",
+  "iosAddBtn": "Idagdag ang Kashif shortcut",
+  "tipIos": "Sa iPhone: i-on ang “Filter Unknown Senders” sa settings ng Messages, at pindutin ang “Report Junk” sa ilalim ng scam na mensahe.",
+  "tipAndroid": "Sa Android: sa Google Messages, pindutin nang matagal ang usapan, saka “Block” at “Report spam”, at tiyaking naka-on ang Google Play Protect sa Play Store."
+ },
+ "bn": {
+  "installBtn": "অ্যাপ ইনস্টল করুন",
+  "iosSum": "আইফোন: শেয়ার মেনু ও সিরি থেকে যাচাই করুন",
+  "iosSteps": [
+   "Shortcuts অ্যাপ খুলুন, + চাপুন এবং নাম দিন «Check with Kashif»।",
+   "(i)-এ «Show in Share Sheet» চালু করুন, শুধু Text নিন, এবং «If there’s no input: Get Clipboard» রাখুন।",
+   "Shortcut Input-এর জন্য «URL Encode» অ্যাকশন যোগ করুন।",
+   "«Text» অ্যাকশন: https://jssrom.github.io/kashif/#text= তারপর এনকোড করা লেখা, তারপর «Open URLs»।"
+  ],
+  "iosSiri": "তারপর যেকোনো মেসেজ চেপে ধরুন → শেয়ার → «Check with Kashif»। অথবা মেসেজ কপি করে বলুন «Hey Siri, Check with Kashif»। মেসেজটি আপনার ফোনেই থাকে: এটি লিংকে #-এর পরে যায়, আর সেই অংশ কোনো সার্ভারে পাঠানো হয় না।",
+  "iosAddBtn": "কাশিফ শর্টকাট যোগ করুন",
+  "tipIos": "আইফোনে: Messages সেটিংসে «Filter Unknown Senders» চালু করুন, আর প্রতারণার মেসেজের নিচে «Report Junk» চাপুন।",
+  "tipAndroid": "অ্যান্ড্রয়েডে: Google Messages-এ কথোপকথন চেপে ধরে «Block» ও «Report spam» চাপুন, আর Play Store-এ Google Play Protect চালু রাখুন।"
+ }
+};
+  Object.keys(ADD5).forEach(function (lang) { Object.assign(I18N[lang].ui, ADD5[lang]); });
+
   var LANGS = ["ar", "en", "ur", "hi", "tl", "bn"];
 
   // Site names and words are wrapped in a left-to-right isolate so they stay readable inside Arabic or Urdu text

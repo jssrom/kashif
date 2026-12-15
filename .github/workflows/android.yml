@@ -1,0 +1,35 @@
+name: android app
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Build
+        run: gradle -p android assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kashif-android
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk kashif-android-test.apk
+          gh release delete android-test -y --cleanup-tag || true
+          gh release create android-test kashif-android-test.apk --prerelease \
+            --title "Kashif for Android (test build)" \
+            --notes "Test build for testers only. Adds 'Check with Kashif' to the text selection menu. No permissions. Not yet on Google Play."
