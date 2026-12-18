@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.10.0 — 2026-12
+New patterns from Gulf police, central bank and regulator warnings published between September and December 2026.
+
+- **New checks:** a “safe account” to move your money to; money “sent by mistake” that you are asked to send back to
+  another number or account (including WAMD); calls from an “embassy” or “consulate” about a case abroad; receiving
+  and passing on money for a commission (money mules); “our bank details have changed” (supplier invoice fraud);
+  a deposit before seeing a car, livestock or a rental, or into someone else's account; finishing an order or payment
+  through a link; logging in or approving with a digital ID app through a link; National Day gifts and rewards.
+- A message in the name of a ministry, the police or another official body that asks for a verification code,
+  a password or a bank account number now scores higher.
+- Wider existing checks: Arabic and English loans “within hours, no documents” with a processing fee before payout;
+  winter camps, rest houses and tents for rent with a deposit; Global Village, Riyadh Season and concert tickets at a
+  “special price”; English blackmail (“pay and I'll delete everything”); “don't tell your family”; short deadlines
+  (within two hours, offer ends today).
+- Warnings from official bodies written with the feminine verb (وزارة التجارة لا تطلب…) or as “X warns: don't…” are
+  recognised as warnings, not scams.
+- 21 new scam samples and 13 new ordinary look-alikes in the test corpus. Translations of the new reasons and advice in
+  English, Urdu, Hindi, Filipino and Bengali need a native speaker's review.
+
 ## 0.9.1 — 2026-12
 - Refined logo: softer shield, a check mark inside the lens, and the lens centred in the shield. Updated everywhere
   (header, guide pages, browser tab, home-screen and Android icons, link preview image).
