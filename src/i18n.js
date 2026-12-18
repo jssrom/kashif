@@ -1297,6 +1297,118 @@
     ["reasons", "advice"].forEach(function (k) { Object.assign(I18N[lang][k], ADD8[lang][k]); });
   });
 
+  // v0.10: Gulf police, central bank and regulator warnings, Sep–Dec 2026 (non-Arabic texts need a native speaker's review)
+  var ADD10 = {
+   "en": {
+    "reasons": {
+     "safe-account": "Asks you to move your money to a “safe account” — no bank ever asks this; it is the classic fake bank-employee call",
+     "mistaken-forward": "Says money was sent to you by mistake and asks you to send it back to another number or account — let your bank reverse it instead",
+     "case-abroad": "Claims to be an embassy, consulate or police and says your name is linked to a case, then asks for a transfer — official bodies do not do this",
+     "money-mule": "Asks you to receive money in your account and pass it on for a commission — this is money laundering and the account owner is held responsible",
+     "bank-change": "Says the bank account details for payment have changed — confirm by calling the supplier on a number you already know",
+     "deposit-first": "Asks for a deposit before you see the item, or to someone else's account — a common trick in car, livestock and rental ads",
+     "order-link": "Asks you to complete an order or payment through a link — buy only through the shop's own site or app",
+     "id-app-login": "Asks you to log in or approve something with your digital ID app through a link or message — government services never ask this way",
+     "national-day": "Promises a National Day gift or reward for citizens — these offers are fake and copy the look of official sites",
+     "gov-asks-code": "Claims to be a government body and asks for a code, a password or a bank account number — government bodies don't ask for these in a message"
+    },
+    "advice": {
+     "safeacct-none": "There is no “safe account” to move your money to. Your bank will never ask you to transfer your money; call it on the number on the back of your card.",
+     "mistaken-bank": "If money you don't recognise arrives, don't send it to any number or account. Call your bank so it returns it to the sender itself; sending it on yourself can tie you to money laundering.",
+     "embassy-hangup": "Embassies and the police never ask you to transfer money “for verification” or to keep it from your family. Hang up and call them on their official number.",
+     "mule-never": "Don't receive other people's money in your account or pass it on for a commission, and never rent out your account. It is money laundering and the account owner pays for it.",
+     "bec-call": "Before any payment to a new bank account, call the supplier on a number you already had, not the one in the message."
+    }
+   },
+   "ur": {
+    "reasons": {
+     "safe-account": "آپ سے رقم ایک «محفوظ اکاؤنٹ» میں منتقل کرنے کو کہتا ہے — کوئی بینک ایسا نہیں کہتا؛ یہ جعلی بینک ملازم کی مشہور کال ہے",
+     "mistaken-forward": "کہتا ہے کہ غلطی سے آپ کو رقم بھیجی گئی اور اسے کسی دوسرے نمبر یا اکاؤنٹ پر واپس بھیجنے کو کہتا ہے — یہ کام اپنے بینک کو کرنے دیں",
+     "case-abroad": "سفارت خانہ، قونصل خانہ یا پولیس ہونے کا دعویٰ کرتا ہے، کہتا ہے آپ کا نام کسی کیس سے جڑا ہے، پھر رقم مانگتا ہے — سرکاری ادارے ایسا نہیں کرتے",
+     "money-mule": "آپ سے اپنے اکاؤنٹ میں رقم وصول کر کے کمیشن پر آگے بھیجنے کو کہتا ہے — یہ منی لانڈرنگ ہے اور اکاؤنٹ کا مالک ذمہ دار ہوتا ہے",
+     "bank-change": "کہتا ہے کہ ادائیگی کے بینک اکاؤنٹ کی تفصیل بدل گئی ہے — سپلائر کو اس نمبر پر فون کر کے تصدیق کریں جو آپ کے پاس پہلے سے ہے",
+     "deposit-first": "چیز دیکھنے سے پہلے یا کسی اور کے اکاؤنٹ میں بیعانہ مانگتا ہے — گاڑی، مویشی اور کرائے کے اشتہارات میں عام چال",
+     "order-link": "لنک کے ذریعے آرڈر یا ادائیگی مکمل کرنے کو کہتا ہے — صرف دکان کی اپنی ویب سائٹ یا ایپ سے خریدیں",
+     "id-app-login": "لنک یا پیغام کے ذریعے ڈیجیٹل شناختی ایپ میں لاگ اِن یا منظوری مانگتا ہے — سرکاری خدمات اس طرح نہیں پوچھتیں",
+     "national-day": "قومی دن پر شہریوں کے لیے تحفے یا انعام کا وعدہ کرتا ہے — یہ پیشکشیں جعلی ہیں اور سرکاری سائٹس کی نقل کرتی ہیں",
+     "gov-asks-code": "سرکاری ادارہ ہونے کا دعویٰ کر کے کوڈ، پاس ورڈ یا بینک اکاؤنٹ نمبر مانگتا ہے — سرکاری ادارے پیغام میں یہ نہیں مانگتے"
+    },
+    "advice": {
+     "safeacct-none": "کوئی «محفوظ اکاؤنٹ» نہیں ہوتا۔ آپ کا بینک کبھی رقم منتقل کرنے کو نہیں کہے گا؛ کارڈ کے پیچھے لکھے نمبر پر بینک کو فون کریں۔",
+     "mistaken-bank": "اگر نامعلوم رقم آئے تو اسے کسی نمبر یا اکاؤنٹ پر نہ بھیجیں۔ اپنے بینک کو فون کریں تاکہ وہ خود بھیجنے والے کو واپس کرے؛ خود آگے بھیجنا آپ کو منی لانڈرنگ میں پھنسا سکتا ہے۔",
+     "embassy-hangup": "سفارت خانے اور پولیس «تصدیق» کے لیے رقم یا گھر والوں سے راز رکھنے کو نہیں کہتے۔ کال بند کریں اور ان کے سرکاری نمبر پر فون کریں۔",
+     "mule-never": "دوسروں کی رقم اپنے اکاؤنٹ میں نہ لیں، نہ کمیشن پر آگے بھیجیں، اور اپنا اکاؤنٹ کرائے پر نہ دیں۔ یہ منی لانڈرنگ ہے اور اکاؤنٹ کا مالک ذمہ دار ہوتا ہے۔",
+     "bec-call": "کسی نئے بینک اکاؤنٹ میں ادائیگی سے پہلے سپلائر کو اس نمبر پر فون کریں جو آپ کے پاس پہلے سے تھا، پیغام والے نمبر پر نہیں۔"
+    }
+   },
+   "hi": {
+    "reasons": {
+     "safe-account": "आपसे पैसा किसी «सुरक्षित खाते» में भेजने को कहता है — कोई बैंक ऐसा नहीं कहता; यह नकली बैंक कर्मचारी की आम कॉल है",
+     "mistaken-forward": "कहता है कि गलती से आपको पैसे भेजे गए और उन्हें किसी दूसरे नंबर या खाते में लौटाने को कहता है — यह काम अपने बैंक से कराएँ",
+     "case-abroad": "दूतावास, वाणिज्य दूतावास या पुलिस होने का दावा करता है, कहता है आपका नाम किसी मामले से जुड़ा है, फिर पैसे माँगता है — सरकारी संस्थाएँ ऐसा नहीं करतीं",
+     "money-mule": "आपसे अपने खाते में पैसा लेकर कमीशन पर आगे भेजने को कहता है — यह मनी लॉन्ड्रिंग है और खाते का मालिक ज़िम्मेदार होता है",
+     "bank-change": "कहता है कि भुगतान के बैंक खाते का विवरण बदल गया है — सप्लायर को उस नंबर पर फ़ोन करके पुष्टि करें जो आपके पास पहले से है",
+     "deposit-first": "सामान देखने से पहले या किसी और के खाते में बयाना माँगता है — गाड़ी, पशु और किराये के विज्ञापनों में आम चाल",
+     "order-link": "लिंक से ऑर्डर या भुगतान पूरा करने को कहता है — केवल दुकान की अपनी साइट या ऐप से खरीदें",
+     "id-app-login": "लिंक या संदेश के ज़रिए डिजिटल आईडी ऐप में लॉग इन या मंज़ूरी माँगता है — सरकारी सेवाएँ इस तरह नहीं पूछतीं",
+     "national-day": "राष्ट्रीय दिवस पर नागरिकों को उपहार या इनाम का वादा करता है — ये ऑफ़र नकली हैं और सरकारी साइटों की नकल करते हैं",
+     "gov-asks-code": "सरकारी संस्था होने का दावा करके कोड, पासवर्ड या बैंक खाता नंबर माँगता है — सरकारी संस्थाएँ संदेश में यह नहीं माँगतीं"
+    },
+    "advice": {
+     "safeacct-none": "कोई «सुरक्षित खाता» नहीं होता। आपका बैंक कभी पैसे ट्रांसफ़र करने को नहीं कहेगा; कार्ड के पीछे लिखे नंबर पर बैंक को फ़ोन करें।",
+     "mistaken-bank": "अगर अनजान पैसा आए तो उसे किसी नंबर या खाते में न भेजें। अपने बैंक को फ़ोन करें ताकि वह खुद भेजने वाले को लौटाए; खुद आगे भेजना आपको मनी लॉन्ड्रिंग में फँसा सकता है।",
+     "embassy-hangup": "दूतावास और पुलिस «सत्यापन» के लिए पैसे या परिवार से बात छिपाने को नहीं कहते। कॉल काटें और उनके आधिकारिक नंबर पर फ़ोन करें।",
+     "mule-never": "दूसरों का पैसा अपने खाते में न लें, कमीशन पर आगे न भेजें, और अपना खाता किराये पर न दें। यह मनी लॉन्ड्रिंग है और खाते का मालिक ज़िम्मेदार होता है।",
+     "bec-call": "किसी नए बैंक खाते में भुगतान से पहले सप्लायर को उस नंबर पर फ़ोन करें जो आपके पास पहले से था, संदेश वाले नंबर पर नहीं।"
+    }
+   },
+   "tl": {
+    "reasons": {
+     "safe-account": "Pinalilipat ang pera mo sa isang “safe account” — walang bangkong humihingi nito; ito ang kilalang tawag ng pekeng empleyado ng bangko",
+     "mistaken-forward": "Sinasabing napadalhan ka ng pera nang hindi sinasadya at pinababalik ito sa ibang numero o account — hayaang ang bangko mo ang magbalik nito",
+     "case-abroad": "Nagpapanggap na embahada, konsulado o pulis, sinasabing may kaso ang pangalan mo, saka humihingi ng transfer — hindi ito ginagawa ng mga opisyal na ahensya",
+     "money-mule": "Pinatatanggap ka ng pera sa account mo at pinapasa ito kapalit ng komisyon — money laundering ito at ang may-ari ng account ang mananagot",
+     "bank-change": "Sinasabing nagbago ang bank account para sa bayad — kumpirmahin sa pagtawag sa supplier sa numerong alam mo na",
+     "deposit-first": "Humihingi ng deposito bago mo makita ang item, o sa account ng ibang tao — karaniwang modus sa ads ng kotse, hayop at paupahan",
+     "order-link": "Pinatatapos ang order o bayad sa pamamagitan ng link — bumili lang sa sariling site o app ng tindahan",
+     "id-app-login": "Pinapa-login o pinaaaprubahan ka sa digital ID app mo sa link o mensahe — hindi ganito humingi ang mga serbisyo ng gobyerno",
+     "national-day": "Nangangako ng regalo o gantimpala sa National Day para sa mamamayan — peke ang mga alok na ito at ginagaya ang itsura ng opisyal na site",
+     "gov-asks-code": "Nagpapanggap na ahensya ng gobyerno at humihingi ng code, password o numero ng bank account — hindi ito hinihingi ng gobyerno sa mensahe"
+    },
+    "advice": {
+     "safeacct-none": "Walang “safe account” na lilipatan ng pera mo. Hindi ka kailanman pagpapadalahin ng bangko mo; tawagan ito sa numero sa likod ng card mo.",
+     "mistaken-bank": "Kung may dumating na perang hindi mo kilala, huwag itong ipadala sa anumang numero o account. Tawagan ang bangko mo para sila ang magbalik sa nagpadala; ang pagpapasa mo nito ay maaaring magdawit sa iyo sa money laundering.",
+     "embassy-hangup": "Hindi humihingi ang embahada o pulis ng pera “para sa beripikasyon” o ng paglilihim sa pamilya mo. Ibaba ang tawag at tumawag sa opisyal nilang numero.",
+     "mule-never": "Huwag tumanggap ng pera ng iba sa account mo o ipasa ito kapalit ng komisyon, at huwag ipaupa ang account mo. Money laundering ito at ang may-ari ng account ang mananagot.",
+     "bec-call": "Bago magbayad sa bagong bank account, tawagan ang supplier sa numerong mayroon ka na, hindi sa numero sa mensahe."
+    }
+   },
+   "bn": {
+    "reasons": {
+     "safe-account": "আপনার টাকা একটি «নিরাপদ অ্যাকাউন্টে» সরাতে বলে — কোনো ব্যাংক এটা বলে না; এটি নকল ব্যাংক কর্মীর পরিচিত কল",
+     "mistaken-forward": "বলে ভুল করে আপনাকে টাকা পাঠানো হয়েছে এবং অন্য নম্বর বা অ্যাকাউন্টে ফেরত দিতে বলে — আপনার ব্যাংককেই এটা ফেরত দিতে দিন",
+     "case-abroad": "দূতাবাস, কনস্যুলেট বা পুলিশ বলে দাবি করে, বলে আপনার নাম কোনো মামলার সাথে যুক্ত, তারপর টাকা চায় — সরকারি সংস্থা এমন করে না",
+     "money-mule": "আপনার অ্যাকাউন্টে টাকা নিয়ে কমিশনের বিনিময়ে আরেকজনকে পাঠাতে বলে — এটি মানি লন্ডারিং এবং অ্যাকাউন্টের মালিক দায়ী হন",
+     "bank-change": "বলে পেমেন্টের ব্যাংক অ্যাকাউন্টের তথ্য বদলে গেছে — আগে থেকে জানা নম্বরে সরবরাহকারীকে ফোন করে নিশ্চিত হন",
+     "deposit-first": "জিনিস দেখার আগে বা অন্য কারো অ্যাকাউন্টে অগ্রিম চায় — গাড়ি, পশু ও ভাড়ার বিজ্ঞাপনে প্রচলিত কৌশল",
+     "order-link": "লিংকের মাধ্যমে অর্ডার বা পেমেন্ট শেষ করতে বলে — শুধু দোকানের নিজের সাইট বা অ্যাপ থেকে কিনুন",
+     "id-app-login": "লিংক বা মেসেজের মাধ্যমে ডিজিটাল আইডি অ্যাপে লগইন বা অনুমোদন চায় — সরকারি সেবা এভাবে চায় না",
+     "national-day": "জাতীয় দিবসে নাগরিকদের উপহার বা পুরস্কারের প্রতিশ্রুতি দেয় — এসব অফার নকল এবং সরকারি সাইটের মতো দেখায়",
+     "gov-asks-code": "সরকারি সংস্থা বলে দাবি করে কোড, পাসওয়ার্ড বা ব্যাংক অ্যাকাউন্ট নম্বর চায় — সরকারি সংস্থা মেসেজে এগুলো চায় না"
+    },
+    "advice": {
+     "safeacct-none": "টাকা সরানোর মতো কোনো «নিরাপদ অ্যাকাউন্ট» নেই। আপনার ব্যাংক কখনো টাকা ট্রান্সফার করতে বলবে না; কার্ডের পেছনের নম্বরে ব্যাংকে ফোন করুন।",
+     "mistaken-bank": "অচেনা টাকা এলে তা কোনো নম্বর বা অ্যাকাউন্টে পাঠাবেন না। ব্যাংকে ফোন করুন যাতে তারা নিজেরাই প্রেরককে ফেরত দেয়; নিজে পাঠালে আপনি মানি লন্ডারিংয়ে জড়িয়ে যেতে পারেন।",
+     "embassy-hangup": "দূতাবাস ও পুলিশ «যাচাইয়ের» জন্য টাকা বা পরিবারের কাছে গোপন রাখতে বলে না। কল কেটে দিন এবং তাদের অফিসিয়াল নম্বরে ফোন করুন।",
+     "mule-never": "অন্যের টাকা নিজের অ্যাকাউন্টে নেবেন না, কমিশনের বিনিময়ে পাঠাবেন না, এবং অ্যাকাউন্ট ভাড়া দেবেন না। এটি মানি লন্ডারিং এবং অ্যাকাউন্টের মালিক দায়ী হন।",
+     "bec-call": "নতুন কোনো ব্যাংক অ্যাকাউন্টে পেমেন্টের আগে সরবরাহকারীকে আগে থেকে জানা নম্বরে ফোন করুন, মেসেজের নম্বরে নয়।"
+    }
+   }
+  };
+  Object.keys(ADD10).forEach(function (lang) {
+    ["reasons", "advice"].forEach(function (k) { Object.assign(I18N[lang][k], ADD10[lang][k]); });
+  });
+
   // v0.7: shorter results and quicker checking
   var ADD7 = {
     ar: { showAll: "عرض كل الأسباب ({n})", showLess: "عرض أهم الأسباب فقط", again: "افحص رسالة أخرى", autoChecked: "فُحصت الرسالة تلقائيًا بعد اللصق" },

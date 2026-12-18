@@ -204,6 +204,30 @@ const SCAMS = {
     "Your card has been compromised. Cut up your card and keep the chip, our courier will collect your card today.",
     "سيصلك إشعار في تطبيق نفاذ، وافق على الطلب واختر الرقم الذي يظهر لإكمال صرف الدعم",
     "To receive your refund, approve the request in UAE Pass and select the number shown on screen."
+  ],
+  // v0.10: patterns from Gulf police, central bank and regulator warnings, Sep–Dec 2026
+  gulf2026: [
+    "أنا موظف البنك، حسابك مخترق، حوّل أموالك إلى حساب آمن الآن",
+    "Your account was hacked. Move your funds to a safe account immediately.",
+    "السلام عليكم، حولت لك 50 دينار بالخطأ عن طريق ومض، ممكن ترجعها على هذا الرقم",
+    "حوّلت لك مبلغاً بالخطأ، أرجعه على رقم أخوي الله يخليك",
+    "I transferred 100 KWD to you by mistake, can you return it to my other number?",
+    "معك السفارة. اسمك مرتبط بقضية في الخارج، حوّل المبلغ للتحقق وسيُعاد إليك، ولا تخبر عائلتك",
+    "This is the embassy. Your name is linked to a case abroad. Transfer the amount for verification and don't tell your family.",
+    "استقبل المبلغ في حسابك وحوّله مقابل عمولة 10%",
+    "Receive the money in your account and forward it for a commission.",
+    "تغيّرت بيانات حسابنا البنكي، يرجى تحويل المبالغ المستحقة إلى الحساب الجديد",
+    "Dear partner, our bank details have changed. Please pay outstanding amounts to the new account.",
+    "سيارة لاندكروزر 2022 بسعر مغري، أرسل العربون لحجزها قبل المعاينة",
+    "Send a deposit to reserve the car before inspection, many buyers are interested.",
+    "Fresh mangoes box, special price. Use this link to complete your order: https://mango-deal.shop/pay",
+    "وزارة التجارة: لإكمال تسجيل سجلك التجاري أرسل رمز التحقق الذي وصلك",
+    "Ministry of Interior: please authenticate with your digital ID app via https://moi-verify.top/id",
+    "مكافأة بمناسبة العيد الوطني لكل مواطن، سجل بياناتك عبر الرابط: https://national-gift.click/r",
+    "تذاكر وباقات VIP بسعر خاص للقرية العالمية، آخر التذاكر المتبقية، احجز من الرابط: https://gv-tickets.xyz",
+    "قرض فوري خلال ساعات بدون مستندات! ادفع رسوم المعالجة قبل صرف القرض",
+    "Pay and I will delete everything. Otherwise your video goes to all your contacts.",
+    "Book your winter camp now at a special price, send a deposit to confirm the booking."
   ]
 };
 const LEGIT = [
@@ -312,7 +336,21 @@ const LEGIT = [
   "للطلبات والاستفسارات تواصل معنا على واتساب 90000000، نسعد بخدمتكم",
   "Your order has shipped. If you have questions, contact customer service in the app.",
   "عرض الأسبوع في مطعمنا، احجز عبر تطبيق طلبات أو اتصل بنا",
-  "Your Uber is arriving. Contact your driver in the app."
+  "Your Uber is arriving. Contact your driver in the app.",
+  // v0.10: ordinary messages that look like the new Gulf patterns
+  "تم تحويل 50 ريال إلى حسابك من أحمد عبر ومض",
+  "أرسلت لك المبلغ أمس، تأكد منه في حسابك",
+  "I accidentally sent the file to the wrong group, please ignore it",
+  "سيارتي للبيع، المعاينة في مسقط يوم الخميس",
+  "سلمت العربون للمعرض بعد ما شفت السيارة",
+  "حجزنا المخيم لنهاية الأسبوع، جهز أغراضك",
+  "مبروك العيد الوطني! كل عام وأنتم بخير",
+  "Your salary has been credited to your account.",
+  "Your loan application at the branch has been received. Please visit with your ID.",
+  "تذاكر المباراة وصلت، نلتقي عند البوابة 3",
+  "We changed the meeting room, see you at 10",
+  "وزارة التجارة لا تطلب أرقام الحسابات أو رمز التحقق، احذروا الرسائل المزيفة",
+  "The central bank warns: never move your money to a so-called safe account"
 ];
 
 module.exports = { SCAMS, LEGIT };

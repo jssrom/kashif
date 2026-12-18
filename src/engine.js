@@ -133,8 +133,8 @@
 
     { id: "urgency", weight: 2, advice: "general",
       reason: "يستعجلك بمهلة قصيرة حتى لا تفكر",
-      re: [/خلال \d+ ?(ساعه|ساعات|دقيقه|دقايق|دقائق|يوم|ايام)/, /(فورا|حالا|عاجل|اخر فرصه|اخر تنبيه|قبل فوات الاوان|في اقرب وقت|اليوم فقط|الكميه محدوده|لفتره محدوده)/,
-           /within \d+ ?(hours?|minutes?|days?)|urgent|immediately|final (notice|warning|reminder)|last chance|act now|today only|limited (time|offer|stock)/] },
+      re: [/خلال \d+ ?(ساعه|ساعات|دقيقه|دقايق|دقائق|يوم|ايام)/, /(خلال|في غضون) (ساعتين|يومين|دقيقتين|نص ساعه|نصف ساعه)/, /(العرض|الخصم|التخفيض) ينتهي خلال/, /(فورا|حالا|عاجل|اخر فرصه|اخر تنبيه|قبل فوات الاوان|في اقرب وقت|اليوم فقط|الكميه محدوده|لفتره محدوده)/,
+           /within \d+ ?(hours?|minutes?|days?)|urgent|immediately|final (notice|warning|reminder)|last chance|act now|today only|limited (time|offer|stock)|offer ends (in|today|tonight)/] },
 
     { id: "parcel", weight: 2, advice: "parcel",
       reason: "يتحدث عن شحنة أو طرد معلّق — من أكثر رسائل الاحتيال انتشارًا",
@@ -206,7 +206,8 @@
       reason: "يطلب منك السرية وعدم إخبار أحد",
       re: [/(لا تخبر|لا تخبرين|لا تخبري|لا تقول|لا تقولين|لا تقولي|لا تقل|لا تعلم|لا تعلمين|لا تبلغ|لا تبلغين|لا تقولون) (ل)?(احد|اي احد|حد|ابوي|ابوك|اخوي|اخواني)/,
            /(لا تتصل|لا تتصلين|لا تتصلي|لا تتصلون|لا تكلم|لا تكلمين|لا تدق|لا تدقين) (على|ع) ?(الرقم )?(القديم|رقمي القديم)/,
-           /(don'?t|do not) call (my )?(the )?old number/, /(خلها|خليها|خله) (سر|بيننا)/,
+           /(don'?t|do not) call (my )?(the )?old number/, /(لا تتحدث|لا تتكلم|لا تكلم|لا تخبر|لا تبلغ) (مع )?(ل)?(عائلتك|اهلك|اسرتك|زوجتك|زوجك)/,
+           /(don'?t|do not) (tell|talk to|inform|discuss (this|it) with) (your )?(family|wife|husband|relatives)/, /(خلها|خليها|خله) (سر|بيننا)/,
            /don'?t tell (anyone|mom|mum|dad|my (mom|mum|dad|parents)|your (mom|mum|dad|parents))|keep (this|it) (a )?secret|between us/] },
 
     { id: "click", weight: 1, advice: "general",
@@ -243,7 +244,8 @@
       reason: "تهديد بنشر صور أو مقاطع مقابل المال — ابتزاز، والدفع لا يوقفه",
       re: [/(صورك|صوره لك|فيديو لك|مقطع لك|مقاطعك|فيديوهاتك|محادثاتك|تسجيلك).{0,50}(سانشر|ساشر|بنشر|راح انشر|سوف انشر|سارسل|بارسل|راح ارسل|لاهلك|لعائلتك|لاصدقائك|لمعارفك|فضيحه)/,
            /(ادفع|حول|ارسل) .{0,30}(والا|او) (سانشر|سارسل|افضحك|بنشر|ستنتشر|سيتم نشر|بتنتشر)/, /(ستنتشر|سيتم نشر|سننشر|بنشر) (صورك|فيديوهاتك|مقاطعك|صورتك|محادثاتك)/,
-           /(i|we) (have|recorded|got) (your )?(video|photos|pictures|recording).{0,60}(send|share|post|leak|publish)/, /pay .{0,30}or (i|we) (will|'ll) (send|share|post|leak|publish)/] },
+           /(i|we) (have|recorded|got) (your )?(video|photos|pictures|recording).{0,60}(send|share|post|leak|publish)/, /pay .{0,30}or (i|we) (will|'ll) (send|share|post|leak|publish)/,
+           /pay .{0,30}(and )?(i|we) ?('ll| will) delete (everything|it all|them|the (video|videos|photos|pictures))/, /(your )?(video|videos|photos|pictures|images) (will go|goes|will be sent|will be shared|will be posted) to (all )?(your )?(contacts|family|friends|followers)/] },
 
     { id: "is-this-you", weight: 4, advice: "account",
       reason: "يسألك \"هل هذا أنت في الفيديو؟\" برابط — حيلة لسرقة حسابات التواصل",
@@ -308,12 +310,14 @@
     { id: "upfront-fee", weight: 4, advice: "fee",
       reason: "يطلب رسومًا مقدمة لتحصل على مال أو جائزة أو قرض أو وظيفة",
       re: [/(رسوم|رسم|مبلغ) (التفعيل|تفعيل|التسجيل|تسجيل|التحويل|فتح الملف|الضمان|التامين|المعامله|الاستلام|التخليص)/, /(ضريبه|رسوم) (السحب|الارباح|الجائزه|التحويل)/, /(ادفع|سدد|حول) (رسوم|ضريبه|مبلغ) (لاستلام|لسحب|لتحويل|لتفعيل|لصرف)/,
-           /(processing|activation|registration|release|withdrawal|clearance|unlock|handling|insurance) fee/, /pay (a |the )?(tax|fee|deposit) (to|before) (withdraw|release|receive|unlock|claim)/, /(to (receive|claim|get) (the |your )?(reward|prize|gift|money)).{0,40}(pay|fee|charge)|pay the (delivery|shipping) (charge|fee)/, /(رسوم|رسم|تكلفه) (التوصيل|الشحن) .{0,20}(لاستلام|للاستلام)/] },
+           /(processing|activation|registration|release|withdrawal|clearance|unlock|handling|insurance) fee/, /pay (a |the )?(tax|fee|deposit) (to|before) (withdraw|release|receive|unlock|claim)/, /(to (receive|claim|get) (the |your )?(reward|prize|gift|money)).{0,40}(pay|fee|charge)|pay the (delivery|shipping) (charge|fee)/, /(رسوم|رسم|تكلفه) (التوصيل|الشحن) .{0,20}(لاستلام|للاستلام)/,
+           /(رسوم|رسم) (المعالجه|معالجه|معالجه الطلب|فتح ملف)/, /(ادفع|سدد|حول).{0,40}قبل (صرف|تحويل|ايداع|استلام) (القرض|التمويل|المبلغ)/] },
 
     { id: "loan", weight: 3, advice: "loan",
       reason: "يعرض قرضًا فوريًا أو سدادًا للديون بلا شروط — كثيرًا ما ينتهي بطلب رسوم مقدمة",
       re: [/(قرض|قروض|تمويل|سلفه) (فوري|فوريه|بدون كفيل|بدون تحويل راتب|خلال ساعه|مضمون|شخصي فوري|سريع)/, /(سداد|تسديد) (ديونك|المتعثرات|القروض|المديونيات) .{0,20}(فوري|بدون|مضمون)?/,
-           /(instant|guaranteed|quick|easy|fast) (loan|approval|cash|financing)/, /pre-?approved (loan|credit|financing)|debt (relief|settlement|clearance)/] },
+           /(instant|guaranteed|quick|easy|fast) (loan|approval|cash|financing)/, /pre-?approved (loan|credit|financing)|debt (relief|settlement|clearance)/,
+           /(قرض|قروض|تمويل).{0,30}(بدون مستندات|بدون اوراق|بلا مستندات|خلال ساعات|بدون ضمانات)/, /(loan|financing).{0,30}(no documents|no paperwork|within hours)|\d+ ?lakhs?\b.{0,20}loan|loan.{0,20}\d+ ?lakhs?\b/] },
 
     { id: "inheritance", weight: 4, advice: "prize",
       reason: "يبشّرك بميراث أو مبلغ ضخم من الخارج — من أقدم أنواع الاحتيال",
@@ -332,8 +336,9 @@
 
     { id: "rental", weight: 3, advice: "booking",
       reason: "إعلان تأجير بسعر مغرٍ يطلب عربونًا قبل المعاينة أو العقد",
-      re: [/(شاليه|استراحه|مزرعه|شقه|فيلا|سكن|غرفه).{0,50}(عربون|تحويل|احجز الان|بسعر رمزي|عرض خاص)/, /(عربون|مقدم) .{0,20}(لحجز|للحجز|لتثبيت الحجز)/,
-           /(chalet|apartment|villa|holiday home|room|flat).{0,40}(deposit|advance payment|transfer first)/] },
+      re: [/(شاليه|استراحه|مزرعه|شقه|فيلا|سكن|غرفه|مخيم|مخيمك|عزبه|خيمه|كشته).{0,50}(عربون|تحويل|احجز الان|بسعر رمزي|عرض خاص)/, /(عربون|مقدم) .{0,20}(لحجز|للحجز|لتثبيت الحجز)/,
+           /(chalet|apartment|villa|holiday home|room|flat|camp|rest house|tent).{0,60}(deposit|advance payment|transfer first)/,
+           /deposit to (confirm|secure|reserve) (the |your )?(booking|reservation|camp|chalet|spot)/] },
 
     { id: "maid-agency", weight: 3, advice: "booking",
       reason: "عرض عاملة منزلية أو سائق \"متوفر فورًا\" مقابل تحويل مسبق",
@@ -343,7 +348,7 @@
     { id: "too-cheap", weight: 2, advice: "booking",
       reason: "سعر أقل بكثير من السوق — فخ شائع في المتاجر والحسابات الوهمية",
       re: [/(بنص السعر|بربع السعر|بسعر رمزي|ارخص من السوق|بسعر الجمله لفتره)/, /(خصم|تخفيض) (7\d|8\d|9\d) ?(%|٪|بالميه)/,
-           /\b(7\d|8\d|9\d) ?% off\b|half price|below market price|clearance sale/] },
+           /\b(7\d|8\d|9\d) ?% off\b|half price|below market price|clearance sale|unbelievable (discounts?|prices?)/, /(خصومات|اسعار|تخفيضات) خياليه/] },
 
     { id: "gold", weight: 3, advice: "booking",
       reason: "عرض ذهب أو سبائك بسعر مغرٍ مقابل تحويل مسبق",
@@ -476,9 +481,11 @@
 
     { id: "event-tickets", weight: 3, advice: "tickets",
       reason: "يبيع تذاكر حدث كبير بعرض «مضمون» أو «آخر فرصة» — رُصدت آلاف المواقع الوهمية لتذاكر كأس العالم",
-      re: [/(تذاكر|تذكره|تذكرتين).{0,40}(كاس العالم|المونديال|المباراه|النهائي|الحفل|حفله).{0,60}(متبقيه|اخر|مضمونه|vip|خصم|للبيع|احجز|محدوده)/,
+      re: [/(تذاكر|تذكره|تذكرتين).{0,40}(كاس العالم|المونديال|المباراه|النهائي|الحفل|حفله|حفل|القريه العالميه|موسم الرياض|الفعاليه|المهرجان).{0,60}(متبقيه|اخر|مضمونه|vip|خصم|للبيع|احجز|محدوده|بسعر خاص)/,
+           /(باقات|باقه) vip.{0,40}(بسعر خاص|خصم|محدوده|اخر|احجز)/,
            /(world cup|fifa|final|match|concert).{0,30}tickets?.{0,60}(guaranteed|last chance|vip|limited|available|for sale|resale)/,
-           /tickets?.{0,30}(world cup|fifa).{0,60}(guaranteed|last chance|vip|limited|for sale|cheap)/] },
+           /tickets?.{0,30}(world cup|fifa).{0,60}(guaranteed|last chance|vip|limited|for sale|cheap)/,
+           /(global village|riyadh season|festival|concert|event).{0,40}(tickets?|vip packages?).{0,60}(special price|last|guaranteed|limited|cheap)|(special price|discounted|last remaining) (tickets?|vip packages?)/] },
 
     { id: "card-pickup", weight: 6, advice: "cardpickup",
       reason: "يطلب قصّ بطاقتك أو تسليمها لمندوب — البنوك لا ترسل أحدًا لاستلام البطاقة أبدًا",
@@ -493,6 +500,73 @@
            /(نفاذ|ابشر|uae ?pass|الهويه الرقميه).{0,50}(وافق|اقبل|موافق|اعتمد|الرقم الذي يظهر|الرقم اللي يطلع|اختر الرقم)/,
            /(approve|accept|confirm|tap).{0,30}(request|notification|prompt).{0,40}(uae ?pass|nafath|absher|digital id|id app)/,
            /(uae ?pass|nafath|absher|digital id).{0,50}(approve|accept|select the number|tap the number)/] },
+
+    // ---- v0.10: Gulf police, central bank and regulator warnings, Sep–Dec 2026 ----
+    { id: "safe-account", weight: 6, advice: "safeacct",
+      reason: "يطلب نقل أموالك إلى «حساب آمن» — لا يوجد شيء كهذا، والبنك لا يطلب منك تحويل أموالك أبدًا",
+      re: [/(حول|حولي|انقل|نقل|تحويل) (جميع |كل )?(اموالك|فلوسك|رصيدك|مبالغك|مدخراتك|الرصيد|المبالغ).{0,30}(حساب|الحساب) (امن|الامن|مؤقت|الامان|الحمايه|محمي)/,
+           /حسابك (مخترق|تم اختراقه|معرض للاختراق|في خطر).{0,60}(حول|انقل|تحويل|نقل)/,
+           /(move|transfer|send|put) (all )?(of )?(your )?(funds|money|savings|balance).{0,30}(in)?to a (safe|secure|safety|protected|temporary|holding) account/,
+           /(safe|safety|protected) account.{0,40}(move|transfer|send)/] },
+
+    { id: "mistaken-forward", weight: 6, advice: "mistaken",
+      reason: "يدّعي أنه حوّل لك مالًا بالخطأ ويطلب تحويله إلى رقم أو حساب آخر — قد يورطك في غسل أموال، حذّر منه بنك الكويت المركزي",
+      re: [/(حولت|حولنا|ارسلت|نزلت|دفعت|وصلك|وصلتك|انحول|تحول|نزل).{0,40}(بالخطا|بالغلط|غلط|خطا).{0,80}((رقم|حساب) (ثاني|اخر|التالي|اخوي|اختي|اخي|ابوي|امي|صديقي|زوجي|زوجتي|اهلي|الوالد|الوالده)|(على|الى|ل) ?(هذا |ها|هال)?(الرقم|رقم|الحساب|حساب)(?![يك]))/,
+           /(ومض|wamd).{0,60}(بالخطا|بالغلط|غلط|by mistake|mistakenly|accidentally|in error)|(بالخطا|بالغلط|by mistake|mistakenly|accidentally|in error).{0,60}(ومض|wamd)/,
+           /(sent|transfer+ed|paid|deposited) .{0,40}(by mistake|by accident|accidentally|mistakenly|in error).{0,80}(to|into|on) (this|another|my other|a different|the following|my (brother|sister|friend|wife|husband|mom|mum|dad)'?s?) (number|account|wallet)/] },
+
+    { id: "case-abroad", weight: 5, advice: "embassy",
+      reason: "يدّعي أن اسمك مرتبط بقضية أو أن إجراءً قنصليًا يحتاج تحويلًا «للتحقق» — حذّرت منه شرطة دبي والسفارات السعودية",
+      re: [/(اسمك|رقمك|هويتك|جوازك|حسابك) (مرتبط|مرتبطه|متورط|وارد|مسجل|مذكور|ظهر) .{0,25}(قضيه|بقضيه|جريمه|بجريمه|غسيل|غسل|تحقيق|بلاغ)/,
+           /(قضيه|بلاغ|تحقيق) (في|ب) ?(الخارج|دوله اخرى|بلد اخر)/,
+           /(حول|حولي|ادفع|ارسل) .{0,30}(للتحقق|لغرض التحقق|للتاكد).{0,40}(سيعاد|سيرجع|يرجع|يعاد|مسترد|سترجع|نرجعه|سنعيده)/,
+           /(اجراء|معامله) (قنصلي|قنصليه|السفاره).{0,40}(دفع|رسوم|حول|تحويل|سداد)/,
+           /(your )?(name|id|passport|account|number) (is|was|has been) (linked|connected|involved|associated|flagged) (to|with|in) (a )?(case|crime|investigation|money laundering|smuggling)/,
+           /(case|investigation|warrant) (abroad|overseas|in another country)/,
+           /(transfer|send|pay) .{0,30}for verification.{0,40}(refund|returned|give it back)/,
+           /consular (procedure|process|fee|case).{0,40}(pay|fee|transfer)/] },
+
+    { id: "money-mule", weight: 5, advice: "mule",
+      reason: "يطلب استقبال أموال في حسابك وتحويلها مقابل عمولة، أو استخدام حسابك — هذا غسل أموال ويُحاسب عليه صاحب الحساب",
+      re: [/(استقبل|استلم|استقبال|استلام) .{0,20}(مبالغ|مبلغ|المبلغ|المبالغ|حوالات|حواله|الحواله|اموال|فلوس).{0,30}حسابك.{0,40}(حول|تحويل|ارسل|ارسال)/,
+           /(مقابل|وخذ|واخذ) (عموله|نسبه).{0,40}(تحويل|حول|استقبال|استلام) (مبالغ|مبلغ|المبلغ|حوالات|الاموال|اموال)/,
+           /(حول|تحويل|ارسل)(ه|ها)? .{0,20}مقابل (عموله|نسبه)/,
+           /(اجر|تاجير|استخدام|استعمال) (حسابك|حسابك البنكي|الحساب البنكي).{0,30}(مقابل|عموله|مبلغ)/,
+           /receive (the |some )?(money|funds|payments?|transfers?) (in|into|on|to) your (bank )?account.{0,40}(forward|transfer|send)/,
+           /(forward|transfer|pass on|send) (it|the money|them|the funds|funds).{0,30}for (a|your) (commission|cut|fee)/,
+           /(rent|lend|use) your (bank )?account.{0,30}(commission|fee|money|pay you)/] },
+
+    { id: "bank-change", weight: 4, advice: "bec",
+      reason: "يقول إن الحساب البنكي للمورد أو الشركة تغيّر ويطلب التحويل للحساب الجديد — اتصل بهم على رقم تعرفه أولًا، حذّرت منه شرطة أبوظبي",
+      re: [/(تغيرت|تم تغيير|غيرنا|تم تحديث|تعديل) (بيانات |تفاصيل |رقم )?(حسابنا|الحساب البنكي|حسابنا البنكي|الحساب المصرفي|الايبان|ايبان).{0,60}(حول|تحويل|سداد|الدفع|المستحقات|المبالغ|الفواتير)/,
+           /(المستحقات|الفواتير|المبالغ المستحقه|الدفعات).{0,40}(الحساب|حسابنا) (البنكي )?الجديد/,
+           /(our|the) (bank|banking|account|payment) (details|information|account) (have|has) (been )?(changed|updated)/,
+           /(pay|send|remit|transfer).{0,40}(to |into )?(our|the) new (bank )?account/] },
+
+    { id: "deposit-first", weight: 3, advice: "booking",
+      reason: "يطلب عربونًا قبل المعاينة أو على حساب شخص آخر — حذّرت منه شرطة البحرين وعُمان في إعلانات البيع الوهمية",
+      re: [/(عربون|العربون|مقدم|دفعه مقدمه).{0,30}قبل (المعاينه|الاستلام|ما تشوف|الشوف|ما تعاين)/,
+           /(ارسل|حول|حولي|ادفع) (العربون|عربون).{0,40}(حساب|رقم) (اخوي|اختي|ابوي|اخي|صديقي|شخص|زوجي|زوجتي|ثاني|اخر)/,
+           /(send|pay|transfer) (a |the )?deposit .{0,40}before (the )?(inspection|viewing|seeing|you see|delivery)/,
+           /deposit.{0,30}(to|into) (my|a) (brother|sister|friend|cousin|relative)'?s? account/] },
+
+    { id: "order-link", weight: 2, advice: "booking",
+      reason: "البائع يرسل «رابطًا لإتمام الطلب والدفع» — بهذه الطريقة سُرقت بيانات بطاقات في البحرين",
+      re: [/(رابط|الرابط) .{0,15}(لاتمام|لاكمال|لاستكمال|اتمام|اكمال) (الطلب|طلبك|الدفع|الشراء|عمليه الشراء)/,
+           /link to (complete|finish|confirm) (your )?(order|payment|purchase)/] },
+
+    { id: "id-app-login", weight: 2, advice: "idapp",
+      reason: "يطلب الدخول بالهوية الرقمية أو كلمة مرورها من رابط في رسالة — سجّل الدخول من التطبيق الرسمي فقط",
+      re: [/(المصادقه|صادق|سجل الدخول|سجل دخولك|تسجيل الدخول|ادخل|الدخول) .{0,25}(هويتي|نفاذ|النفاذ الوطني|الهويه الرقميه|uae ?pass|سند)/,
+           /(اسم المستخدم|كلمه المرور|كلمه السر).{0,40}(نفاذ|النفاذ|هويتي|الهويه الرقميه|uae ?pass|ابشر)/,
+           /(authenticate|log ?in|sign ?in|verify) (with|using|through|via) (your )?(digital id|national id|uae ?pass|nafath|absher|mobile id|hawyti)/,
+           /(username|password).{0,30}(digital id|nafath|uae ?pass|absher)/] },
+
+    { id: "national-day", weight: 3, advice: "prize",
+      reason: "يعد بمكافأة أو منحة «بمناسبة العيد الوطني» — حذّرت منه النيابة العامة في البحرين، والجهات الرسمية لا توزّع المكافآت برابط",
+      re: [/(مكافاه|مكافات|هديه|هدايا|منحه|جائزه|جوائز|عيديه|مبلغ نقدي) .{0,30}(العيد الوطني|اليوم الوطني|عيد الاتحاد)/,
+           /(العيد الوطني|اليوم الوطني|عيد الاتحاد).{0,40}(مكافاه|مكافات|منحه|جائزه|عيديه|مبلغ نقدي)/,
+           /national day (reward|gift|bonus|grant|cash|prize)|(reward|gift|bonus|grant|cash|prize).{0,30}(for|on) national day/] },
 
     { id: "generic-greeting", weight: 1, advice: "general",
       reason: "تحية عامة بلا اسمك — الجهات الحقيقية تعرف اسمك",
@@ -776,6 +850,11 @@
     officialcall:[["officialcall-hangup", "الشرطة والجهات الرسمية لا تحقق معك عبر مكالمة فيديو ولا تطلب رمزًا أو بيانات بطاقة. أغلق المكالمة واتصل بالرقم الرسمي."]],
     tickets: [["tickets-official", "اشترِ التذاكر من المنصة الرسمية للحدث فقط؛ لا تدفع مقابل لقطة شاشة أو تذكرة معروضة في رسالة."]],
     cardpickup:[["cardpickup-never", "البنك لا يرسل أحدًا لاستلام بطاقتك ولا يطلب قصّها. اتصل بالرقم المكتوب خلف البطاقة."]],
+    safeacct:[["safeacct-none", "لا يوجد «حساب آمن» تنقل إليه أموالك. البنك لا يطلب منك تحويل أموالك أبدًا؛ اتصل به على الرقم المكتوب خلف بطاقتك."]],
+    mistaken:[["mistaken-bank", "إن وصلك مبلغ لا تعرفه فلا تحوّله لأي رقم أو حساب. اتصل ببنكك ليُرجعه بنفسه إلى المرسل، فإعادة تحويله قد تورطك في غسل أموال."]],
+    embassy: [["embassy-hangup", "السفارات والشرطة لا تطلب تحويل مال «للتحقق» ولا تطلب أن تُخفي الأمر عن عائلتك. أغلق المكالمة واتصل بالجهة على رقمها الرسمي."]],
+    mule:    [["mule-never", "لا تستقبل أموال غيرك في حسابك ولا تحوّلها مقابل عمولة، ولا تؤجّر حسابك لأحد. هذا غسل أموال ويُحاسب عليه صاحب الحساب."]],
+    bec:     [["bec-call", "قبل أي تحويل إلى حساب بنكي جديد، اتصل بالمورد على رقم تعرفه من قبل، وليس الرقم الموجود في الرسالة."]],
     idapp:   [["idapp-own", "لا توافق على أي طلب في تطبيق الهوية لم تبدأه أنت بنفسك، حتى لو طلب منك شخص ذلك."]],
     qr:      [["qr-sticker", "تأكد أن رمز QR ليس ملصقًا فوق الرمز الأصلي، وأن الموقع يخص الجهة نفسها."],
               ["qr-nopay", "لا تدفع ولا تكتب بياناتك في موقع فتحته من رمز QR في مكان عام، إلا إذا تأكدت أنه موقع الجهة الرسمي."]]
@@ -850,9 +929,11 @@
     var strongAsks = ["otp", "card", "suspended", "update-data", "small-fee", "upfront-fee", "points-expiry", "fine-discount",
                       "subscription", "telecom-line", "id-update", "account-delete", "storage-full", "tx-confirm", "survey-gift",
                       "subsidy", "card-offer", "is-this-you", "utility", "prize", "fine", "toll", "callback",
-                      "photo-bait", "device-link", "evacuation", "card-pickup", "id-app-approve", "official-video-call", "dm-details"];
+                      "photo-bait", "device-link", "evacuation", "card-pickup", "id-app-approve", "official-video-call", "dm-details",
+                      "safe-account", "mistaken-forward", "national-day"];
     var softAsks = ["parcel", "refund", "login-alert", "greeting-link", "inheritance", "loan",
-                    "flight-refund", "insurance", "customs-hold", "event-tickets"];
+                    "flight-refund", "insurance", "customs-hold", "event-tickets",
+                    "order-link", "id-app-login", "deposit-first"];
     var hasDangerousAsk = hits.some(function (h) { return strongAsks.indexOf(h.id) >= 0; }) ||
       (riskySigns.length > 0 && hits.some(function (h) { return softAsks.indexOf(h.id) >= 0; }));
     if (links.length && hasDangerousAsk) {
@@ -880,8 +961,19 @@
         reason: "رقم جديد يدّعي أنه قريبك ويطلب مالًا — اتصل بقريبك على رقمه القديم أولًا" });
     }
 
+    // A message in the name of a ministry, the police or another official body that asks for a code,
+    // a password or a bank account number: the most-reported Gulf pattern in late 2026
+    var govBody = /(وزاره|الوزاره|الشرطه|شرطه|الداخليه|الجمارك|البلديه|الادعاء العام|النيابه|الامن العام|نظام الحمايه|نظام الدعم|الدعم الوطني|جهه حكوميه|ministry|police|government|customs|municipality|public security|public prosecution)/;
+    var bankAccountAsk = /(رقم|بيانات) (حسابك|الحساب) (البنكي|المصرفي)|ايبان|\biban\b|bank account (number|details)/;
+    if (govBody.test(norm) && (ids.indexOf("otp") >= 0 || bankAccountAsk.test(norm) || ids.indexOf("id-app-login") >= 0)) {
+      score += 2;
+      hits.push({ id: "gov-asks-code", weight: 2, advice: "gov",
+        reason: "يدّعي أنه جهة حكومية ويطلب رمزًا أو كلمة مرور أو رقم حساب بنكي — الجهات الحكومية لا تطلب ذلك في رسالة" });
+    }
+
     // Moving the talk to WhatsApp or Telegram around a prize, job, investment or loan
-    var offers = ["prize", "job", "like-earn", "invest", "crypto", "invest-group", "shares", "loan", "upfront-fee", "recruitment-fee", "inheritance", "gold"];
+    var offers = ["prize", "job", "like-earn", "invest", "crypto", "invest-group", "shares", "loan", "upfront-fee", "recruitment-fee", "inheritance", "gold",
+                  "event-tickets", "money-mule", "deposit-first"];
     if ((ids.indexOf("chat-redirect") >= 0 || links.some(function (l) { return l.chat; })) &&
         hits.some(function (h) { return offers.indexOf(h.id) >= 0; })) {
       score += 3;
@@ -891,7 +983,9 @@
 
     // Awareness messages from banks ("staff will never ask for your PIN") are warnings too,
     // but only when nothing in the message asks you to send, enter or transfer anything
-    var awareness = /(will never|would never|never ask|لن (يطلب|يطلبوا|نطلب|يتصل|نتصل|يستلم|يستلموا)|لا نطلب|لا يطلب)/.test(norm);
+    var awareness = /(will never|would never|never ask|لن (يطلب|يطلبوا|نطلب|تطلب|يتصل|نتصل|يستلم|يستلموا)|لا نطلب|لا يطلب|لا تطلب)/.test(norm) ||
+      // An official body that warns people not to do something ("the central bank warns: don't transfer…")
+      /(يحذر|تحذر|يهيب|تهيب)(?![ء-ي]).{0,80}(لا ت|من )|\bwarns?\b.{0,60}(never|don'?t|do not)/.test(norm);
     var imperativeAsk = /(^|[^a-z])(send|give|enter|type|transfer|reply with|forward)( (me|us))? (the |your |this )?(code|otp|pin|password|card|money|amount)/.test(norm.replace(/(never|don'?t|do not|not) (send|give|enter|share|type|transfer|forward)/g, "")) ||
       /(^|\s)(ارسل|ارسلي|اعطني|عطني|ادخل|اكتب|حول|ابعث|زودنا)(\s|$)/.test(norm);
     if (awareness && !imperativeAsk && !links.length) {
@@ -970,7 +1064,7 @@
   }
 
   var api = { check: check, normalize: normalize, extractLinks: extractLinks,
-              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, warningText: warningText, RULES: RULES, version: "0.9.0" };
+              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, warningText: warningText, RULES: RULES, version: "0.10.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Kashif = api;
 })(typeof self !== "undefined" ? self : this);
