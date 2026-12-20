@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0 — 2026-12
+- **Phone numbers:** international numbers (+…, 00…) and WhatsApp links (wa.me/…) are found, with their country
+  (named in the reader's language). A message that claims to be from a bank or official body but gives a number
+  outside the Arab region gets a new sign (phone-foreign); being asked to call a number written in such a message is a
+  smaller sign (phone-call-given). Numbers are listed under the result. Four phone-only scams were added to the corpus:
+  three of them now reach “likely a scam” instead of “suspicious”.
+- **QR codes that are not links** are explained: UPI payment codes (payee, amount — and that scanning *pays*, never
+  receives), merchant payment codes, crypto addresses, text-message, Wi-Fi, phone, e-mail, map and contact codes.
+
 ## 0.12.0 — 2026-12
 - **Guides in English** (`guides/en/`), with language links (hreflang) between the Arabic and English pages.
 - **Results link to their guide:** after a check, “Read the guide” opens the page that explains that kind of scam,

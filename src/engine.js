@@ -937,6 +937,8 @@
     overpay: [["overpay-check", "تحقق من رصيدك في تطبيق البنك نفسه، ولا تُرجع أي مبلغ بناءً على رسالة أو صورة إيصال."]],
     chat:    [["chat-unknown", "لا تنتقل إلى واتساب أو تيليجرام مع جهة لا تعرفها؛ الجهات الحقيقية تتواصل عبر قنواتها الرسمية."]],
     callback:[["callback-official", "لا تتصل بالرقم الموجود في الرسالة. اتصل بالرقم المكتوب على بطاقتك أو في التطبيق الرسمي."]],
+    qrpay:   [["qrpay-never-receive", "لا تمسح رمز دفع إلا لتدفع ثمن شيء اشتريته بنفسك. رمز QR لا يستقبل مالًا أبدًا، ومن يقول «امسح لتستلم» محتال."],
+              ["qrpay-check-name", "قبل تأكيد الدفع، اقرأ اسم المستفيد والمبلغ في تطبيقك لا في الرسالة."]],
     device:  [["device-code", "لا تُدخل أي رمز ربط ولا تمسح رمز QR بطلب من رسالة. افحص الأجهزة المرتبطة في واتساب: الإعدادات ← الأجهزة المرتبطة."]],
     travel:  [["travel-official", "تابع إلغاء الرحلة أو الاسترداد من تطبيق شركة الطيران أو موقعها الرسمي فقط، ولا ترسل بيانات حجزك لحساب في الرسائل الخاصة."]],
     insurance:[["insurance-licensed", "اشترِ التأمين من الشركة مباشرة أو من وسيط مرخص، وتأكد من الوثيقة قبل أن تدفع."]],
@@ -958,6 +960,85 @@
   // ------------------------------------------------------------------
   // Main check
   // ------------------------------------------------------------------
+  // ---------- Phone numbers ----------
+  // International calling codes → region (ISO 3166). Longest prefix wins.
+  var CALLING = { "968": "OM", "971": "AE", "966": "SA", "965": "KW", "974": "QA", "973": "BH",
+    "20": "EG", "962": "JO", "961": "LB", "963": "SY", "964": "IQ", "970": "PS", "967": "YE", "212": "MA", "213": "DZ",
+    "216": "TN", "218": "LY", "249": "SD", "222": "MR", "252": "SO", "253": "DJ", "269": "KM",
+    "91": "IN", "92": "PK", "880": "BD", "63": "PH", "94": "LK", "977": "NP", "93": "AF", "98": "IR", "90": "TR",
+    "44": "GB", "1": "US", "234": "NG", "233": "GH", "225": "CI", "237": "CM", "254": "KE", "255": "TZ", "256": "UG",
+    "251": "ET", "27": "ZA", "62": "ID", "60": "MY", "84": "VN", "66": "TH", "95": "MM", "855": "KH", "86": "CN",
+    "852": "HK", "886": "TW", "65": "SG", "82": "KR", "81": "JP", "7": "RU", "380": "UA", "375": "BY", "49": "DE",
+    "33": "FR", "39": "IT", "34": "ES", "31": "NL", "32": "BE", "41": "CH", "43": "AT", "46": "SE", "47": "NO",
+    "45": "DK", "48": "PL", "40": "RO", "359": "BG", "30": "GR", "351": "PT", "353": "IE", "61": "AU", "64": "NZ",
+    "55": "BR", "52": "MX", "57": "CO", "51": "PE", "58": "VE", "54": "AR", "56": "CL", "992": "TJ", "998": "UZ",
+    "996": "KG", "993": "TM", "994": "AZ", "995": "GE", "374": "AM", "373": "MD", "371": "LV", "370": "LT", "372": "EE" };
+  // Arab countries: numbers a bank or government body in the region would plausibly use
+  var ARAB_CODES = ["968", "971", "966", "965", "974", "973", "20", "962", "961", "963", "964", "970", "967", "212",
+    "213", "216", "218", "249", "222", "252", "253", "269"];
+  // A country's name in the reader's language (Intl), or its code where the platform has no names
+  function regionName(lang, region) {
+    try { if (typeof Intl !== "undefined" && Intl.DisplayNames) return new Intl.DisplayNames([lang === "tl" ? "fil" : lang], { type: "region" }).of(region); }
+    catch (e) {}
+    return region;
+  }
+  function callingCode(digits) {
+    for (var n = 3; n >= 1; n--) if (CALLING[digits.slice(0, n)]) return digits.slice(0, n);
+    return null;
+  }
+  // International numbers (+… or 00…) and WhatsApp links (wa.me/…), with their region
+  function findPhones(text) {
+    var view = linkView(String(text || "")), src = view.text, out = [], m;
+    var re = /(?:\+|(?:^|[^\d])00)\s?(\d[\d \-().]{6,18}\d)|(?:wa\.me\/|whatsapp\.com\/send\/?\?phone=)(\d{8,15})/gi;
+    while ((m = re.exec(src))) {
+      var digits = (m[1] || m[2]).replace(/\D/g, "");
+      if (digits.length < 8 || digits.length > 15) continue;
+      var cc = callingCode(digits);
+      if (!cc) continue;
+      var raw = m[0].replace(/^[^+\dw]+/i, "");
+      var at = m.index + m[0].indexOf(raw.charAt(0));
+      out.push({ raw: raw, digits: digits, cc: cc, region: CALLING[cc], arab: ARAB_CODES.indexOf(cc) >= 0,
+                 start: view.map[at], end: view.map[Math.min(at + raw.length, view.map.length - 1) - 1] + 1 });
+    }
+    return out;
+  }
+
+  // ---------- QR code contents ----------
+  // What a scanned code really does, when it is not a web link
+  function params(q) {
+    var o = {};
+    (q || "").split("&").forEach(function (kv) {
+      var i = kv.indexOf("="); if (i < 0) return;
+      try { o[kv.slice(0, i).toLowerCase()] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, " ")); }
+      catch (e) { o[kv.slice(0, i).toLowerCase()] = kv.slice(i + 1); }
+    });
+    return o;
+  }
+  function qrInfo(data) {
+    var s = String(data || "").trim(), m;
+    if ((m = /^upi:\/\/pay\?(.*)$/i.exec(s))) {
+      var p = params(m[1]);
+      return { type: "upi", payee: p.pn || "", address: p.pa || "", amount: p.am || "", currency: p.cu || (p.am ? "INR" : ""), note: p.tn || "" };
+    }
+    if (/^000201/.test(s) && /6304[0-9A-F]{4}$/i.test(s)) return { type: "merchant" };        // EMV payment code
+    if (/^WIFI:/i.test(s)) {
+      var f = function (k) { var r = new RegExp("[:;]" + k + ":((?:\\\\.|[^;])*)", "i").exec(s); return r ? r[1].replace(/\\(.)/g, "$1") : ""; };
+      return { type: "wifi", network: f("S"), security: f("T") || "nopass", password: !!f("P") };
+    }
+    if ((m = /^tel:(.+)$/i.exec(s))) return { type: "tel", number: m[1].trim() };
+    if ((m = /^(?:sms|smsto|mms|mmsto):([^?:]*)[?:]?(?:body=)?(.*)$/i.exec(s)))
+      return { type: "sms", number: m[1].trim(), body: (function () { try { return decodeURIComponent(m[2]); } catch (e) { return m[2]; } })() };
+    if ((m = /^mailto:([^?]*)/i.exec(s))) return { type: "mail", to: m[1] };
+    if ((m = /^(bitcoin|ethereum|litecoin|tron|usdt|bitcoincash|dogecoin|monero|ripple|solana|bnb|binancecoin):([^?]+)\??(.*)$/i.exec(s)))
+      return { type: "crypto", coin: m[1].toLowerCase(), address: m[2], amount: params(m[3]).amount || params(m[3]).value || "" };
+    if (/^(bc1[a-z0-9]{20,60}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|T[1-9A-HJ-NP-Za-km-z]{33})$/.test(s))
+      return { type: "crypto", coin: "", address: s, amount: "" };
+    if (/^geo:/i.test(s)) return { type: "geo" };
+    if (/^BEGIN:VCARD/i.test(s)) { var fn = /\nFN[^:]*:(.*)/i.exec(s); return { type: "contact", name: fn ? fn[1].trim() : "" }; }
+    if (/^(https?:\/\/|www\.)/i.test(s)) return { type: "url" };
+    return { type: "text" };
+  }
+
   var MAX_INPUT = 5000;   // a long message is checked in two parts: its first 5000 characters
   var MAX_TAIL = 2000;    // and its last 2000, so filler cannot push the scam out of view
 
@@ -1001,6 +1082,7 @@
 
     var found = findLinks(text);
     var links = found.map(function (f) { var l = analyseLink(f.raw, { obfuscated: f.obfuscated }); l.start = f.start; l.end = f.end; return l; });
+    var CALL_NUMBER_EARLY = /(اتصل|اتصلي|اتصلوا|كلمنا|كلمني|تواصل|راسلنا|واتساب|call|dial|ring|contact|whatsapp)[^\d\n]{0,25}(\+|00)?\d[\d \-]{6,}/;
     var linkSigns = [];
     links.forEach(function (l) {
       var risky = false;
@@ -1029,6 +1111,39 @@
         linkSigns.push({ id: "padded", weight: 2, reason: "الرسالة محشوّة بكلام مكرر أو فراغات طويلة لإخفاء محتواها عن الفحص" });
     }
     var riskySigns = linkSigns.filter(function (x) { return x.weight > 0; });
+
+    // ---- Phone numbers: a "local" bank or government body asking you to call a foreign number
+    var phones = findPhones(text);
+    var CLAIMS = ["suspended", "card", "update-data", "gov-asks-code", "official-video-call", "parcel", "customs-hold",
+      "fine", "fine-discount", "toll", "utility", "telecom-line", "safe-account", "login-alert", "points-expiry",
+      "prize", "callback", "refund", "id-app-approve", "id-app-login", "flight-refund", "insurance"];
+    var claimsLocal = hits.some(function (h) { return CLAIMS.indexOf(h.id) >= 0; }) ||
+      /(بنك|البنك|مصرف|المصرف|الشرطه|شرطه|وزاره|الوزاره|الجمارك|البريد|النيابه|\bbank\b|police|ministry|customs|\bpost\b)/.test(norm);
+    var foreign = phones.filter(function (p) { return !p.arab; })[0];
+    if (foreign && claimsLocal) {
+      hits.push({ id: "phone-foreign", weight: 3, advice: "callback", params: { region: foreign.region, number: foreign.raw },
+        reason: "رقم الاتصال أو واتساب في الرسالة من " + regionName("ar", foreign.region) + " (" + foreign.raw + ")، بينما تدّعي الرسالة أنها من بنك أو جهة رسمية — هذه الجهات تستخدم أرقامًا محلية" });
+      spans.push({ start: foreign.start, end: foreign.end, id: "phone-foreign" });
+    }
+    // Asked to call a number written in the message itself, by someone claiming to be a bank or official body
+    if (claimsLocal && CALL_NUMBER_EARLY.test(norm) && !hits.some(function (h) { return h.id === "callback"; }))
+      hits.push({ id: "phone-call-given", weight: 2, advice: "callback",
+        reason: "تطلب الاتصال برقم مكتوب في الرسالة نفسها — اتصل فقط بالرقم المكتوب خلف بطاقتك أو في الموقع والتطبيق الرسميين" });
+
+    // ---- QR codes and payment links that do something other than open a page
+    var qr = qrInfo(full);
+    var QR_SIGNS = {
+      upi: [3, "qr-pay", "رمز دفع: مسحه بتطبيق الدفع يرسل مالًا من حسابك. رمز QR لا يستقبل مالًا أبدًا — من يقول «امسح لتستلم المبلغ» محتال"],
+      merchant: [2, "qr-pay-merchant", "رمز دفع لتاجر: مسحه يدفع من حسابك — تأكد من اسم التاجر والمبلغ في تطبيقك قبل التأكيد"],
+      crypto: [3, "qr-crypto", "رمز عملة رقمية: يرسل عملات إلى عنوان مجهول، والدفع لا يمكن استرجاعه"],
+      sms: [2, "qr-sms", "رمز يرسل رسالة نصية جاهزة إلى رقم — قد تكون رسالة مدفوعة أو تشترك بها في خدمة"],
+      wifi: [1, "qr-wifi", "رمز يربط هاتفك بشبكة واي فاي — اتصل فقط بشبكات تعرف أصحابها؛ الشبكة الوهمية ترى ما ترسله"],
+      tel: [1, "qr-tel", "رمز يتصل برقم هاتف عند مسحه — تأكد لمن الرقم قبل الاتصال"]
+    };
+    if (QR_SIGNS[qr.type]) {
+      var qs = QR_SIGNS[qr.type];
+      hits.push({ id: qs[1], weight: qs[0], advice: { upi: "qrpay", merchant: "qrpay", crypto: "wallet", sms: "qrpay" }[qr.type] || "general", reason: qs[2] });
+    }
 
     var score = 0;
     hits.forEach(function (h) { score += h.weight; });
@@ -1164,6 +1279,8 @@
       reasons: reasons,
       advice: advice,
       links: links.map(function (l) { return { host: l.host, real: l.real, official: l.official || null }; }),
+      phones: phones.map(function (p) { return { number: p.raw, region: p.region, arab: p.arab }; }),
+      qr: qr.type === "text" || qr.type === "url" ? null : qr,
       spans: mergeSpans(spans.map(function (x) { return { start: toFull(x.start), end: toFull(x.end), id: x.id, tag: x.tag }; })),
       truncated: long
     };
@@ -1199,7 +1316,7 @@
   }
 
   var api = { check: check, normalize: normalize, extractLinks: extractLinks,
-              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, warningText: warningText, RULES: RULES, version: "0.12.0" };
+              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, warningText: warningText, RULES: RULES, findPhones: findPhones, qrInfo: qrInfo, regionName: regionName, version: "0.13.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Kashif = api;
 })(typeof self !== "undefined" ? self : this);

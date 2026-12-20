@@ -182,7 +182,12 @@ const SCAMS = {
     "Your Amazon order of iPhone 15 for $999 is confirmed. If you did not order call +1 805 555 0199",
     "Your Norton subscription was renewed for $399.99. If you didn't authorize this charge, call +1 888 555 0142 to cancel",
     "تم تأكيد طلبك لجهاز آيفون بقيمة 450 ريال. إذا لم تقم بهذا الطلب اتصل على 80001234",
-    "PayPal invoice: you were charged $599 for Bitcoin. If you did not make this purchase call 1-808-555-0177"
+    "PayPal invoice: you were charged $599 for Bitcoin. If you did not make this purchase call 1-808-555-0177",
+    // A "local" bank or body asking you to call or message a foreign number
+    "عميلنا العزيز تم ايقاف بطاقتك مؤقتا، للتفعيل اتصل على +234 803 123 4567",
+    "البنك: تم تجميد حسابك، تواصل معنا على واتساب wa.me/923001234567 لإعادة التفعيل",
+    "Your parcel is held at customs. Call +44 7700 900123 today to pay the clearance fee",
+    "شرطة: عليك مخالفة غير مسددة، اتصل على 00639171234567 خلال 24 ساعة لتجنب الحجز"
   ],
   lookalike: [
     "تم إيقاف بطاقتك مؤقتاً. للتفعيل: bankmuskat.com",
@@ -247,6 +252,11 @@ const SCAMS = {
   ]
 };
 const LEGIT = [
+  // Ordinary messages with phone numbers
+  "بنك مسقط: لتفعيل الخدمة اتصل على +968 2479 5555 أو من التطبيق",
+  "تعال العشاء الساعة 8، وهذا رقمي في لندن +44 7700 900456",
+  "مندوب التوصيل: أنا عند البوابة، اتصل علي 96891234567",
+  "Hotel booking confirmed for 12 Jan. Front desk: +971 4 123 4567",
   // Ordinary messages from the December 2026 security reviews
   "ممكن ترسل الموقع؟ ما لقيت البيت",
   "اذا تقدر تحول الاجتماع لبكرة يكون احسن",

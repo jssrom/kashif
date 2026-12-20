@@ -167,12 +167,37 @@
       encodeURIComponent(String(t("wrongBody")).replace("{verdict}", verdictName));
 
     const box = $("links"); box.replaceChildren();
-    if (source === "qr") {
-      const q = el("div", "qrbox"); q.append(el("b", "", t("qrFound")), el("div", "lk", text)); box.appendChild(q);
+    if (source === "qr" || r.qr) {
+      const q = el("div", "qrbox");
+      // What the code really does (payment, Wi-Fi, call…), then its details, then the raw content
+      q.appendChild(el("b", "", r.qr ? t("qr_" + r.qr.type) || t("qrFound") : t("qrFound")));
+      const ROWS = { upi: [["qrPayee", "payee"], ["qrAddress", "address"], ["qrAmount", "amount", "currency"], ["qrNote", "note"]],
+        crypto: [["qrCoin", "coin"], ["qrAddress", "address"], ["qrAmount", "amount"]], wifi: [["qrNetwork", "network"]],
+        tel: [["qrNumber", "number"]], sms: [["qrNumber", "number"], ["qrBody", "body"]], mail: [["qrAddress", "to"]], contact: [["qrName", "name"]] };
+      ((r.qr && ROWS[r.qr.type]) || []).forEach(([label, key, extra]) => {
+        const v = r.qr[key]; if (!v) return;
+        const row = el("div", "qrrow"); row.append(el("span", "", t(label) + ": "));
+        const val = el("bdi", "", v + (extra && r.qr[extra] ? " " + r.qr[extra] : "")); row.appendChild(val);
+        q.appendChild(row);
+      });
+      q.appendChild(el("div", "lk", text));
+      box.appendChild(q);
     }
     if (r.links.length) {
       box.appendChild(el("b", "", t("linksLabel")));
       r.links.forEach((l) => box.appendChild(linkLine(l)));
+    }
+    // Phone numbers with their country (named in the reader's language)
+    if (r.phones && r.phones.length) {
+      box.appendChild(el("b", "", t("phonesTitle")));
+      let names = null;
+      try { names = new Intl.DisplayNames([lang === "tl" ? "fil" : lang], { type: "region" }); } catch (e) {}
+      r.phones.forEach((p) => {
+        const row = el("div", "phone" + (p.arab ? "" : " far"));
+        const num = el("bdi", "", p.number); num.dir = "ltr";
+        row.append(document.createTextNode("📞 "), num, document.createTextNode(" — " + (names ? names.of(p.region) : p.region)));
+        box.appendChild(row);
+      });
     }
     box.hidden = !box.childNodes.length;
 
