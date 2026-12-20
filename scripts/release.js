@@ -28,7 +28,9 @@ replaceOnce("sw.js", /const CACHE = "kashif-v\d+\.\d+\.\d+";/, `const CACHE = "k
 
 // Android: versionName follows the project; versionCode only ever goes up
 const gradle = read("android/app/build.gradle");
-const code = Number((gradle.match(/versionCode (\d+)/) || [])[1] || 0) + 1;
+const oldCode = Number((gradle.match(/versionCode (\d+)/) || [])[1] || 0);
+// Rerunning for the same version must not raise the build number again
+const code = gradle.includes(`versionName "${v}"`) ? oldCode : oldCode + 1;
 replaceOnce("android/app/build.gradle", /versionCode \d+/, `versionCode ${code}`);
 replaceOnce("android/app/build.gradle", /versionName "[^"]*"/, `versionName "${v}"`);
 
@@ -42,7 +44,9 @@ const patterns = K.RULES.reduce((n, r) => n + r.re.length, 0);
 replaceOnce("README.md", /تضم \d+ نمطًا/, `تضم ${patterns} نمطًا`);
 replaceOnce("README.md", /\(\d+ رسالة احتيال و\d+ رسالة سليمة/, `(${scams} رسالة احتيال و${legit} رسالة سليمة`);
 
-if (!new RegExp("^## " + v.replace(/\./g, "\\.") + "\\b", "m").test(read("CHANGELOG.md")))
+// Plain line check (no regular expression built from input)
+const hasEntry = read("CHANGELOG.md").split("\n").some((l) => l === "## " + v || l.startsWith("## " + v + " "));
+if (!hasEntry)
   console.warn(`! CHANGELOG.md has no "## ${v}" entry yet — add one before tagging.`);
 
 execFileSync(process.execPath, ["--test", ...fs.readdirSync(file("tests")).filter((f) => f.endsWith(".test.js")).map((f) => "tests/" + f)],

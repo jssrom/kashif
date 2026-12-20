@@ -11,7 +11,7 @@ test("VERSION, engine, service worker and Android app agree", () => {
   assert.strictEqual(require("../src/engine.js").version, v, "src/engine.js");
   assert.ok(read("sw.js").includes(`const CACHE = "kashif-v${v}";`), "sw.js cache name");
   assert.ok(read("android/app/build.gradle").includes(`versionName "${v}"`), "android versionName");
-  assert.match(read("CHANGELOG.md"), new RegExp("^## " + v.replace(/\./g, "\\.") + "\\b", "m"), "CHANGELOG entry");
+  assert.ok(read("CHANGELOG.md").split("\n").some((l) => l === "## " + v || l.startsWith("## " + v + " ")), "CHANGELOG entry");
 });
 
 test("every file the service worker precaches exists", () => {
