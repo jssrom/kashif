@@ -16,6 +16,8 @@ function run(name, scams, legit) {
     ` false alarms ${alarms.length}/${legit.length}` +
     (withLinks.length ? ` (with official links: ${linkAlarms.length}/${withLinks.length})` : ""));
   missed.forEach((t) => console.log("   MISSED: " + t));
+  // Accuracy gate: the tuned corpus must stay at 100% caught and 0 false alarms
+  if (name === "Tuned corpus" && (missed.length || alarms.length)) process.exitCode = 1;
   alarms.forEach((t) => console.log("   FALSE ALARM: " + t));
 }
 

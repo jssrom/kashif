@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.13.0 — 2026-12
+- **Phone numbers:** international numbers (+…, 00…) and WhatsApp links (wa.me/…) are found, with their country
+  (named in the reader's language). A message that claims to be from a bank or official body but gives a number
+  outside the Arab region gets a new sign (phone-foreign); being asked to call a number written in such a message is a
+  smaller sign (phone-call-given). Numbers are listed under the result. Four phone-only scams were added to the corpus:
+  three of them now reach “likely a scam” instead of “suspicious”.
+- **QR codes that are not links** are explained: UPI payment codes (payee, amount — and that scanning *pays*, never
+  receives), merchant payment codes, crypto addresses, text-message, Wi-Fi, phone, e-mail, map and contact codes.
+
+## 0.12.0 — 2026-12
+- **Guides in English** (`guides/en/`), with language links (hreflang) between the Arabic and English pages.
+- **Results link to their guide:** after a check, “Read the guide” opens the page that explains that kind of scam,
+  in the reader's language when it exists (else English, then Arabic). Built from `src/guides-map.js`.
+- **Brand names glued to filler words** (bankmuscatoman.com, omanpostgcc.com) are look-alikes; real names that
+  contain a brand (omanairports.com, emiratesnbd.com) are not.
+- **Screenshots:** dark-mode screenshots (light text on dark) are inverted before reading; large images are scaled to
+  1600 px; one scan at a time; Filipino uses English text recognition.
+- **Android: share a screenshot to Kashif** (WhatsApp, gallery…): kept in the on-device cache and read on the phone.
+- **Android app:** Urdu, Hindi, Filipino and Bengali; an adaptive launcher icon with a themed (Material You) layer.
+- **iPhone and iPad app** (`ios/`): every file inside the app, no network; a “Check with Kashif” action in the share
+  menu that checks the selected text on the phone. Built in GitHub Actions on macOS.
+- **Browser tests** (Playwright, Android and iPhone profiles) run in CI and fail if the page contacts any other site.
+- **One-command release:** `node scripts/release.js X.Y.Z` updates every version number and the README figures;
+  `tests/version.test.js` fails if they disagree. `tests/measure.js` now fails CI if accuracy drops.
+
+## 0.11.0 — 2026-12
+Fixes from two independent security reviews (December 2026), and dialect coverage.
+
+- **Links are read exactly as the browser opens them** (standard URL parser): a backslash trick
+  (`https://evil.top\@google.com`) no longer shows a phishing link as the official site; encoded user names, Unicode
+  names and decimal or hex IP addresses (`http://3232235777/`) are read correctly.
+- **Reassurance lines can no longer cancel a scam.** “Don't believe other messages”, “we will never ask for your PIN”
+  or “do not share the code” only lower the score when the message asks for nothing (no request to send or reply, no
+  number to call, no link, no money) and, for denials, when it really says something is fake or denied. A new test
+  appends these lines to every scam in the corpus.
+- **Free hosting is never “official”:** Google Sites, Forms and Drive, Firebase, GitHub Pages, Cloudflare Pages,
+  Vercel, Netlify, Blogspot, Wix and others get a new sign; the sub-domain is treated as the owner.
+  forms.gle counts as a short link.
+- **Hidden links are found:** invisible characters, full-width and ideographic dots, `[.]` and `hxxp` (new sign).
+- **Long messages:** the first 5,000 and the last 2,000 characters are checked, and padding is a sign.
+- **Dialects:** the code “sent by mistake” trick in Maghrebi and Iraqi Arabic, and fake bank calls asking for card
+  details or the code in Egyptian and Levantine Arabic (12 new scam samples, 9 similar normal messages).
+- **Fewer false alarms:** “ممكن ترسل الموقع؟” no longer counts as a money request; a SIM “activation fee” is no longer
+  an evacuation or advance-fee scam.
+- The “if you clicked” advice is never cut from long advice lists.
+- **Older phones:** no regex lookbehind (Safari before iOS 16.4 could not load the engine); colours no longer depend
+  on CSS `light-dark()` (older iPhones and Android browsers showed no colours).
+- **Offline:** only complete, successful responses are cached; scripts never get the page as a fallback; the OCR
+  files (~15 MB) have their own cache and are not downloaded again after each update.
+- A QR code now shows the real site of its link; copying the family warning never overwrites the message box;
+  a language chosen with `?lang=` is remembered; development leftovers removed; the CSP no longer allows `blob:`
+  workers; CI runs on Node 22.
+
 ## 0.10.0 — 2026-12
 New patterns from Gulf police, central bank and regulator warnings published between September and December 2026.
 

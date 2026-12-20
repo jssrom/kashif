@@ -5,6 +5,7 @@
 module.exports = [
   {
     slug: "card-blocked",
+    ids: ["suspended", "safe-account"],   // the result reasons this guide explains
     title: "رسالة «تم إيقاف بطاقتك» — هل هي احتيال؟",
     h1: "رسالة «تم إيقاف بطاقتك البنكية»",
     desc: "وصلتك رسالة تقول إن بطاقتك أو حسابك البنكي أُوقف وتطلب الضغط على رابط؟ هذه علامات الاحتيال وماذا تفعل.",
@@ -28,6 +29,7 @@ module.exports = [
   },
   {
     slug: "parcel-delivery-fee",
+    ids: ["parcel", "small-fee"],   // the result reasons this guide explains
     title: "رسالة رسوم توصيل الشحنة — احتيال البريد وشركات الشحن",
     h1: "رسالة «شحنتك متوقفة، ادفع رسوم التوصيل»",
     desc: "رسالة تقول إن طردك لم يُسلَّم وتطلب دفع مبلغ صغير عبر رابط؟ هكذا تعرف أنها احتيال.",
@@ -51,6 +53,7 @@ module.exports = [
   },
   {
     slug: "traffic-fine-discount",
+    ids: ["fine-discount", "fine"],   // the result reasons this guide explains
     title: "رسالة خصم 50% على المخالفات المرورية — احتيال",
     h1: "رسالة «خصم على مخالفاتك المرورية»",
     desc: "رسائل تعرض خصمًا كبيرًا على المخالفات المرورية عبر رابط. حذّرت منها شرطة عُمان السلطانية. هذه العلامات وماذا تفعل.",
@@ -73,6 +76,7 @@ module.exports = [
   },
   {
     slug: "otp-code-request",
+    ids: ["code-by-mistake", "otp"],   // the result reasons this guide explains
     title: "شخص يطلب رمز التحقق الذي وصلك — لا ترسله",
     h1: "«أرسل لي الرمز اللي وصلك بالغلط»",
     desc: "صديق أو غريب يطلب رمز التحقق الذي وصلك برسالة؟ هذه أشهر طريقة لسرقة حسابات واتساب والبنوك.",
@@ -95,6 +99,7 @@ module.exports = [
   },
   {
     slug: "whatsapp-photo-link-code",
+    ids: ["photo-bait", "device-link"],   // the result reasons this guide explains
     title: "رسالة «وجدت صورتك» ورمز ربط الجهاز — سرقة واتساب",
     h1: "«وجدت صورتك هنا» أو «أدخل رمز الربط»",
     desc: "رسالة تقول إنها وجدت صورتك مع رابط، أو تطلب إدخال رمز ربط جهاز؟ هكذا يُسرق حساب واتساب دون كلمة مرور.",
@@ -117,6 +122,7 @@ module.exports = [
   },
   {
     slug: "prize-winner",
+    ids: ["prize"],   // the result reasons this guide explains
     title: "رسالة «مبروك ربحت جائزة» — احتيال الجوائز والسحوبات",
     h1: "«مبروك، فزت بجائزة في السحب»",
     desc: "وصلتك رسالة تقول إنك ربحت جائزة أو سيارة أو مبلغًا وتطلب رسومًا أو بياناتك؟ هكذا تعرف أنها احتيال.",
@@ -139,6 +145,7 @@ module.exports = [
   },
   {
     slug: "task-job-scam",
+    ids: ["like-earn", "job"],   // the result reasons this guide explains
     title: "وظيفة من المنزل بالمهام والإعجابات — احتيال الوظائف",
     h1: "«وظيفة من المنزل: اربح يوميًا بتقييم المنتجات»",
     desc: "عرض عمل عبر واتساب أو تيليجرام بدخل يومي مقابل مهام بسيطة أو إعجابات؟ هكذا تعمل هذه الخدعة.",
@@ -161,6 +168,7 @@ module.exports = [
   },
   {
     slug: "investment-guaranteed-profit",
+    ids: ["invest", "crypto", "invest-group"],   // the result reasons this guide explains
     title: "استثمار بأرباح مضمونة يوميًا — احتيال التداول والعملات الرقمية",
     h1: "«استثمر واربح 30% أسبوعيًا مضمونة»",
     desc: "عرض استثمار أو تداول أو عملات رقمية بأرباح مضمونة؟ هذه علامات الاحتيال وماذا تفعل.",
@@ -183,6 +191,7 @@ module.exports = [
   },
   {
     slug: "new-number-relative",
+    ids: ["relative-money", "new-number"],   // the result reasons this guide explains
     title: "«هذا رقمي الجديد» وطلب تحويل مبلغ — احتيال انتحال الأقارب",
     h1: "«هلا، هذا رقمي الجديد، أحتاج مبلغ ضروري»",
     desc: "رسالة من رقم جديد يدّعي أنه ابنك أو قريبك ويطلب تحويل مبلغ عاجل؟ اتصل بالرقم القديم أولًا.",
@@ -205,6 +214,7 @@ module.exports = [
   },
   {
     slug: "police-video-call",
+    ids: ["official-video-call", "gov-asks-code"],   // the result reasons this guide explains
     title: "مكالمة فيديو من «الشرطة» للتحقق — احتيال انتحال الجهات الرسمية",
     h1: "«معك الشرطة، سنتحقق منك بمكالمة فيديو»",
     desc: "حذّرت شرطة عُمان السلطانية من محتالين ينتحلون صفة مسؤولين عبر مكالمات الفيديو ويطلبون الرمز وبيانات البطاقة الشخصية.",
@@ -227,6 +237,7 @@ module.exports = [
   },
   {
     slug: "update-bank-details",
+    ids: ["update-data"],   // the result reasons this guide explains
     title: "رسالة «حدّث بياناتك البنكية» — احتيال تحديث البيانات",
     h1: "«يرجى تحديث بياناتك لتجنب إيقاف الحساب»",
     desc: "رسالة تطلب تحديث بياناتك البنكية أو بيانات بطاقتك الشخصية عبر رابط؟ هكذا تعرف أنها احتيال.",
@@ -249,6 +260,7 @@ module.exports = [
   },
   {
     slug: "points-expiry",
+    ids: ["points-expiry"],   // the result reasons this guide explains
     title: "رسالة «نقاطك تنتهي اليوم» — احتيال نقاط المكافآت",
     h1: "«نقاط مكافآتك ستنتهي اليوم، استبدلها الآن»",
     desc: "رسالة تقول إن نقاط المكافآت ستنتهي وتطلب استبدالها عبر رابط؟ الهدف بيانات بطاقتك.",
@@ -271,6 +283,7 @@ module.exports = [
   },
   {
     slug: "flight-refund",
+    ids: ["flight-refund", "dm-details"],   // the result reasons this guide explains
     title: "رسالة استرداد تذكرة طيران بعد إلغاء الرحلة — احتيال",
     h1: "«رحلتك أُلغيت، اطلب استرداد المبلغ هنا»",
     desc: "مع إلغاء الرحلات في المنطقة انتشرت رسائل وحسابات مزيفة تعرض استرداد قيمة التذاكر. هكذا تحمي نفسك.",
@@ -293,6 +306,7 @@ module.exports = [
   },
   {
     slug: "customs-hold",
+    ids: ["customs-hold"],   // the result reasons this guide explains
     title: "رسالة «شحنتك محتجزة في الجمارك» — احتيال الرسوم الجمركية",
     h1: "«شحنتك محتجزة، ادفع الرسوم الجمركية»",
     desc: "رسالة تقول إن شحنتك محتجزة في الجمارك وتطلب دفع رسوم أو «تصنيف جمركي» عبر رابط؟ حذّرت منها جمارك أبوظبي.",
@@ -315,6 +329,7 @@ module.exports = [
   },
   {
     slug: "digital-id-approve",
+    ids: ["id-app-approve", "id-app-login"],   // the result reasons this guide explains
     title: "طلب الموافقة في تطبيق الهوية الرقمية (نفاذ، أبشر، UAE PASS) — احتيال",
     h1: "«وافق على الطلب في التطبيق واختر الرقم»",
     desc: "شخص يطلب منك الموافقة على إشعار في تطبيق الهوية الرقمية أو اختيار رقم فيه؟ لا توافق على طلب لم تبدأه بنفسك.",

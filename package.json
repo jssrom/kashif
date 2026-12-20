@@ -1,0 +1,16 @@
+{
+  "name": "kashif",
+  "private": true,
+  "description": "Development tools only. The website itself has no dependencies.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "measure": "node tests/measure.js",
+    "e2e": "playwright test",
+    "build-guides": "node scripts/build-guides.js",
+    "verify-vendor": "bash scripts/verify-vendor.sh",
+    "release": "node scripts/release.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

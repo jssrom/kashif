@@ -1,0 +1,30 @@
+# Builds the iPhone app on an Apple machine (free for public repositories) to prove it compiles.
+# Signing and App Store upload need the owner's Apple Developer account: see ios/README.md.
+name: ios app
+on:
+  push:
+    paths: ["ios/**", "src/**", "app.js", "index.html", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios/**", "src/**", "app.js", "index.html", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: brew install xcodegen
+      - run: bash ios/scripts/copy-web.sh
+      - run: xcodegen generate
+        working-directory: ios
+      - name: Build for the iPhone simulator (no signing)
+        working-directory: ios
+        run: |
+          xcodebuild -project Kashif.xcodeproj -scheme Kashif -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          test "${PIPESTATUS[0]}" -eq 0

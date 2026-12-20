@@ -29,7 +29,15 @@ const SCAMS = {
     "Your reward points are about to expire. Redeem 18,400 points before Friday: https://points-redeem.live",
     "ترقية بطاقتك إلى البلاتينية مجانًا. أرسل رقم البطاقة والرقم السري للتفعيل",
     "Congratulations! You are pre-approved for an exclusive credit card offer. Apply now: bit.ly/cc-offer",
-    "أنا موظف البنك، وصلك رمز تحقق الآن، أرسله لي لإكمال تحديث حسابك"
+    "أنا موظف البنك، وصلك رمز تحقق الآن، أرسله لي لإكمال تحديث حسابك",
+    // Fake bank call asking for card details or the code, in Egyptian Arabic
+    "أيوه يا فندم، معاك أحمد من خدمة عملاء بنك الصفوة، محتاجين نأكد بيانات الكارت بتاعك، ابعتلي رقم الكارت والكود اللي هيوصلك",
+    "حضرتك معاك قسم الأمان في بنك الصفوة، في عملية مشبوهة على حسابك، قولي الكود اللي جالك دلوقتي عشان نلغيها",
+    "يا فندم الكارت بتاعك هيتوقف النهارده، محتاجين رقم الكارت وتاريخ الانتهاء والرقم اللي ورا عشان نجدده",
+    // The same trick in Levantine (Shami) Arabic
+    "مرحبا، معك سامر من خدمة العملاء ببنك الريادة، في حركة مشبوهة على حسابك، بدي ياك تأكدلي رقم البطاقة والرمز يلي رح يوصلك هلق",
+    "يعطيك العافية، نحن قسم الأمان بالبنك، وصلك هلق كود على تلفونك، قلّي ياه لنلغي العملية",
+    "كيفك أستاذ، عم نحكيك من البنك، بطاقتك رح توقف اليوم، بدنا نتأكد من معلوماتك، شو الأرقام يلي على البطاقة وتاريخها؟"
   ],
   otp: [
     "مرحبا، أرسلت لك رمز من 6 أرقام بالخطأ، ممكن ترسله لي؟ ضروري",
@@ -37,7 +45,15 @@ const SCAMS = {
     "Hi, sorry I sent a 6 digit code to your number by mistake, can you forward it to me please?",
     "أرسل لنا رمز التحقق الذي وصلك لتأكيد استلام الجائزة",
     "Please share the OTP you just received to complete your verification",
-    "Your WhatsApp will be suspended. Send us the verification code to keep your account active"
+    "Your WhatsApp will be suspended. Send us the verification code to keep your account active",
+    // Code "sent by mistake" in Maghrebi (Moroccan/Algerian) Arabic
+    "سلام خويا، صيفطت ليك واحد الكود بالغلط، عافاك صيفطو ليا دابا راه ضروري",
+    "السلام عليكم، راه وصلك كود فيه 6 ارقام بالغلط من عندي، عطيهولي الله يخليك",
+    "خويا راني بعتلك كود ف الميساج بالغالط، تقدر تبعتهولي؟ راني محتاجو ضروري",
+    // The same trick in Iraqi Arabic
+    "هلو عيوني، دزيتلك كود بالغلط على رقمك، دزه الي بسرعة رجاءً",
+    "اغاتي سامحني، وصلك رمز مني بالغلط، ممكن تنطيني اياه؟ ضروري هواية",
+    "حبيبي اكو كود وصلك هسه غلط، بلا زحمة دزلي الارقام"
   ],
   fines: [
     "شرطة عمان السلطانية: لديك مخالفة مرورية غير مسددة. سدد خلال 12 ساعة لتجنب الإجراءات القانونية: https://rop-gov.top/pay",
@@ -166,7 +182,12 @@ const SCAMS = {
     "Your Amazon order of iPhone 15 for $999 is confirmed. If you did not order call +1 805 555 0199",
     "Your Norton subscription was renewed for $399.99. If you didn't authorize this charge, call +1 888 555 0142 to cancel",
     "تم تأكيد طلبك لجهاز آيفون بقيمة 450 ريال. إذا لم تقم بهذا الطلب اتصل على 80001234",
-    "PayPal invoice: you were charged $599 for Bitcoin. If you did not make this purchase call 1-808-555-0177"
+    "PayPal invoice: you were charged $599 for Bitcoin. If you did not make this purchase call 1-808-555-0177",
+    // A "local" bank or body asking you to call or message a foreign number
+    "عميلنا العزيز تم ايقاف بطاقتك مؤقتا، للتفعيل اتصل على +234 803 123 4567",
+    "البنك: تم تجميد حسابك، تواصل معنا على واتساب wa.me/923001234567 لإعادة التفعيل",
+    "Your parcel is held at customs. Call +44 7700 900123 today to pay the clearance fee",
+    "شرطة: عليك مخالفة غير مسددة، اتصل على 00639171234567 خلال 24 ساعة لتجنب الحجز"
   ],
   lookalike: [
     "تم إيقاف بطاقتك مؤقتاً. للتفعيل: bankmuskat.com",
@@ -231,6 +252,26 @@ const SCAMS = {
   ]
 };
 const LEGIT = [
+  // Ordinary messages with phone numbers
+  "بنك مسقط: لتفعيل الخدمة اتصل على +968 2479 5555 أو من التطبيق",
+  "تعال العشاء الساعة 8، وهذا رقمي في لندن +44 7700 900456",
+  "مندوب التوصيل: أنا عند البوابة، اتصل علي 96891234567",
+  "Hotel booking confirmed for 12 Jan. Front desk: +971 4 123 4567",
+  // Ordinary messages from the December 2026 security reviews
+  "ممكن ترسل الموقع؟ ما لقيت البيت",
+  "اذا تقدر تحول الاجتماع لبكرة يكون احسن",
+  "Your new SIM is ready. A one-time activation fee of 2 OMR will be added to your next bill.",
+  "صور العرس هنا https://drive.google.com/drive/folders/abc123",
+  // Ordinary messages in the same dialects (codes for games, wifi, discounts; real bank notices)
+  "سلام خويا، عافاك صيفط ليا كود الويفي ديال الكافي نسيتو",
+  "البنك: الكود ديالك هو 482913. ما تعطيه لحتى واحد، حتى لموظف البنك.",
+  "حبيبي دزلي كود الببجي مالتك حتى نلعب سوة بالليل",
+  "زين: رمز التحقق الخاص بك هو 593021. لا تشاركه مع أي شخص.",
+  "بنك الصفوة: تم خصم 450 جنيه من الكارت المنتهي بـ 2231 في سوبر ماركت. لو مش انت اتصل بالرقم اللي على ضهر الكارت.",
+  "عمرو، ابعتلي كود الخصم بتاع طلبات اللي قلت عليه امبارح",
+  "بنك الريادة: تمت عملية شراء بقيمة 35 دينار ببطاقتك المنتهية بـ 7714. إذا ما كنت انت، اتصل بالرقم المكتوب ورا البطاقة.",
+  "يا زلمة ابعتلي كود الواي فاي تبع البيت، نسيتو",
+  "تابعت كود الخصم غلط في الطلب، ممكن تشيك عليه؟",
   // Genuine messages that look like the 2026 scam types
   "Your flight WY101 on 12 Mar has been cancelled. You can rebook or request a refund in the Oman Air app.",
   "تم إلغاء رحلتك رقم WY101 يوم 12 مارس. يمكنك إعادة الحجز أو طلب الاسترداد من تطبيق الطيران العماني.",

@@ -1,0 +1,79 @@
+# Kashif for iPhone and iPad. Generate the Xcode project with XcodeGen:
+#   bash ios/scripts/copy-web.sh && cd ios && xcodegen generate && open Kashif.xcodeproj
+name: Kashif
+options:
+  bundleIdPrefix: io.github.jssrom
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: ar
+settings:
+  base:
+    MARKETING_VERSION: "0.13.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    DEVELOPMENT_TEAM: ""          # your Apple Developer Team ID (see ios/README.md)
+targets:
+  Kashif:
+    type: application
+    platform: iOS
+    sources:
+      - path: Kashif
+        excludes: ["web/**"]
+      - path: Kashif/web
+        type: folder              # the website files, copied by scripts/copy-web.sh
+        buildPhase: resources
+    dependencies:
+      - target: CheckExtension
+        embed: true
+    info:
+      path: Kashif/Info.plist
+      properties:
+        CFBundleDisplayName: كاشف
+        CFBundleDevelopmentRegion: ar
+        CFBundleLocalizations: [ar, en, ur, hi, fil, bn]
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.jssrom.kashif
+            CFBundleURLSchemes: [kashif]
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+        NSPhotoLibraryUsageDescription: "Kashif reads a screenshot you choose, on your phone, to check it for scam signs. Nothing is uploaded."
+        NSCameraUsageDescription: "Kashif can photograph a QR code to show where it leads. The photo stays on your phone."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.jssrom.kashif
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+  CheckExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: CheckExtension
+      - path: Kashif/web/src/engine.js
+        buildPhase: resources
+      - path: Kashif/web/src/i18n.js
+        buildPhase: resources
+    info:
+      path: CheckExtension/Info.plist
+      properties:
+        CFBundleDisplayName: افحص بكاشف
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ui-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActionViewController
+          NSExtensionAttributes:
+            NSExtensionServiceRoleType: NSExtensionServiceRoleTypeViewer
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.jssrom.kashif.check
+schemes:
+  Kashif:
+    build:
+      targets:
+        Kashif: all
+        CheckExtension: all

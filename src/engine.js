@@ -104,25 +104,30 @@
   var RULES = [
     { id: "code-by-mistake", weight: 6, advice: "otp",
       reason: "يدّعي أنه أرسل لك رمزًا بالخطأ ويطلب إعادته — حيلة معروفة لسرقة حساب واتساب",
-      re: [/(ارسلت|ارسل|وصلك|وصلتك|جاك|جاتك).{0,25}(رمز|كود|كود التحقق).{0,25}(بالخطا|غلط|بالغلط)/,
+      re: [/(^[وف]?|[^ء-ي][وف]?)(ارسلت|ارسل|وصلك|وصلتك|جاك|جاتك|اجاك|صيفطت|بعتت|بعثت|بعت|دزيت|طرشت).{0,25}(رمز|كود|كود التحقق).{0,25}(بالخطا|غلط|بالغلط|بالغالط|بالغلاط)/,
+           /(رمز|كود).{0,15}(وصلك|وصلتك|جاك|جاتك|اجاك).{0,25}(بالخطا|غلط|بالغلط|بالغالط|بالغلاط)/,
            /sent (you )?.{0,20}(code|otp).{0,25}(by mistake|accidentally|mistakenly|wrong number|to the wrong)/] },
 
     { id: "otp", weight: 4, advice: "otp",
       reason: "يطلب رمز التحقق أو كلمة المرور — لا توجد جهة موثوقة تطلبهما في رسالة",
       re: [/(رمز|كود) (التحقق|التفعيل|التاكيد|المرور|السري)/, /الرقم السري|الرمز السري|\botp\b|\bpin\b|\bcvv\b/,
            /(ارسل|ارسلي|ارسله|عطني|اعطني|ادخل|اكتب|شارك|زودنا|تزويدنا|ابعث|ابعثه|حول).{0,25}(الرمز|الكود|رمز|كود|كلمه المرور|كلمه السر)/,
+           /(الكود|الرمز|كود|رمز) (اللي|الي|يلي|لي) (جالك|جاك|اجاك|وصلك|وصلتك|جاتك|هيوصلك|حيوصلك|بيوصلك|رح يوصلك|راح يوصلك|يوصلك|طلعلك|هيجيلك|رح يجيك)/,
+           /(وصلك|جالك|جاك|اجاك|هيوصلك|رح يوصلك).{0,25}(كود|رمز).{0,40}(قلي|قولي|قوليلي|قللي|خبرني|ابعتلي|ابعتهولي|دزلي|دزه|عطيني|اعطيني|اكتبلي|صيفطو|صيفطه)/,
            /verification code|one[- ]time (password|code)/,
-           /(?<!(don'?t|do not|never|not) )(send|share|give|tell|forward|provide|enter|confirm) (me |us )?(the |your |this |that )?(otp|code|pin|password|passcode|verification code)/] },
+           /\b(send|share|give|tell|forward|provide|enter|confirm) (me |us )?(the |your |this |that )?(otp|code|pin|password|passcode|verification code)/] },
 
     { id: "card", weight: 4, advice: "card",
       reason: "يطلب بيانات بطاقتك البنكية",
-      re: [/(رقم|بيانات|معلومات) (البطاقه|بطاقتك|الكرت)/, /تاريخ (الانتهاء|انتهاء البطاقه)/,
+      re: [/(رقم|بيانات|معلومات) (البطاقه|بطاقتك|الكرت|الكارت|كارتك|كرتك)/, /تاريخ (الانتهاء|انتهاء البطاقه)/,
+           /(الارقام|الرقم|الاربع ارقام|التلات ارقام|الثلاث ارقام) (اللي|الي|يلي) (على|ورا|وراء|خلف|ع) (البطاقه|الكارت|الكرت|بطاقتك|كارتك)/,
            /card (number|details)|expiry date|billing (info|details)/] },
 
     { id: "suspended", weight: 3, advice: "bank",
       reason: "يخوّفك بإيقاف حسابك أو بطاقتك لتتصرف بسرعة",
       re: [/(تم|سيتم|سوف يتم|راح يتم) (ايقاف|تعليق|تجميد|حظر|اغلاق|تقييد|الغاء) (حسابك|بطاقتك|خطك|اشتراكك|الحساب|البطاقه|خدماتك|الخدمات|رقمك|محفظتك|حسابكم)/,
            /(حسابك|بطاقتك|خطك|اشتراكك) (موقوف|معلق|مجمد|محظور|مقيد)/,
+           /(بطاقتك|حسابك|كارتك|كرتك|الكارت بتاعك|الحساب بتاعك) (رح |راح |ح )?(تتوقف|توقف|تنوقف|يتوقف|هيتوقف|هتتوقف|حتتوقف|يتقفل|تتقفل|تنقفل|هيتقفل|تتسكر|تنسكر)/,
            /(حسابك|بطاقتك|حسابكم) (محدود|مقيد|تم تقييده)/, /تم تقييد (حسابك|بطاقتك)/,
            /(account|card) (has been |will be |is )?(temporarily )?(suspended|locked|blocked|frozen|deactivated|restricted|limited)/] },
 
@@ -193,7 +198,7 @@
     { id: "money", weight: 2, advice: "family",
       reason: "يطلب تحويل مال بسرعة",
       re: [/(حول|حولي|حولو|ارسل|ارسلي) (لي|لى)? ?(مبلغ|فلوس|بيزات|ريال|درهم)/,
-           /(تحولين|تحولي|تحولون|تحول|تحوله|تحولها|تحولوا|ترسلين|ترسلي|ترسل) (لي|لى)? ?(\d+ )?(مبلغ|فلوس|بيزات|ريال|درهم|دينار)?/,
+           /(تحولين|تحولي|تحولون|تحول|تحوله|تحولها|تحولوا|ترسلين|ترسلي|ترسل) (لي |لى )?(\d+ )?(مبلغ|فلوس|بيزات|ريال|درهم|دينار)/,
            /(احتاج|محتاج|محتاجه|ابي|ابغى|ابغي) \d+ (ريال|درهم|دينار|ر ?ع)/, /(سلفني|سلفيني|تسلفني|تسلفيني|ابي فلوس|احتاج فلوس|محتاج فلوس|محتاجه فلوس)/,
            /(send|transfer|lend) (me )?(some )?(money|cash|\$?\d+)|need (some )?money|i'?m in (big )?trouble|wire (me|the)/] },
 
@@ -310,7 +315,10 @@
     { id: "upfront-fee", weight: 4, advice: "fee",
       reason: "يطلب رسومًا مقدمة لتحصل على مال أو جائزة أو قرض أو وظيفة",
       re: [/(رسوم|رسم|مبلغ) (التفعيل|تفعيل|التسجيل|تسجيل|التحويل|فتح الملف|الضمان|التامين|المعامله|الاستلام|التخليص)/, /(ضريبه|رسوم) (السحب|الارباح|الجائزه|التحويل)/, /(ادفع|سدد|حول) (رسوم|ضريبه|مبلغ) (لاستلام|لسحب|لتحويل|لتفعيل|لصرف)/,
-           /(processing|activation|registration|release|withdrawal|clearance|unlock|handling|insurance) fee/, /pay (a |the )?(tax|fee|deposit) (to|before) (withdraw|release|receive|unlock|claim)/, /(to (receive|claim|get) (the |your )?(reward|prize|gift|money)).{0,40}(pay|fee|charge)|pay the (delivery|shipping) (charge|fee)/, /(رسوم|رسم|تكلفه) (التوصيل|الشحن) .{0,20}(لاستلام|للاستلام)/,
+           /(release|withdrawal|unlock) fee/,
+           /(processing|activation|registration|clearance|handling|insurance) fee.{0,60}(to|before|for) (receive|claim|release|unlock|withdraw|get|collect)/,
+           /(receive|claim|withdraw|release|collect|unlock) (your |the )?(loan|prize|reward|winnings|money|funds|payment|parcel|package).{0,60}(processing|activation|registration|clearance|handling|insurance) fee/,
+           /(loan|credit|approval|approved|prize|reward|winnings|job|visa|offer letter).{0,80}(processing|activation|registration|clearance|handling|insurance) fee/, /pay (a |the )?(tax|fee|deposit) (to|before) (withdraw|release|receive|unlock|claim)/, /(to (receive|claim|get) (the |your )?(reward|prize|gift|money)).{0,40}(pay|fee|charge)|pay the (delivery|shipping) (charge|fee)/, /(رسوم|رسم|تكلفه) (التوصيل|الشحن) .{0,20}(لاستلام|للاستلام)/,
            /(رسوم|رسم) (المعالجه|معالجه|معالجه الطلب|فتح ملف)/, /(ادفع|سدد|حول).{0,40}قبل (صرف|تحويل|ايداع|استلام) (القرض|التمويل|المبلغ)/] },
 
     { id: "loan", weight: 3, advice: "loan",
@@ -458,8 +466,7 @@
     { id: "evacuation", weight: 4, advice: "travel",
       reason: "يعرض «إجلاء» أو «خروجًا آمنًا» مقابل رسوم أو تسجيل — ظهرت مواقع وهمية من هذا النوع في أزمة المنطقة",
       re: [/(اجلاء|خروج امن|ممر امن|رحلات الطوارئ|رحله طوارئ).{0,50}(رسوم|احجز|سجل|مقعد|مقاعد|ادفع|تسجيل)/,
-           /(evacuation|emergency exit|private exit|extraction|emergency flight).{0,50}(fee|book|register|seat|pay|reserve)/,
-           /(clearance|activation) fee/] },
+           /(evacuation|emergency exit|private exit|extraction|emergency flight).{0,50}(fee|book|register|seat|pay|reserve)/] },
 
     { id: "insurance", weight: 3, advice: "insurance",
       reason: "يعرض تأمينًا بسعر منخفض جدًا أو بخصم كبير — حذّرت شرطة عُمان من حسابات تأمين وهمية في إنستغرام",
@@ -585,7 +592,7 @@
   // ------------------------------------------------------------------
   var SHORTENERS = ["bit.ly", "tinyurl.com", "cutt.ly", "is.gd", "rb.gy", "shorturl.at", "tiny.cc",
     "ow.ly", "s.id", "t.ly", "v.gd", "rebrand.ly", "goo.su", "t.co", "short.gy", "bit.do", "lnkd.in",
-    "qrco.de", "u.to", "clck.ru", "tinu.be", "shorturl.asia"];
+    "qrco.de", "u.to", "clck.ru", "tinu.be", "shorturl.asia", "forms.gle", "rebrand.ly", "shorte.st", "linkfly.to"];
 
   var RISKY_TLDS = ["top", "xyz", "icu", "click", "live", "shop", "online", "site", "buzz", "vip", "cc",
     "cyou", "sbs", "rest", "monster", "work", "loan", "info", "win", "bond", "lol", "cfd", "qpon",
@@ -607,12 +614,36 @@
   var BARE_RE = new RegExp("^[" + HOSTCH + "][" + HOSTCH + "-]*(?:\\.[" + HOSTCH + "-]+)*\\.[a-z]{2,24}(?:[/?#].*)?$", "i");
   var MAX_TOKEN = 2048;
 
+  // A link-only copy of the text that undoes the tricks used to hide links from filters:
+  // invisible characters, full-width and ideographic dots, [.] (.) {.}, and hxxp. map[i] is the
+  // position in the original text, so highlights still line up.
+  var LINK_INVISIBLE = /[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/;
+  function linkView(text) {
+    var out = [], map = [], i = 0, n = text.length;
+    while (i < n) {
+      var c = text[i];
+      if (LINK_INVISIBLE.test(c)) { i++; continue; }
+      if (c === "\u3002" || c === "\uFF0E" || c === "\uFF61") { out.push("."); map.push(i); i++; continue; }
+      if ((c === "[" || c === "(" || c === "{") && text[i + 1] === "." && "])}".indexOf(text[i + 2]) >= 0 &&
+          /[a-z0-9]/i.test(text[i - 1] || "") && /[a-z0-9]/i.test(text[i + 3] || "")) { out.push("."); map.push(i); i += 3; continue; }
+      if ((c === "h" || c === "H") && /^hxxps?:\/\//i.test(text.slice(i, i + 8))) {
+        out.push("h", "t", "t", "p"); map.push(i, i + 1, i + 2, i + 3); i += 4; continue;
+      }
+      var code = c.charCodeAt(0);
+      if (code >= 0x0660 && code <= 0x0669) c = String(code - 0x0660);      // Arabic-Indic digits
+      else if (code >= 0x06F0 && code <= 0x06F9) c = String(code - 0x06F0);
+      out.push(c); map.push(i); i++;
+    }
+    map.push(n);
+    return { text: out.join(""), map: map };
+  }
+
   // Links with their position in the original text
   function findLinks(text) {
     var found = [], m;
-    // Arabic-Indic digits written inside a link (app١e-id.com): map them 1:1 so positions stay the same
-    var src = String(text || "").replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
-      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+    var orig = String(text || "");
+    var view = linkView(orig);
+    var src = view.text;
     TOKEN_RE.lastIndex = 0;
     while ((m = TOKEN_RE.exec(src))) {
       var tok = m[0], start = m.index;
@@ -627,17 +658,34 @@
       if (!(SCHEME_RE.test(raw) || BARE_RE.test(raw))) continue;
       if (/^\d+(\.\d+)+$/.test(raw)) continue;          // plain decimals like 12.500
       if (!SCHEME_RE.test(raw) && raw.indexOf("@") >= 0) continue;  // e-mail addresses
-      found.push({ raw: raw, start: start, end: start + raw.length });
+      var oStart = view.map[start], oEnd = view.map[start + raw.length - 1] + 1;
+      // Found only after undoing a hiding trick: the original text differs from the link
+      var obfuscated = orig.slice(oStart, oEnd).replace(/[\u0660-\u0669\u06F0-\u06F9]/g, "0") !==
+                       raw.replace(/[0-9]/g, function (d, k) { var o = orig[view.map[start + k]]; return /[\u0660-\u0669\u06F0-\u06F9]/.test(o) ? "0" : d; });
+      found.push({ raw: raw, start: oStart, end: oEnd, obfuscated: obfuscated });
     }
     return found;
   }
   function extractLinks(text) { return findLinks(text).map(function (l) { return l.raw; }); }
 
-  function hostOf(link) {
+  // The host the browser will really open. Uses the browser's own URL parser, so tricks like
+  // https://evil.top\@google.com (a backslash is a slash to browsers), %-encoded user names,
+  // Unicode names (shown as xn--) and decimal or hex IP addresses (3232235777) are read exactly.
+  function legacyHostOf(link) {
     var s = link.replace(/^https?:\/\//i, "").replace(/^www\./i, "");
-    var host = s.split(/[\/?#]/)[0].toLowerCase();
+    var host = s.split(/[\/\\?#]/)[0].toLowerCase();
     if (host.indexOf("@") >= 0) host = host.split("@").pop();
     return host.split(":")[0];
+  }
+  function hostOf(link) {
+    try {
+      if (typeof URL === "function") {
+        var h = new URL(/^https?:\/\//i.test(link) ? link : "http://" + link).hostname.toLowerCase();
+        h = h.replace(/\.$/, "").replace(/^www\./, "");
+        if (h) return h;
+      }
+    } catch (e) {}
+    return legacyHostOf(link);
   }
 
   // Second-level labels used under country domains (example: com.om, co.uk, gov.sa)
@@ -727,24 +775,64 @@
   var WORDISH_RE = /[a-z0-9\u0370-\u03FF\u0400-\u04FF.\-]+/gi;
   var LATIN_RE = /[a-z]/i, GRCY_RE = /[\u0370-\u03FF\u0400-\u04FF]/;
 
+  // A known name glued to filler words with no hyphen: bankmuscatoman.com, myomantel.com, omanpostgcc.com.
+  // Only these filler words count, so real names that contain a brand (omanairports.com) are not flagged.
+  var GLUE_WORDS = ["oman", "om", "gcc", "uae", "ksa", "my", "the", "online", "app", "web", "portal", "pay", "payment",
+    "secure", "login", "signin", "verify", "update", "service", "services", "care", "help", "support", "official",
+    "card", "cards", "bank", "express", "track", "tracking", "delivery", "post", "rewards", "reward", "gift", "points",
+    "account", "id", "net", "mobile", "customer", "client", "center", "centre", "info", "alert", "alerts", "refund"];
+  function gluedBrandOf(name) {
+    for (var b = 0; b < BRANDS.length; b++) {
+      var brand = BRANDS[b];
+      if (brand.length < 6 || name === brand) continue;
+      var at = name.indexOf(brand);
+      if (at < 0) continue;
+      var rest = [name.slice(0, at), name.slice(at + brand.length)].filter(Boolean);
+      if (rest.length && rest.every(function (r) { return GLUE_WORDS.indexOf(r) >= 0; })) return brand;
+    }
+    return null;
+  }
+
   function brandIn(tokens) {
     for (var i = 0; i < tokens.length; i++) if (BRANDS.indexOf(tokens[i]) >= 0) return tokens[i];
     return null;
   }
 
-  function analyseLink(link) {
+  // Sites where anyone can publish a page. They are never "the official site" of a company,
+  // and the whole sub-domain is the owner (bankmuscat-login.web.app).
+  var USER_HOSTS = ["sites.google.com", "docs.google.com", "drive.google.com", "forms.gle", "storage.googleapis.com",
+    "firebasestorage.googleapis.com", "script.google.com", "1drv.ms", "onedrive.live.com", "dropbox.com", "linktr.ee"];
+  var USER_SUFFIXES = ["web.app", "firebaseapp.com", "github.io", "pages.dev", "workers.dev", "vercel.app", "netlify.app",
+    "blogspot.com", "wixsite.com", "weebly.com", "notion.site", "glitch.me", "framer.website", "carrd.co", "000webhostapp.com"];
+  var OWN_SITES = ["jssrom.github.io"];   // Kashif itself
+  function userHostOf(host) {
+    if (OWN_SITES.indexOf(host) >= 0) return null;
+    if (USER_HOSTS.indexOf(host) >= 0) return host;
+    for (var i = 0; i < USER_SUFFIXES.length; i++) {
+      var suf = USER_SUFFIXES[i];
+      if (host === suf) return host;
+      if (host.slice(-suf.length - 1) === "." + suf) {
+        var lead = host.slice(0, -suf.length - 1).split(".");
+        return lead[lead.length - 1] + "." + suf;
+      }
+    }
+    return null;
+  }
+
+  function analyseLink(link, opts) {
     var host = hostOf(link);
     var signs = [];
     var parts = host.split(".");
     var tld = parts[parts.length - 1];
-    var real = realDomain(host);
+    var userHost = userHostOf(host);
+    var real = userHost || realDomain(host);
     var sub = host.length > real.length ? host.slice(0, host.length - real.length - 1) : "";
     var subLabels = sub ? sub.split(".") : [];
     var subTokens = sub ? sub.split(/[.\-_0-9]+/).filter(Boolean) : [];
     var realName = real.split(".")[0];
     var realTokens = realName.split(/[\-_0-9]+/).filter(Boolean);
     var hostTokens = host.split(/[.\-_0-9]+/).filter(Boolean);
-    var official = OFFICIAL_OWNER[real];
+    var official = userHost ? null : OFFICIAL_OWNER[real];
 
     // wa.me, t.me ...: opens a chat with an unknown number or account
     if (CHAT_HOSTS.indexOf(host) >= 0) {
@@ -774,13 +862,13 @@
           reason: "اسم الموقع «" + real + "» يقلّد «" + look + "» وليس موقعه الرسمي" });
       } else {
         // A known name glued to other words: omanpost-delivery.top
-        var realBrand = realTokens.length > 1 ? brandIn(realTokens) : null;
+        var realBrand = realTokens.length > 1 ? brandIn(realTokens) : (userHost ? null : gluedBrandOf(realName));
         if (realBrand) {
           signs.push({ id: "link-brand", weight: 3, params: { brand: realBrand, real: real },
             reason: "اسم الموقع «" + real + "» يقلّد اسم «" + realBrand + "» بإضافة كلمات أخرى" });
         }
       }
-      if (RISKY_TLDS.indexOf(tld) >= 0 && SHORTENERS.indexOf(host) < 0)
+      if (RISKY_TLDS.indexOf(tld) >= 0 && SHORTENERS.indexOf(host) < 0 && !userHost)
         signs.push({ id: "link-tld", weight: 3, params: { tld: tld }, reason: "امتداد الموقع (." + tld + ") يكثر استخدامه في الاحتيال" });
       // Bait words as whole words of the host name, never inside another word (bankmuscat ≠ bank)
       var bait = BAIT_WORDS.filter(function (w) {
@@ -806,6 +894,11 @@
       signs.push({ id: "link-http", weight: 1, reason: "الرابط غير مشفّر (http)" });
     if (/^https?:\/\/[^\/]*@/i.test(link))
       signs.push({ id: "link-at", weight: 3, reason: "الرابط فيه علامة @ تخفي الموقع الحقيقي" });
+    if (opts && opts.obfuscated)
+      signs.push({ id: "link-obfuscated", weight: 3, reason: "الرابط مكتوب بطريقة مموّهة ليفلت من الفلاتر — المواقع الحقيقية لا تفعل ذلك" });
+    if (userHost && !official)
+      signs.push({ id: "link-userhost", weight: 2, params: { real: real },
+        reason: "الرابط على «" + real + "»، موقع يستطيع أي شخص إنشاء صفحة فيه — لا تديره الجهة التي تذكرها الرسالة" });
     return { link: link, host: host, real: real, signs: signs, official: official || null };
   }
 
@@ -844,6 +937,8 @@
     overpay: [["overpay-check", "تحقق من رصيدك في تطبيق البنك نفسه، ولا تُرجع أي مبلغ بناءً على رسالة أو صورة إيصال."]],
     chat:    [["chat-unknown", "لا تنتقل إلى واتساب أو تيليجرام مع جهة لا تعرفها؛ الجهات الحقيقية تتواصل عبر قنواتها الرسمية."]],
     callback:[["callback-official", "لا تتصل بالرقم الموجود في الرسالة. اتصل بالرقم المكتوب على بطاقتك أو في التطبيق الرسمي."]],
+    qrpay:   [["qrpay-never-receive", "لا تمسح رمز دفع إلا لتدفع ثمن شيء اشتريته بنفسك. رمز QR لا يستقبل مالًا أبدًا، ومن يقول «امسح لتستلم» محتال."],
+              ["qrpay-check-name", "قبل تأكيد الدفع، اقرأ اسم المستفيد والمبلغ في تطبيقك لا في الرسالة."]],
     device:  [["device-code", "لا تُدخل أي رمز ربط ولا تمسح رمز QR بطلب من رسالة. افحص الأجهزة المرتبطة في واتساب: الإعدادات ← الأجهزة المرتبطة."]],
     travel:  [["travel-official", "تابع إلغاء الرحلة أو الاسترداد من تطبيق شركة الطيران أو موقعها الرسمي فقط، ولا ترسل بيانات حجزك لحساب في الرسائل الخاصة."]],
     insurance:[["insurance-licensed", "اشترِ التأمين من الشركة مباشرة أو من وسيط مرخص، وتأكد من الوثيقة قبل أن تدفع."]],
@@ -865,13 +960,101 @@
   // ------------------------------------------------------------------
   // Main check
   // ------------------------------------------------------------------
-  var MAX_INPUT = 5000;   // longer messages are checked up to this length
+  // ---------- Phone numbers ----------
+  // International calling codes → region (ISO 3166). Longest prefix wins.
+  var CALLING = { "968": "OM", "971": "AE", "966": "SA", "965": "KW", "974": "QA", "973": "BH",
+    "20": "EG", "962": "JO", "961": "LB", "963": "SY", "964": "IQ", "970": "PS", "967": "YE", "212": "MA", "213": "DZ",
+    "216": "TN", "218": "LY", "249": "SD", "222": "MR", "252": "SO", "253": "DJ", "269": "KM",
+    "91": "IN", "92": "PK", "880": "BD", "63": "PH", "94": "LK", "977": "NP", "93": "AF", "98": "IR", "90": "TR",
+    "44": "GB", "1": "US", "234": "NG", "233": "GH", "225": "CI", "237": "CM", "254": "KE", "255": "TZ", "256": "UG",
+    "251": "ET", "27": "ZA", "62": "ID", "60": "MY", "84": "VN", "66": "TH", "95": "MM", "855": "KH", "86": "CN",
+    "852": "HK", "886": "TW", "65": "SG", "82": "KR", "81": "JP", "7": "RU", "380": "UA", "375": "BY", "49": "DE",
+    "33": "FR", "39": "IT", "34": "ES", "31": "NL", "32": "BE", "41": "CH", "43": "AT", "46": "SE", "47": "NO",
+    "45": "DK", "48": "PL", "40": "RO", "359": "BG", "30": "GR", "351": "PT", "353": "IE", "61": "AU", "64": "NZ",
+    "55": "BR", "52": "MX", "57": "CO", "51": "PE", "58": "VE", "54": "AR", "56": "CL", "992": "TJ", "998": "UZ",
+    "996": "KG", "993": "TM", "994": "AZ", "995": "GE", "374": "AM", "373": "MD", "371": "LV", "370": "LT", "372": "EE" };
+  // Arab countries: numbers a bank or government body in the region would plausibly use
+  var ARAB_CODES = ["968", "971", "966", "965", "974", "973", "20", "962", "961", "963", "964", "970", "967", "212",
+    "213", "216", "218", "249", "222", "252", "253", "269"];
+  // A country's name in the reader's language (Intl), or its code where the platform has no names
+  function regionName(lang, region) {
+    try { if (typeof Intl !== "undefined" && Intl.DisplayNames) return new Intl.DisplayNames([lang === "tl" ? "fil" : lang], { type: "region" }).of(region); }
+    catch (e) {}
+    return region;
+  }
+  function callingCode(digits) {
+    for (var n = 3; n >= 1; n--) if (CALLING[digits.slice(0, n)]) return digits.slice(0, n);
+    return null;
+  }
+  // International numbers (+… or 00…) and WhatsApp links (wa.me/…), with their region
+  function findPhones(text) {
+    var view = linkView(String(text || "")), src = view.text, out = [], m;
+    var re = /(?:\+|(?:^|[^\d])00)\s?(\d[\d \-().]{6,18}\d)|(?:wa\.me\/|whatsapp\.com\/send\/?\?phone=)(\d{8,15})/gi;
+    while ((m = re.exec(src))) {
+      var digits = (m[1] || m[2]).replace(/\D/g, "");
+      if (digits.length < 8 || digits.length > 15) continue;
+      var cc = callingCode(digits);
+      if (!cc) continue;
+      var raw = m[0].replace(/^[^+\dw]+/i, "");
+      var at = m.index + m[0].indexOf(raw.charAt(0));
+      out.push({ raw: raw, digits: digits, cc: cc, region: CALLING[cc], arab: ARAB_CODES.indexOf(cc) >= 0,
+                 start: view.map[at], end: view.map[Math.min(at + raw.length, view.map.length - 1) - 1] + 1 });
+    }
+    return out;
+  }
+
+  // ---------- QR code contents ----------
+  // What a scanned code really does, when it is not a web link
+  function params(q) {
+    var o = {};
+    (q || "").split("&").forEach(function (kv) {
+      var i = kv.indexOf("="); if (i < 0) return;
+      try { o[kv.slice(0, i).toLowerCase()] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, " ")); }
+      catch (e) { o[kv.slice(0, i).toLowerCase()] = kv.slice(i + 1); }
+    });
+    return o;
+  }
+  function qrInfo(data) {
+    var s = String(data || "").trim(), m;
+    if ((m = /^upi:\/\/pay\?(.*)$/i.exec(s))) {
+      var p = params(m[1]);
+      return { type: "upi", payee: p.pn || "", address: p.pa || "", amount: p.am || "", currency: p.cu || (p.am ? "INR" : ""), note: p.tn || "" };
+    }
+    if (/^000201/.test(s) && /6304[0-9A-F]{4}$/i.test(s)) return { type: "merchant" };        // EMV payment code
+    if (/^WIFI:/i.test(s)) {
+      var f = function (k) { var r = new RegExp("[:;]" + k + ":((?:\\\\.|[^;])*)", "i").exec(s); return r ? r[1].replace(/\\(.)/g, "$1") : ""; };
+      return { type: "wifi", network: f("S"), security: f("T") || "nopass", password: !!f("P") };
+    }
+    if ((m = /^tel:(.+)$/i.exec(s))) return { type: "tel", number: m[1].trim() };
+    if ((m = /^(?:sms|smsto|mms|mmsto):([^?:]*)[?:]?(?:body=)?(.*)$/i.exec(s)))
+      return { type: "sms", number: m[1].trim(), body: (function () { try { return decodeURIComponent(m[2]); } catch (e) { return m[2]; } })() };
+    if ((m = /^mailto:([^?]*)/i.exec(s))) return { type: "mail", to: m[1] };
+    if ((m = /^(bitcoin|ethereum|litecoin|tron|usdt|bitcoincash|dogecoin|monero|ripple|solana|bnb|binancecoin):([^?]+)\??(.*)$/i.exec(s)))
+      return { type: "crypto", coin: m[1].toLowerCase(), address: m[2], amount: params(m[3]).amount || params(m[3]).value || "" };
+    if (/^(bc1[a-z0-9]{20,60}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|T[1-9A-HJ-NP-Za-km-z]{33})$/.test(s))
+      return { type: "crypto", coin: "", address: s, amount: "" };
+    if (/^geo:/i.test(s)) return { type: "geo" };
+    if (/^BEGIN:VCARD/i.test(s)) { var fn = /\nFN[^:]*:(.*)/i.exec(s); return { type: "contact", name: fn ? fn[1].trim() : "" }; }
+    if (/^(https?:\/\/|www\.)/i.test(s)) return { type: "url" };
+    return { type: "text" };
+  }
+
+  var MAX_INPUT = 5000;   // a long message is checked in two parts: its first 5000 characters
+  var MAX_TAIL = 2000;    // and its last 2000, so filler cannot push the scam out of view
 
   function check(message, options) {
     var opts = options || {};
     var full = String(message || "");
-    var text = full.length > MAX_INPUT ? full.slice(0, MAX_INPUT) : full;
+    var long = full.length > MAX_INPUT + MAX_TAIL;
+    var GAP = "\n…\n";
+    var tailStart = long ? full.length - MAX_TAIL : 0;
+    var text = long ? full.slice(0, MAX_INPUT) + GAP + full.slice(tailStart) : full;
+    // Position in the checked text → position in the original message
+    function toFull(i) { return (!long || i <= MAX_INPUT) ? i : Math.max(tailStart, i - MAX_INPUT - GAP.length + tailStart); }
     var folded = foldWithMap(text, false);
+    // "never share the code" is a warning, not a request: join the negation to the verb with "_"
+    // (same length, so highlight positions stay right; no regex lookbehind, which old Safari lacks)
+    folded.text = folded.text.replace(/\b(don'?t|do not|never|not) (send|share|give|forward|provide|enter|confirm)\b/g, "$1_$2");
     var norm = folded.text;
     var joined = joinSpacedLetters(folded);   // "ر م ز" → "رمز"
     var hits = [], spans = [];
@@ -898,7 +1081,8 @@
     });
 
     var found = findLinks(text);
-    var links = found.map(function (f) { var l = analyseLink(f.raw); l.start = f.start; l.end = f.end; return l; });
+    var links = found.map(function (f) { var l = analyseLink(f.raw, { obfuscated: f.obfuscated }); l.start = f.start; l.end = f.end; return l; });
+    var CALL_NUMBER_EARLY = /(اتصل|اتصلي|اتصلوا|كلمنا|كلمني|تواصل|راسلنا|واتساب|call|dial|ring|contact|whatsapp)[^\d\n]{0,25}(\+|00)?\d[\d \-]{6,}/;
     var linkSigns = [];
     links.forEach(function (l) {
       var risky = false;
@@ -918,7 +1102,48 @@
           reason: "«" + mm[0] + "» فيه حروف من أبجدية أخرى تشبه الحروف الإنجليزية — حيلة لتقليد اسم موقع معروف" });
       spans.push({ start: mm.index, end: mm.index + mm[0].length, id: "link-mixed-script" });
     }
+    // A long message that is mostly the same words repeated, or blank lines, is padded to hide its content
+    if (full.length > MAX_INPUT) {
+      var words = full.slice(0, 20000).split(/\s+/).filter(Boolean);
+      var uniq = {}; words.forEach(function (w) { uniq[w] = 1; });
+      var blank = (full.match(/\s/g) || []).length / full.length;
+      if (words.length > 200 && (Object.keys(uniq).length / words.length < 0.15 || blank > 0.6))
+        linkSigns.push({ id: "padded", weight: 2, reason: "الرسالة محشوّة بكلام مكرر أو فراغات طويلة لإخفاء محتواها عن الفحص" });
+    }
     var riskySigns = linkSigns.filter(function (x) { return x.weight > 0; });
+
+    // ---- Phone numbers: a "local" bank or government body asking you to call a foreign number
+    var phones = findPhones(text);
+    var CLAIMS = ["suspended", "card", "update-data", "gov-asks-code", "official-video-call", "parcel", "customs-hold",
+      "fine", "fine-discount", "toll", "utility", "telecom-line", "safe-account", "login-alert", "points-expiry",
+      "prize", "callback", "refund", "id-app-approve", "id-app-login", "flight-refund", "insurance"];
+    var claimsLocal = hits.some(function (h) { return CLAIMS.indexOf(h.id) >= 0; }) ||
+      /(بنك|البنك|مصرف|المصرف|الشرطه|شرطه|وزاره|الوزاره|الجمارك|البريد|النيابه|\bbank\b|police|ministry|customs|\bpost\b)/.test(norm);
+    var foreign = phones.filter(function (p) { return !p.arab; })[0];
+    if (foreign && claimsLocal) {
+      hits.push({ id: "phone-foreign", weight: 3, advice: "callback", params: { region: foreign.region, number: foreign.raw },
+        reason: "رقم الاتصال أو واتساب في الرسالة من " + regionName("ar", foreign.region) + " (" + foreign.raw + ")، بينما تدّعي الرسالة أنها من بنك أو جهة رسمية — هذه الجهات تستخدم أرقامًا محلية" });
+      spans.push({ start: foreign.start, end: foreign.end, id: "phone-foreign" });
+    }
+    // Asked to call a number written in the message itself, by someone claiming to be a bank or official body
+    if (claimsLocal && CALL_NUMBER_EARLY.test(norm) && !hits.some(function (h) { return h.id === "callback"; }))
+      hits.push({ id: "phone-call-given", weight: 2, advice: "callback",
+        reason: "تطلب الاتصال برقم مكتوب في الرسالة نفسها — اتصل فقط بالرقم المكتوب خلف بطاقتك أو في الموقع والتطبيق الرسميين" });
+
+    // ---- QR codes and payment links that do something other than open a page
+    var qr = qrInfo(full);
+    var QR_SIGNS = {
+      upi: [3, "qr-pay", "رمز دفع: مسحه بتطبيق الدفع يرسل مالًا من حسابك. رمز QR لا يستقبل مالًا أبدًا — من يقول «امسح لتستلم المبلغ» محتال"],
+      merchant: [2, "qr-pay-merchant", "رمز دفع لتاجر: مسحه يدفع من حسابك — تأكد من اسم التاجر والمبلغ في تطبيقك قبل التأكيد"],
+      crypto: [3, "qr-crypto", "رمز عملة رقمية: يرسل عملات إلى عنوان مجهول، والدفع لا يمكن استرجاعه"],
+      sms: [2, "qr-sms", "رمز يرسل رسالة نصية جاهزة إلى رقم — قد تكون رسالة مدفوعة أو تشترك بها في خدمة"],
+      wifi: [1, "qr-wifi", "رمز يربط هاتفك بشبكة واي فاي — اتصل فقط بشبكات تعرف أصحابها؛ الشبكة الوهمية ترى ما ترسله"],
+      tel: [1, "qr-tel", "رمز يتصل برقم هاتف عند مسحه — تأكد لمن الرقم قبل الاتصال"]
+    };
+    if (QR_SIGNS[qr.type]) {
+      var qs = QR_SIGNS[qr.type];
+      hits.push({ id: qs[1], weight: qs[0], advice: { upi: "qrpay", merchant: "qrpay", crypto: "wallet", sms: "qrpay" }[qr.type] || "general", reason: qs[2] });
+    }
 
     var score = 0;
     hits.forEach(function (h) { score += h.weight; });
@@ -942,12 +1167,29 @@
         reason: "رابط مع طلب بيانات أو مال — هذا أخطر مزيج في رسائل الاحتيال" });
     }
 
+    // Discounts for real code messages and bank warnings exist to avoid false alarms, but a scammer
+    // can add the same words. So they apply only when the message asks for nothing: no request to
+    // send or reply, no number to call, no link, no money, no government name, no strong scam sign.
+    // Requests to act. Negated verbs ("never send", «لا ترسل») are removed first: they are warnings.
+    var REQUEST_EN = /\b(send|reply|forward|share|give|tell|enter|type|confirm|text|click|tap|open|call|dial|pay|transfer|install|scan)\b[^.!?\n]{0,30}\b(code|otp|pin|password|card|number|details|yes|no|it|link|here|now|app|amount|fee|money)\b/;
+    var REQUEST_AR = /(^|\s)[وف]?(ارسل|ارسلي|ارسله|ارسلها|ارسلوا|ابعث|ابعثه|ابعت|ابعتلي|ابعته|ابعتهولي|اعطني|عطني|عطيني|اعطيني|ادخل|اكتب|حول|حولي|حولوا|زودنا|رد|ردي|ردوا|اعد|قلي|قولي|قوليلي|خبرني|دزلي|دزه|صيفط|صيفطو|صيفطه|صيفطلي|رجعه|رجعيه|اضغط|افتح|سجل|حدث|فعل|ادفع|سدد|ثبت|حمل|امسح|اتصل|اتصلي|كلمنا|تواصل|راسلنا)(\s|$)|(ترسله|ترسلها|ترسلولي|تبعتهولي|تبعتلي|تدزلي|تدزه|تصيفطو|تصيفطهولي|تعطيني|تعطيهولي|تقولي|تقللي|تخبرني|تحولي)(\s|$|[؟?،,.])/;
+    var normReq = norm.replace(/(don'?t|do not|never|not)[ _]\S+/g, " ").replace(/(^|\s)(لا|لن|ما|ماتش|متش|مش)\s\S+/g, " ");
+    var REQUEST_VERB = { test: function () { return REQUEST_EN.test(normReq) || REQUEST_AR.test(normReq); } };
+    var CALL_NUMBER = /(اتصل|اتصلي|اتصلوا|كلمنا|كلمني|تواصل|راسلنا|واتساب|call|dial|ring|contact|whatsapp|text)[^\d\n]{0,25}(\+|00)?\d[\d \-]{6,}/;
+    var MONEY_IDS = ["money", "gift-card", "small-fee", "upfront-fee", "deposit-first", "safe-account", "money-mule"];
+    // A warning can name a scam ("discounts on fines are fake"); what it never does is ask you to act.
+    function asksForSomething() {
+      return REQUEST_VERB.test(norm) || CALL_NUMBER.test(norm) || links.length > 0 ||
+        hits.some(function (h) { return MONEY_IDS.indexOf(h.id) >= 0; });
+    }
+    function discount(points) { score = Math.max(0, score - points); }
+
     // A normal one-time-code message: gives a code, tells you not to share it, no link
     var looksLikeRealCode = /\b(\d{4,8}|\d{3}[- ]\d{3})\b/.test(norm) &&
-      /(لا تشارك|لا تعطي|لا تعط|لا تفصح|do not share|don'?t share|never share)/.test(norm) &&
-      !links.length && !hits.some(function (h) { return h.id === "code-by-mistake"; });
+      /(لا تشارك|لا تعطي|لا تعط|لا تفصح|do not_share|don'?t_share|never_share|do not share|don'?t share|never share)/.test(norm) &&
+      !hits.some(function (h) { return h.id === "code-by-mistake"; }) && !asksForSomething();
     if (looksLikeRealCode) {
-      score = Math.max(0, score - 4);
+      discount(4);
       hits = hits.filter(function (h) { return h.id !== "otp"; });
       hits.push({ id: "real-code", weight: 0, advice: "otp",
         reason: "تبدو رسالة رمز تحقق عادية. إن لم تطلب هذا الرمز بنفسك فقد يحاول أحد دخول حسابك — لا تعطه لأحد" });
@@ -988,14 +1230,20 @@
       /(يحذر|تحذر|يهيب|تهيب)(?![ء-ي]).{0,80}(لا ت|من )|\bwarns?\b.{0,60}(never|don'?t|do not)/.test(norm);
     var imperativeAsk = /(^|[^a-z])(send|give|enter|type|transfer|reply with|forward)( (me|us))? (the |your |this )?(code|otp|pin|password|card|money|amount)/.test(norm.replace(/(never|don'?t|do not|not) (send|give|enter|share|type|transfer|forward)/g, "")) ||
       /(^|\s)(ارسل|ارسلي|اعطني|عطني|ادخل|اكتب|حول|ابعث|زودنا)(\s|$)/.test(norm);
-    if (awareness && !imperativeAsk && !links.length) {
-      score = Math.max(0, score - 4);
+    // A bank's warning is about codes, cards and accounts; any other sign means it is not just a warning
+    var AWARE_TOPICS = ["otp", "card", "suspended", "update-data", "gov-asks-code", "login-alert", "generic-greeting", "urgency", "safe-account", "id-app-login", "id-app-approve"];
+    var onTopic = hits.every(function (h) { return AWARE_TOPICS.indexOf(h.id) >= 0; });
+    if (awareness && onTopic && !imperativeAsk && !asksForSomething()) {
+      discount(4);
       hits.push({ id: "warning-about-scam", weight: 0, advice: "general",
         reason: "تبدو رسالة تحذير من احتيال، وليست احتيالًا بنفسها" });
     }
     // A message that warns about a scam (it says it is fake) is not itself a scam
-    else if (/(لا تصدق|لا تصدقوا|لا تصدقون|نفت|تنفي|ينفي|اشاعه|رسايل احتيال|رساله احتياليه|don'?t (believe|fall for)|(is|are) (a )?scams?\b|fake message)/.test(norm) && !links.length) {
-      score = Math.max(0, score - 4);
+    // "Don't believe…" alone is also a scammer's line; a real warning says the thing is fake or denied
+    else if (/(نفت|تنفي|ينفي|نفى|اشاعه|شائعه|احتيال|احتياليه|مزيف|مزيفه|مزوره|وهمي|وهميه|احذر|احذروا|scam|fake|hoax|beware)/.test(norm) &&
+             /(لا تصدق|لا تصدقوا|لا تصدقون|لا تنخدع|نفت|تنفي|ينفي|نفى|اشاعه|شائعه|رسايل احتيال|رسائل احتيال|رساله احتياليه|don'?t (believe|fall for)|(is|are) (a )?scams?\b|fake message)/.test(norm) &&
+             !asksForSomething()) {
+      discount(4);
       hits.push({ id: "warning-about-scam", weight: 0, advice: "general",
         reason: "تبدو رسالة تحذير من احتيال، وليست احتيالًا بنفسها" });
     }
@@ -1017,7 +1265,9 @@
         if (!advice.some(function (x) { return x.id === a[0]; })) advice.push({ id: a[0], text: a[1] });
       });
     });
-    if (level !== "unclear" && (links.length || hasDangerousAsk)) advice.push({ id: AFTER_CLICK[0], text: AFTER_CLICK[1] });
+    var needsAfterClick = level !== "unclear" && (links.length || hasDangerousAsk);
+    advice = advice.slice(0, needsAfterClick ? 5 : 6);
+    if (needsAfterClick) advice.push({ id: AFTER_CLICK[0], text: AFTER_CLICK[1] });
 
     var reasons = hits.concat(linkSigns)
       .sort(function (a, b) { return b.weight - a.weight; })
@@ -1027,10 +1277,12 @@
       level: level,       // "danger" | "suspicious" | "unclear"
       score: score,
       reasons: reasons,
-      advice: advice.slice(0, 6),
+      advice: advice,
       links: links.map(function (l) { return { host: l.host, real: l.real, official: l.official || null }; }),
-      spans: mergeSpans(spans),  // parts of the original message that raised a sign
-      truncated: full.length > MAX_INPUT
+      phones: phones.map(function (p) { return { number: p.raw, region: p.region, arab: p.arab }; }),
+      qr: qr.type === "text" || qr.type === "url" ? null : qr,
+      spans: mergeSpans(spans.map(function (x) { return { start: toFull(x.start), end: toFull(x.end), id: x.id, tag: x.tag }; })),
+      truncated: long
     };
   }
 
@@ -1064,7 +1316,7 @@
   }
 
   var api = { check: check, normalize: normalize, extractLinks: extractLinks,
-              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, warningText: warningText, RULES: RULES, version: "0.10.0" };
+              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, warningText: warningText, RULES: RULES, findPhones: findPhones, qrInfo: qrInfo, regionName: regionName, version: "0.13.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Kashif = api;
 })(typeof self !== "undefined" ? self : this);
