@@ -1424,6 +1424,10 @@
   Object.keys(ADD11).forEach(function (lang) { Object.assign(I18N[lang].reasons, ADD11[lang].reasons); I18N[lang].ui.truncated = ADD11[lang].truncated; });
   I18N.ar.ui.truncated = "الرسالة طويلة جدًا، ففحصنا أول {n} حرف وآخر {t} حرف منها. الصق الجزء المشكوك فيه وحده لفحص أدق.";
 
+  // v0.12: link from a result to the guide that explains it
+  var ADD12 = {"ar": {"guideLink": "اقرأ الدليل: {title}", "guideLinkOther": "اقرأ الدليل: {title}"}, "en": {"guideLink": "Read the guide: {title}", "guideLinkOther": "Read the guide (Arabic): {title}"}, "ur": {"guideLink": "گائیڈ پڑھیں: {title}", "guideLinkOther": "گائیڈ پڑھیں (انگریزی): {title}"}, "hi": {"guideLink": "गाइड पढ़ें: {title}", "guideLinkOther": "गाइड पढ़ें (अंग्रेज़ी): {title}"}, "tl": {"guideLink": "Basahin ang gabay: {title}", "guideLinkOther": "Basahin ang gabay (Ingles): {title}"}, "bn": {"guideLink": "গাইড পড়ুন: {title}", "guideLinkOther": "গাইড পড়ুন (ইংরেজি): {title}"}};
+  Object.keys(ADD12).forEach(function (lang) { Object.assign(I18N[lang].ui, ADD12[lang]); });
+
   // v0.9: link to the guide pages (in Arabic)
   var ADD9 = { ar: "أشهر رسائل الاحتيال وكيف تكشفها", en: "Common scam messages (Arabic guides)", ur: "عام دھوکہ دہی کے پیغامات (عربی گائیڈ)",
     hi: "आम धोखाधड़ी संदेश (अरबी गाइड)", tl: "Karaniwang scam message (gabay sa Arabic)", bn: "প্রচলিত প্রতারণার মেসেজ (আরবি গাইড)" };

@@ -1,10 +1,10 @@
 // Kashif service worker: works offline after the first visit, and receives
 // shared messages WITHOUT sending them over the network.
-const CACHE = "kashif-v0.11.0";
+const CACHE = "kashif-v0.12.0";
 const SHARE_CACHE = "kashif-share";
 // Named after the OCR library version (Tesseract.js 7): it changes only when the library does
 const OCR_CACHE = "kashif-ocr-tesseract-7.0.0";
-const FILES = ["./", "index.html", "app.js", "src/engine.js", "src/i18n.js", "fonts/fonts.css", "manifest.webmanifest",
+const FILES = ["./", "index.html", "app.js", "src/engine.js", "src/i18n.js", "src/guides-map.js", "fonts/fonts.css", "manifest.webmanifest",
                "icons/icon-192.png", "icons/icon-512.png", "icons/icon-mono.png", "icons/logo.svg", "icons/apple-touch-icon.png",
                "icons/icon-maskable.png", "fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"];
 
@@ -31,8 +31,12 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method === "POST" && url.pathname.endsWith("/share-target")) {
     e.respondWith((async () => {
       const form = await e.request.formData();
-      const text = ["title", "text", "url"].map((k) => form.get(k)).filter(Boolean).join("\n").trim();
+      const text = ["title", "text", "url"].map((k) => form.get(k)).filter((v) => typeof v === "string" && v).join("\n").trim();
       const c = await caches.open(SHARE_CACHE);
+      // A shared screenshot (from WhatsApp, the gallery...) is kept the same way and read on the device
+      const image = form.get("image");
+      if (image && typeof image !== "string" && /^image\//.test(image.type) && image.size < 20 * 1024 * 1024)
+        await c.put("shared-image", new Response(image, { headers: { "Content-Type": image.type } }));
       await c.put("shared", new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } }));
       return Response.redirect("./#shared", 303);
     })());

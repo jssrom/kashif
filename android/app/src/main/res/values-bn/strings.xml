@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kashif</string>
+    <string name="check_label">Kashif দিয়ে পরীক্ষা করুন</string>
+    <string name="no_browser">Kashif খোলার জন্য কোনো ব্রাউজার পাওয়া যায়নি</string>
+</resources>

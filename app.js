@@ -126,6 +126,18 @@
     more.setAttribute("aria-expanded", "false");
     more.textContent = t("showAll").replace("{n}", reasons.length);
 
+    // A guide page that explains this kind of scam: in the reader's language, else English, else Arabic
+    const gl = $("guideLink"), G = self.KashifGuides;
+    let guide = null;
+    if (G && r.level !== "unclear") for (const x of reasons) { guide = G.guides.find((g) => g.ids.includes(x.id)); if (guide) break; }
+    gl.hidden = !guide;
+    if (guide) {
+      const gLang = guide.langs.includes(lang) ? lang : guide.langs.includes("en") && lang !== "ar" ? "en" : "ar";
+      gl.href = G.bases[gLang] + guide.slug + "/";
+      gl.hreflang = gLang;
+      gl.textContent = t(gLang === lang ? "guideLink" : "guideLinkOther").replace("{title}", guide.title[gLang]);
+    }
+
     // The message with the parts that raised a sign marked
     const hl = $("hlBox"), hlText = $("hlText");
     hlText.replaceChildren();
@@ -264,15 +276,41 @@
   }
 
   // ---------- Screenshot reading (on the device, Tesseract.js) ----------
-  $("img").addEventListener("change", async (e) => {
-    const file = e.target.files && e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
+  // One scan at a time: a second picture while one is being read is ignored
+  let busy = false;
+  function lock(on) { busy = on; ["img", "qrImg"].forEach((id) => { const x = $(id); if (x) x.disabled = on; }); }
+
+  // Prepare a screenshot for reading: at most 1600 px wide, and dark-mode screenshots
+  // (light text on a dark background, like WhatsApp at night) turned into dark-on-light.
+  async function prepareForOcr(file) {
+    const bmp = await createImageBitmap(file);
+    try {
+      const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(bmp, 0, 0, w, h);
+      const img = ctx.getImageData(0, 0, w, h), d = img.data;
+      let sum = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4 * 16) { sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; n++; }
+      if (n && sum / n < 110) {
+        for (let i = 0; i < d.length; i += 4) { d[i] = 255 - d[i]; d[i + 1] = 255 - d[i + 1]; d[i + 2] = 255 - d[i + 2]; }
+        ctx.putImageData(img, 0, 0);
+      }
+      return c;
+    } finally { if (bmp.close) bmp.close(); }
+  }
+
+  async function readImage(file) {
+    if (busy) return;
+    lock(true);
     try {
       setStatus(t("ocrPrep"));
       await loadScript("vendor/tesseract/tesseract.min.js", "Tesseract");
-      const langs = { ar: "ara+eng", ur: "urd+eng", hi: "hin+eng", bn: "ben+eng" }[lang] || "eng+ara";
-      const { data } = await Tesseract.recognize(file, langs, {
+      const langs = { ar: "ara+eng", ur: "urd+eng", hi: "hin+eng", bn: "ben+eng", tl: "eng", en: "eng+ara" }[lang] || "eng+ara";
+      let input = file;
+      try { input = await prepareForOcr(file); } catch (e) { /* older browsers: read the file as it is */ }
+      const { data } = await Tesseract.recognize(input, langs, {
         ...TESSERACT,
         logger: (m) => {
           if (m.status === "recognizing text") setStatus(t("ocrRead") + " " + Math.round(m.progress * 100) + "%");
@@ -285,6 +323,13 @@
       setStatus(t("ocrDone"));
       render(text, "image");
     } catch (err) { setStatus(t("ocrFail")); }
+    finally { lock(false); }
+  }
+
+  $("img").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (file) readImage(file);
   });
 
   // ---------- QR codes (on the device: BarcodeDetector, or jsQR) ----------
@@ -294,13 +339,16 @@
         const formats = await BarcodeDetector.getSupportedFormats();
         if (formats.includes("qr_code")) {
           const bmp = await createImageBitmap(file);
-          const codes = await new BarcodeDetector({ formats: ["qr_code"] }).detect(bmp);
-          if (codes.length) return codes[0].rawValue;
+          try {
+            const codes = await new BarcodeDetector({ formats: ["qr_code"] }).detect(bmp);
+            if (codes.length) return codes[0].rawValue;
+          } finally { if (bmp.close) bmp.close(); }
         }
       } catch (e) { /* fall back to jsQR */ }
     }
     await loadScript("vendor/jsqr/jsQR.js", "jsQR");
     const bmp = await createImageBitmap(file);
+    try {
     // Try the full image, then smaller sizes: large photos decode better scaled down
     for (const max of [1600, 1000, 600]) {
       const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
@@ -312,12 +360,14 @@
       if (found && found.data) return found.data;
     }
     return null;
+    } finally { if (bmp.close) bmp.close(); }
   }
 
   $("qrImg").addEventListener("change", async (e) => {
     const file = e.target.files && e.target.files[0];
     e.target.value = "";
-    if (!file) return;
+    if (!file || busy) return;
+    lock(true);
     try {
       setStatus(t("qrReading"));
       const data = await decodeQr(file);
@@ -326,6 +376,7 @@
       msg.value = data;
       render(data, "qr");
     } catch (err) { setStatus(t("qrFail")); }
+    finally { lock(false); }
   });
 
   // ---------- Opened with a message: shortcut (#text=), Android share (#shared), icon shortcuts ----------
@@ -339,6 +390,13 @@
       if (h.startsWith("#text=")) text = decodeURIComponent(h.slice(6).replace(/\+/g, " "));
       else if (h === "#shared" && "caches" in window) {
         const c = await caches.open("kashif-share");
+        const img = await c.match("shared-image");
+        if (img) {
+          const blob = await img.blob(); await c.delete("shared-image"); await c.delete("shared");
+          history.replaceState(null, "", location.pathname);
+          readImage(blob);
+          return;
+        }
         const r = await c.match("shared");
         if (r) { text = await r.text(); await c.delete("shared"); }
       } else {

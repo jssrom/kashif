@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kashif</string>
+    <string name="check_label">Suriin gamit ang Kashif</string>
+    <string name="no_browser">Walang browser para buksan ang Kashif</string>
+</resources>

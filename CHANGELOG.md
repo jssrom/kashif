@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.12.0 — 2026-12
+- **Guides in English** (`guides/en/`), with language links (hreflang) between the Arabic and English pages.
+- **Results link to their guide:** after a check, “Read the guide” opens the page that explains that kind of scam,
+  in the reader's language when it exists (else English, then Arabic). Built from `src/guides-map.js`.
+- **Brand names glued to filler words** (bankmuscatoman.com, omanpostgcc.com) are look-alikes; real names that
+  contain a brand (omanairports.com, emiratesnbd.com) are not.
+- **Screenshots:** dark-mode screenshots (light text on dark) are inverted before reading; large images are scaled to
+  1600 px; one scan at a time; Filipino uses English text recognition.
+- **Android: share a screenshot to Kashif** (WhatsApp, gallery…): kept in the on-device cache and read on the phone.
+- **Android app:** Urdu, Hindi, Filipino and Bengali; an adaptive launcher icon with a themed (Material You) layer.
+- **iPhone and iPad app** (`ios/`): every file inside the app, no network; a “Check with Kashif” action in the share
+  menu that checks the selected text on the phone. Built in GitHub Actions on macOS.
+- **Browser tests** (Playwright, Android and iPhone profiles) run in CI and fail if the page contacts any other site.
+- **One-command release:** `node scripts/release.js X.Y.Z` updates every version number and the README figures;
+  `tests/version.test.js` fails if they disagree. `tests/measure.js` now fails CI if accuracy drops.
+
 ## 0.11.0 — 2026-12
 Fixes from two independent security reviews (December 2026), and dialect coverage.
 

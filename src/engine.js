@@ -775,6 +775,24 @@
   var WORDISH_RE = /[a-z0-9\u0370-\u03FF\u0400-\u04FF.\-]+/gi;
   var LATIN_RE = /[a-z]/i, GRCY_RE = /[\u0370-\u03FF\u0400-\u04FF]/;
 
+  // A known name glued to filler words with no hyphen: bankmuscatoman.com, myomantel.com, omanpostgcc.com.
+  // Only these filler words count, so real names that contain a brand (omanairports.com) are not flagged.
+  var GLUE_WORDS = ["oman", "om", "gcc", "uae", "ksa", "my", "the", "online", "app", "web", "portal", "pay", "payment",
+    "secure", "login", "signin", "verify", "update", "service", "services", "care", "help", "support", "official",
+    "card", "cards", "bank", "express", "track", "tracking", "delivery", "post", "rewards", "reward", "gift", "points",
+    "account", "id", "net", "mobile", "customer", "client", "center", "centre", "info", "alert", "alerts", "refund"];
+  function gluedBrandOf(name) {
+    for (var b = 0; b < BRANDS.length; b++) {
+      var brand = BRANDS[b];
+      if (brand.length < 6 || name === brand) continue;
+      var at = name.indexOf(brand);
+      if (at < 0) continue;
+      var rest = [name.slice(0, at), name.slice(at + brand.length)].filter(Boolean);
+      if (rest.length && rest.every(function (r) { return GLUE_WORDS.indexOf(r) >= 0; })) return brand;
+    }
+    return null;
+  }
+
   function brandIn(tokens) {
     for (var i = 0; i < tokens.length; i++) if (BRANDS.indexOf(tokens[i]) >= 0) return tokens[i];
     return null;
@@ -844,7 +862,7 @@
           reason: "اسم الموقع «" + real + "» يقلّد «" + look + "» وليس موقعه الرسمي" });
       } else {
         // A known name glued to other words: omanpost-delivery.top
-        var realBrand = realTokens.length > 1 ? brandIn(realTokens) : null;
+        var realBrand = realTokens.length > 1 ? brandIn(realTokens) : (userHost ? null : gluedBrandOf(realName));
         if (realBrand) {
           signs.push({ id: "link-brand", weight: 3, params: { brand: realBrand, real: real },
             reason: "اسم الموقع «" + real + "» يقلّد اسم «" + realBrand + "» بإضافة كلمات أخرى" });
@@ -1181,7 +1199,7 @@
   }
 
   var api = { check: check, normalize: normalize, extractLinks: extractLinks,
-              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, warningText: warningText, RULES: RULES, version: "0.11.0" };
+              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, warningText: warningText, RULES: RULES, version: "0.12.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Kashif = api;
 })(typeof self !== "undefined" ? self : this);

@@ -83,3 +83,10 @@ test("the engine has no regex lookbehind (older iPhones cannot load it)", () => 
   const src = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "engine.js"), "utf8");
   assert.ok(!/\(\?<[!=]/.test(src));
 });
+
+test("brand names glued to filler words are look-alikes; real names are not", () => {
+  for (const u of ["bankmuscatoman.com", "omanpostgcc.com", "talabatoman.com"])
+    assert.ok(K.analyseLink("https://" + u + "/x").signs.some((s) => s.id === "link-brand"), u);
+  for (const u of ["omanairports.com", "emiratesnbd.com", "googleusercontent.com"])
+    assert.deepStrictEqual(K.analyseLink("https://" + u + "/x").signs.map((s) => s.id), [], u);
+});
