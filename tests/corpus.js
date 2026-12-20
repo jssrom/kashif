@@ -247,6 +247,11 @@ const SCAMS = {
   ]
 };
 const LEGIT = [
+  // Ordinary messages from the December 2026 security reviews
+  "ممكن ترسل الموقع؟ ما لقيت البيت",
+  "اذا تقدر تحول الاجتماع لبكرة يكون احسن",
+  "Your new SIM is ready. A one-time activation fee of 2 OMR will be added to your next bill.",
+  "صور العرس هنا https://drive.google.com/drive/folders/abc123",
   // Ordinary messages in the same dialects (codes for games, wifi, discounts; real bank notices)
   "سلام خويا، عافاك صيفط ليا كود الويفي ديال الكافي نسيتو",
   "البنك: الكود ديالك هو 482913. ما تعطيه لحتى واحد، حتى لموظف البنك.",

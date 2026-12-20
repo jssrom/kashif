@@ -1,9 +1,12 @@
 // Kashif service worker: works offline after the first visit, and receives
 // shared messages WITHOUT sending them over the network.
-const CACHE = "kashif-v0.10.0";
+const CACHE = "kashif-v0.11.0";
 const SHARE_CACHE = "kashif-share";
+// Named after the OCR library version (Tesseract.js 7): it changes only when the library does
+const OCR_CACHE = "kashif-ocr-tesseract-7.0.0";
 const FILES = ["./", "index.html", "app.js", "src/engine.js", "src/i18n.js", "fonts/fonts.css", "manifest.webmanifest",
-               "icons/icon-192.png", "icons/icon-512.png", "icons/icon-mono.png", "icons/logo.svg", "icons/apple-touch-icon.png"];
+               "icons/icon-192.png", "icons/icon-512.png", "icons/icon-mono.png", "icons/logo.svg", "icons/apple-touch-icon.png",
+               "icons/icon-maskable.png", "fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -11,7 +14,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) =>
-    Promise.all(keys.filter((k) => k !== CACHE && k !== SHARE_CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+    Promise.all(keys.filter((k) => k !== CACHE && k !== SHARE_CACHE && k !== OCR_CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 // The app page, from the cache first (no network), then the network
@@ -44,12 +47,26 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
+  // Only complete, successful answers from Kashif's own site are saved for offline use
+  const keep = (res) => res && res.ok && res.type === "basic" && res.status !== 206;
+
+  // The OCR engine and language files (~15 MB) never change for a given version of the library:
+  // keep them in their own cache, so updating Kashif does not download them again.
+  if (url.pathname.includes("/vendor/tesseract/")) {
+    e.respondWith(caches.open(OCR_CACHE).then((c) => c.match(e.request).then((hit) => hit ||
+      fetch(e.request).then((res) => { if (keep(res)) c.put(e.request, res.clone()); return res; }))));
+    return;
+  }
+
   // Network first so updates arrive quickly; cache when offline.
   e.respondWith(
     fetch(e.request).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(e.request, copy));
+      if (keep(res)) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(e.request, copy));
+      }
       return res;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match("./")))
+    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) =>
+      r || (e.request.mode === "navigate" ? caches.match("./") : Response.error())))
   );
 });

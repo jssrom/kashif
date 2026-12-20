@@ -23,7 +23,7 @@
   function pickLang() {
     try {
       const p = new URLSearchParams(location.search).get("lang");
-      if (p && I18N[p]) return p;
+      if (p && I18N[p]) { try { localStorage.setItem("kashif-lang", p); } catch (e) {} return p; }
     } catch (e) {}
     try { const saved = localStorage.getItem("kashif-lang"); if (saved && I18N[saved]) return saved; } catch (e) {}
     const nav = (navigator.languages || [navigator.language || "ar"]).map((l) => String(l).toLowerCase().split("-")[0]);
@@ -68,8 +68,7 @@
 
   // ---------- Helpers ----------
   function siteUrl() {
-    if (/^https:/.test(location.protocol) && !/claude|anthropic|usercontent/.test(location.hostname))
-      return location.origin + location.pathname;
+    if (/^https:/.test(location.protocol)) return location.origin + location.pathname;
     return SITE_URL;
   }
   function setStatus(s) { statusEl.textContent = s || ""; }
@@ -100,7 +99,7 @@
     // Very long messages are only checked up to a limit (protects the page from freezing)
     const tn = $("truncNote");
     tn.hidden = !r.truncated;
-    if (r.truncated) tn.textContent = t("truncated").replace("{n}", String(Kashif.MAX_INPUT));
+    if (r.truncated) tn.textContent = t("truncated").replace("{n}", String(Kashif.MAX_INPUT)).replace("{t}", String(Kashif.MAX_TAIL));
 
     // A clear warning when nothing was found: no signs does not mean safe
     const uw = $("uWarn");
@@ -158,7 +157,8 @@
     const box = $("links"); box.replaceChildren();
     if (source === "qr") {
       const q = el("div", "qrbox"); q.append(el("b", "", t("qrFound")), el("div", "lk", text)); box.appendChild(q);
-    } else if (r.links.length) {
+    }
+    if (r.links.length) {
       box.appendChild(el("b", "", t("linksLabel")));
       r.links.forEach((l) => box.appendChild(linkLine(l)));
     }
@@ -237,7 +237,16 @@
   $("copyWarn").addEventListener("click", async () => {
     const s = $("warnBtn").dataset.text || "";
     try { await navigator.clipboard.writeText(s); setStatus(t("copied")); }
-    catch (e) { msg.value = s; msg.select(); setStatus(t("copyManual")); }
+    catch (e) {
+      // Fallback: a temporary box, so the message the user checked is never overwritten
+      const ta = document.createElement("textarea");
+      ta.value = s; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e2) {}
+      ta.remove();
+      setStatus(t(ok ? "copied" : "copyManual"));
+    }
   });
 
   // ---------- Load a library from the CDN only when needed ----------
@@ -360,7 +369,7 @@
 
   // ---------- Works offline once opened ----------
   try {
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost") && !/claude|anthropic|usercontent/.test(location.hostname))
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost"))
       navigator.serviceWorker.register("sw.js").catch(() => {});
   } catch (e) {}
 }

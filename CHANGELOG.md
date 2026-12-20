@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.11.0 — 2026-12
+Fixes from two independent security reviews (December 2026), and dialect coverage.
+
+- **Links are read exactly as the browser opens them** (standard URL parser): a backslash trick
+  (`https://evil.top\@google.com`) no longer shows a phishing link as the official site; encoded user names, Unicode
+  names and decimal or hex IP addresses (`http://3232235777/`) are read correctly.
+- **Reassurance lines can no longer cancel a scam.** “Don't believe other messages”, “we will never ask for your PIN”
+  or “do not share the code” only lower the score when the message asks for nothing (no request to send or reply, no
+  number to call, no link, no money) and, for denials, when it really says something is fake or denied. A new test
+  appends these lines to every scam in the corpus.
+- **Free hosting is never “official”:** Google Sites, Forms and Drive, Firebase, GitHub Pages, Cloudflare Pages,
+  Vercel, Netlify, Blogspot, Wix and others get a new sign; the sub-domain is treated as the owner.
+  forms.gle counts as a short link.
+- **Hidden links are found:** invisible characters, full-width and ideographic dots, `[.]` and `hxxp` (new sign).
+- **Long messages:** the first 5,000 and the last 2,000 characters are checked, and padding is a sign.
+- **Dialects:** the code “sent by mistake” trick in Maghrebi and Iraqi Arabic, and fake bank calls asking for card
+  details or the code in Egyptian and Levantine Arabic (12 new scam samples, 9 similar normal messages).
+- **Fewer false alarms:** “ممكن ترسل الموقع؟” no longer counts as a money request; a SIM “activation fee” is no longer
+  an evacuation or advance-fee scam.
+- The “if you clicked” advice is never cut from long advice lists.
+- **Older phones:** no regex lookbehind (Safari before iOS 16.4 could not load the engine); colours no longer depend
+  on CSS `light-dark()` (older iPhones and Android browsers showed no colours).
+- **Offline:** only complete, successful responses are cached; scripts never get the page as a fallback; the OCR
+  files (~15 MB) have their own cache and are not downloaded again after each update.
+- A QR code now shows the real site of its link; copying the family warning never overwrites the message box;
+  a language chosen with `?lang=` is remembered; development leftovers removed; the CSP no longer allows `blob:`
+  workers; CI runs on Node 22.
+
 ## 0.10.0 — 2026-12
 New patterns from Gulf police, central bank and regulator warnings published between September and December 2026.
 

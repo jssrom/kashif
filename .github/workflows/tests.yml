@@ -13,7 +13,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 20
+          node-version: 22
       - run: node --test tests/*.test.js
       - run: node tests/measure.js
   vendor:
@@ -25,6 +25,6 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 20
+          node-version: 22
       - run: sha256sum --check --strict vendor/CHECKSUMS.sha256
       - run: bash scripts/verify-vendor.sh
