@@ -10,8 +10,8 @@ android {
         applicationId "io.github.jssrom.kashif"
         minSdk 23
         targetSdk 34
-        versionCode 4
-        versionName "0.13.0"
+        versionCode 5
+        versionName "0.14.0"
     }
 
     buildTypes {
@@ -25,3 +25,16 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+// The checker's own files (the website) go inside the app, so it works with no internet permission
+def webAssets = layout.buildDirectory.dir("generated/webAssets")
+def copyWeb = tasks.register("copyWeb", Sync) {
+    from(rootProject.file("..")) {
+        include "index.html", "app.js", "manifest.webmanifest", "src/**", "icons/**", "fonts/**", "vendor/**", "guides/**"
+        exclude "vendor/CHECKSUMS.sha256"
+        into "web"
+    }
+    into webAssets
+}
+android.sourceSets.main.assets.srcDir(webAssets)
+tasks.named("preBuild") { dependsOn copyWeb }

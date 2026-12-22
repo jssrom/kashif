@@ -146,3 +146,92 @@ test("phone numbers are listed with their country", async ({ page }) => {
   await expect(page.locator("#links .phone.far")).toContainText("Nigeria");
   await expect(page.locator("#why")).toContainText(/from\W*Nigeria/i);
 });
+
+const result = (page) => page.locator("#result");
+// A blank or drawn picture made in the page: rows = [y, text]
+async function picture(page, w, h, rows, bg = "#fff", ink = "#111") {
+  const b64 = await page.evaluate(([w, h, rows, bg, ink]) => {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"); x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = ink; x.font = "38px Arial";
+    rows.forEach(([y, s]) => x.fillText(s, 40, y));
+    return c.toDataURL("image/png").split(",")[1];
+  }, [w, h, rows, bg, ink]);
+  return { name: "shot.png", mimeType: "image/png", buffer: Buffer.from(b64, "base64") };
+}
+
+test("a very long screenshot is read to its end", async ({ page }) => {
+  await open(page);
+  await page.locator("#lang").selectOption("en");
+  const rows = [];
+  for (let y = 100; y < 7400; y += 170) rows.push([y, "Good morning, see you at the office later today"]);
+  rows.push([7600, "Dear customer, your account is suspended"], [7660, "Verify at http://bankmuscat-login.top/verify"]);
+  await page.locator("#img").setInputFiles(await picture(page, 1080, 8000, rows));
+  await expect(page.locator("#vTitle")).toHaveText("Most likely a scam", { timeout: 80000 });
+});
+
+test("a picture that cannot be read does not leave the previous result on the screen", async ({ page }) => {
+  await open(page);
+  await page.locator("#msg").fill("Your account will be suspended today, act now");
+  await page.locator("#checkBtn").click();
+  await expect(result(page)).toBeVisible();
+  await page.locator("#img").setInputFiles(await picture(page, 400, 300, []));
+  await expect(page.locator("#img")).toBeEnabled({ timeout: 60000 });
+  await expect(result(page)).toBeHidden();
+});
+
+test("a picture shared with a caption: both are checked; an old picture never replaces a new message", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "Share targets are an Android feature");
+  await open(page);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  const share = (withImage) => page.evaluate(async (withImage) => {
+    const c = document.createElement("canvas"); c.width = 300; c.height = 200;
+    c.getContext("2d").fillStyle = "#fff"; c.getContext("2d").fillRect(0, 0, 300, 200);
+    const f = new FormData(); f.set("text", "Send me the OTP code now http://evil-bank.top");
+    if (withImage) f.set("image", new File([await new Promise((r) => c.toBlob(r))], "a.png", { type: "image/png" }));
+    await fetch("share-target", { method: "POST", body: f });
+  }, withImage);
+  await share(true);
+  await page.goto("about:blank"); await page.goto("/#shared");
+  await expect(page.locator("#msg")).toHaveValue(/evil-bank/, { timeout: 60000 });
+  await expect(result(page)).toBeVisible();
+  await share(true); await share(false);
+  expect(await page.evaluate(async () => !!(await (await caches.open("kashif-share")).match("shared-image")))).toBe(false);
+});
+
+test("the page opens in the phone's first language that Kashif speaks", async ({ browser }) => {
+  for (const [langs, expected] of [[["ur-PK", "ar"], "ur"], [["en-US", "ar"], "en"], [["ar-OM", "en"], "ar"], [["fil-PH", "en"], "tl"], [["fr-FR", "ar"], "ar"]]) {
+    const ctx = await browser.newContext();
+    await ctx.addInitScript((l) => Object.defineProperty(navigator, "languages", { get: () => l }), langs);
+    const p = await ctx.newPage(); await p.goto("http://localhost:8787/");
+    await expect(p.locator("html")).toHaveAttribute("lang", expected);
+    await ctx.close();
+  }
+});
+
+test("the iPhone shortcut's #paste address asks for one tap and holds no message", async ({ page }) => {
+  await page.goto("/#paste");
+  await expect(page.locator("#status")).toContainText("Paste");
+  expect(page.url()).not.toContain("#");
+});
+
+test("inside the Android app: the message comes from the app, and the family warning has the public address", async ({ browser }) => {
+  const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..", "..");
+  const types = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", png: "image/png", woff2: "font/woff2", webmanifest: "application/manifest+json" };
+  const ctx = await browser.newContext({ locale: "en-US", serviceWorkers: "block" });
+  await ctx.route("https://appassets.androidplatform.net/**", (r) => {
+    const f = path.join(root, new URL(r.request().url()).pathname);
+    return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: types[f.split(".").pop()] || "application/octet-stream" }) : r.fulfill({ status: 404 });
+  });
+  await ctx.addInitScript(() => {
+    let m = "x ".repeat(2500) + "Your account is suspended. Send the OTP at http://bankmuscat-login.top/verify";
+    window.KashifApp = { message() { const r = m; m = ""; return r; }, clipboard: () => "Your card is blocked, send the PIN" };
+  });
+  const p = await ctx.newPage(); await p.goto("https://appassets.androidplatform.net/index.html");
+  await expect(p.locator("#vTitle")).toHaveText("Most likely a scam");
+  expect(await p.locator("#warnBtn").getAttribute("href")).toContain(encodeURIComponent("https://jssrom.github.io/kashif/"));
+  expect(p.url()).toBe("https://appassets.androidplatform.net/index.html");
+  await p.locator("#pasteBtn").click();
+  await expect(p.locator("#msg")).toHaveValue(/send the PIN/);
+  await ctx.close();
+});

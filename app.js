@@ -7,6 +7,8 @@
   const UA = navigator.userAgent || "";
   const IS_IOS = /iP(hone|ad|od)/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   const IS_ANDROID = /Android/i.test(UA);
+  // Inside the Android app the page is served from files in the app, under this address reserved by Google
+  const IN_APP = location.hostname === "appassets.androidplatform.net";
   // All libraries are served from this site (vendor/), never from another server.
   const TESSERACT = { workerPath: "vendor/tesseract/worker.min.js", corePath: "vendor/tesseract/core",
                       langPath: "vendor/tesseract/lang", workerBlobURL: false, gzip: true };
@@ -27,9 +29,9 @@
     } catch (e) {}
     try { const saved = localStorage.getItem("kashif-lang"); if (saved && I18N[saved]) return saved; } catch (e) {}
     const nav = (navigator.languages || [navigator.language || "ar"]).map((l) => String(l).toLowerCase().split("-")[0]);
-    if (nav.includes("ar")) return "ar";
-    for (const l of nav) { const code = l === "fil" ? "tl" : l; if (["ur", "hi", "tl", "bn"].includes(code)) return code; }
-    return nav.includes("en") ? "en" : "ar";
+    // The first of the phone's languages that Kashif speaks, in the order the person chose
+    for (const l of nav) { const code = l === "fil" ? "tl" : l; if (I18N[code]) return code; }
+    return "ar";
   }
 
   function t(key) { return I18N[lang].ui[key] != null ? I18N[lang].ui[key] : I18N.en.ui[key]; }
@@ -68,7 +70,7 @@
 
   // ---------- Helpers ----------
   function siteUrl() {
-    if (/^https:/.test(location.protocol)) return location.origin + location.pathname;
+    if (/^https:/.test(location.protocol) && !IN_APP) return location.origin + location.pathname;
     return SITE_URL;
   }
   function setStatus(s) { statusEl.textContent = s || ""; }
@@ -99,7 +101,7 @@
     // Very long messages are only checked up to a limit (protects the page from freezing)
     const tn = $("truncNote");
     tn.hidden = !r.truncated;
-    if (r.truncated) tn.textContent = t("truncated").replace("{n}", String(Kashif.MAX_INPUT)).replace("{t}", String(Kashif.MAX_TAIL));
+    if (r.truncated) tn.textContent = t("truncated").replace("{n}", String(Kashif.MAX_TOTAL)).replace("{t}", String(Kashif.MAX_TAIL));
 
     // A clear warning when nothing was found: no signs does not mean safe
     const uw = $("uWarn");
@@ -142,8 +144,11 @@
     const hl = $("hlBox"), hlText = $("hlText");
     hlText.replaceChildren();
     if (r.spans && r.spans.length && source !== "qr") {
-      let pos = 0;
-      const shown = text.length > 1200 ? 1200 : text.length;
+      // In a long message, start a little before the first sign
+      const from = r.spans[0].start > 900 ? r.spans[0].start - 200 : 0;
+      let pos = from;
+      const shown = Math.min(text.length, from + 1200);
+      if (from) hlText.appendChild(document.createTextNode("…"));
       r.spans.forEach((sp) => {
         if (sp.start >= shown) return;
         if (sp.start > pos) hlText.appendChild(document.createTextNode(text.slice(pos, sp.start)));
@@ -215,6 +220,9 @@
     if (scroll) result.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
 
+  // Hide the previous result, so it is never taken for the result of a new picture that could not be read
+  function clearResult() { result.hidden = true; last = null; }
+
   function runCheck() {
     const text = msg.value.trim();
     if (!text) { setStatus(t("empty")); msg.focus(); return; }
@@ -265,7 +273,8 @@
 
   $("pasteBtn").addEventListener("click", async () => {
     try {
-      const s = await navigator.clipboard.readText();
+      // The Android app hands over the clipboard itself (its built-in browser has no paste permission)
+      const s = IN_APP && self.KashifApp ? self.KashifApp.clipboard() : await navigator.clipboard.readText();
       if (!s) { setStatus(t("pasteEmpty")); return; }
       msg.value = s; runCheck();
     } catch (e) { setStatus(t("pasteDenied")); msg.focus(); }
@@ -305,16 +314,20 @@
   let busy = false;
   function lock(on) { busy = on; ["img", "qrImg"].forEach((id) => { const x = $(id); if (x) x.disabled = on; }); }
 
-  // Prepare a screenshot for reading: at most 1600 px wide, and dark-mode screenshots
-  // (light text on a dark background, like WhatsApp at night) turned into dark-on-light.
-  async function prepareForOcr(file) {
+  // Prepare a screenshot for reading: at most 1600 px wide, a long (scrolling) screenshot cut into
+  // parts instead of being shrunk, and dark-mode screenshots (light text on a dark background,
+  // like WhatsApp at night) turned into dark-on-light. Each part is made only when it is needed.
+  const PART_H = 2400, PART_OVERLAP = 120, MAX_PARTS = 12;
+  async function openForOcr(file) {
     const bmp = await createImageBitmap(file);
-    try {
-      const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-      const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+    const k = Math.min(1, 1600 / bmp.width), w = Math.max(1, Math.round(bmp.width * k)), H = Math.max(1, Math.round(bmp.height * k));
+    const count = Math.min(MAX_PARTS, H <= PART_H ? 1 : Math.ceil((H - PART_OVERLAP) / (PART_H - PART_OVERLAP)));
+    const complete = count < MAX_PARTS || count * (PART_H - PART_OVERLAP) + PART_OVERLAP >= H;
+    function part(i) {
+      const top = i * (PART_H - PART_OVERLAP), h = Math.min(PART_H, H - top);
       const c = document.createElement("canvas"); c.width = w; c.height = h;
       const ctx = c.getContext("2d", { willReadFrequently: true });
-      ctx.drawImage(bmp, 0, 0, w, h);
+      ctx.drawImage(bmp, 0, top / k, bmp.width, h / k, 0, 0, w, h);
       const img = ctx.getImageData(0, 0, w, h), d = img.data;
       let sum = 0, n = 0;
       for (let i = 0; i < d.length; i += 4 * 16) { sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; n++; }
@@ -323,32 +336,65 @@
         ctx.putImageData(img, 0, 0);
       }
       return c;
-    } finally { if (bmp.close) bmp.close(); }
+    }
+    return { count, complete, part, close: () => { if (bmp.close) bmp.close(); } };
   }
 
-  async function readImage(file) {
+  // Joins the parts of a long screenshot; a line read twice where two parts overlap is kept once
+  function joinParts(texts) {
+    const out = [];
+    texts.forEach((txt) => {
+      const lines = txt.split("\n").map((l) => l.trim()).filter(Boolean), tail = out.slice(-5);
+      let skip = 0;
+      while (skip < Math.min(5, lines.length) && tail.includes(lines[skip])) skip++;
+      out.push(...lines.slice(skip));
+    });
+    return out.join("\n");
+  }
+
+  // caption: text that was shared together with the picture; it is checked with the text in the picture
+  async function readImage(file, caption = "") {
     if (busy) return;
     lock(true);
+    clearResult();
+    // The picture could not be read, but its caption can still be checked
+    const captionOnly = (status) => {
+      if (caption) { msg.value = caption; render(caption, "text"); }
+      setStatus(status);
+    };
+    let worker = null, pic = null;
     try {
       setStatus(t("ocrPrep"));
       await loadScript("vendor/tesseract/tesseract.min.js", "Tesseract");
       const langs = { ar: "ara+eng", ur: "urd+eng", hi: "hin+eng", bn: "ben+eng", tl: "eng", en: "eng+ara" }[lang] || "eng+ara";
-      let input = file;
-      try { input = await prepareForOcr(file); } catch (e) { /* older browsers: read the file as it is */ }
-      const { data } = await Tesseract.recognize(input, langs, {
+      try { pic = await openForOcr(file); } catch (e) { /* older browsers: read the file as it is */ }
+      const count = pic ? pic.count : 1;
+      let done = 0;
+      worker = await Tesseract.createWorker(langs, 1, {
         ...TESSERACT,
         logger: (m) => {
-          if (m.status === "recognizing text") setStatus(t("ocrRead") + " " + Math.round(m.progress * 100) + "%");
+          if (m.status === "recognizing text") setStatus(t("ocrRead") + " " + Math.round((done + m.progress) / count * 100) + "%");
           else if (/loading/.test(m.status || "")) setStatus(t("ocrLoad") + " " + Math.round((m.progress || 0) * 100) + "%");
         }
       });
-      const text = (data && data.text || "").trim();
-      if (!text) { setStatus(t("ocrNone")); return; }
+      const texts = [];
+      for (; done < count; done++) {
+        const { data } = await worker.recognize(pic ? pic.part(done) : file);
+        texts.push(data && data.text || "");
+      }
+      const read = joinParts(texts);
+      if (!read) { captionOnly(t("ocrNone")); return; }
+      const text = [caption, read].filter(Boolean).join("\n");
       msg.value = text;
       setStatus(t("ocrDone"));
       render(text, "image");
-    } catch (err) { setStatus(t("ocrFail")); }
-    finally { lock(false); }
+      if (pic && !pic.complete) { $("truncNote").textContent = t("imageCut"); $("truncNote").hidden = false; }
+    } catch (err) { captionOnly(t("ocrFail")); }
+    finally {
+      if (pic) pic.close();
+      if (worker) worker.terminate().catch(() => {});
+      lock(false);
+    }
   }
 
   $("img").addEventListener("change", (e) => {
@@ -393,6 +439,7 @@
     e.target.value = "";
     if (!file || busy) return;
     lock(true);
+    clearResult();
     try {
       setStatus(t("qrReading"));
       const data = await decodeQr(file);
@@ -412,14 +459,19 @@
     const h = location.hash || "";
     let text = "";
     try {
-      if (h.startsWith("#text=")) text = decodeURIComponent(h.slice(6).replace(/\+/g, " "));
+      // Android app: the message is handed over directly, never through an address
+      if (IN_APP && self.KashifApp) text = self.KashifApp.message();
+      if (text) { /* from the app */ }
+      else if (h.startsWith("#text=")) text = decodeURIComponent(h.slice(6).replace(/\+/g, " "));
       else if (h === "#shared" && "caches" in window) {
         const c = await caches.open("kashif-share");
         const img = await c.match("shared-image");
         if (img) {
-          const blob = await img.blob(); await c.delete("shared-image"); await c.delete("shared");
+          const blob = await img.blob(), withText = await c.match("shared");
+          const caption = withText ? (await withText.text()).trim() : "";
+          await c.delete("shared-image"); await c.delete("shared");
           history.replaceState(null, "", location.pathname);
-          readImage(blob);
+          readImage(blob, caption);
           return;
         }
         const r = await c.match("shared");
@@ -434,6 +486,14 @@
     if (h.startsWith("#text=") || h === "#shared" || location.search) history.replaceState(null, "", location.pathname);
     if (text) { msg.value = text.trim(); runCheck(); return; }
     if (h === "#check") { msg.focus(); }
+    // The iPhone shortcut copies the message and opens #paste: the message itself is never in the address,
+    // because browsers keep the address in their history
+    if (h === "#paste") {
+      history.replaceState(null, "", location.pathname);
+      clearResult();
+      setStatus(t("pasteTap"));
+      const b = $("pasteBtn"); b.scrollIntoView({ block: "center" }); b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); b.focus({ preventScroll: true });
+    }
     if (h === "#qr") { const q = $("qrBtn"); q.scrollIntoView({ block: "center" }); q.classList.add("pulse"); }
   }
   openedWith();
@@ -452,7 +512,7 @@
 
   // ---------- Works offline once opened ----------
   try {
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost"))
+    if (!IN_APP && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost"))
       navigator.serviceWorker.register("sw.js").catch(() => {});
   } catch (e) {}
 }

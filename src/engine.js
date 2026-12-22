@@ -592,7 +592,7 @@
   // ------------------------------------------------------------------
   var SHORTENERS = ["bit.ly", "tinyurl.com", "cutt.ly", "is.gd", "rb.gy", "shorturl.at", "tiny.cc",
     "ow.ly", "s.id", "t.ly", "v.gd", "rebrand.ly", "goo.su", "t.co", "short.gy", "bit.do", "lnkd.in",
-    "qrco.de", "u.to", "clck.ru", "tinu.be", "shorturl.asia", "forms.gle", "rebrand.ly", "shorte.st", "linkfly.to"];
+    "qrco.de", "u.to", "clck.ru", "tinu.be", "shorturl.asia", "shorte.st", "linkfly.to"];
 
   var RISKY_TLDS = ["top", "xyz", "icu", "click", "live", "shop", "online", "site", "buzz", "vip", "cc",
     "cyou", "sbs", "rest", "monster", "work", "loan", "info", "win", "bond", "lol", "cfd", "qpon",
@@ -611,8 +611,36 @@
   var TOKEN_RE = /[^\s<>"'،]+/g;
   var LEAD_RE = new RegExp("^[^" + HOSTCH + "]+", "i");
   var SCHEME_RE = /^(?:https?:\/\/|www\.)/i;
-  var BARE_RE = new RegExp("^[" + HOSTCH + "][" + HOSTCH + "-]*(?:\\.[" + HOSTCH + "-]+)*\\.[a-z]{2,24}(?:[/?#].*)?$", "i");
+  var BARE_RE = new RegExp("^[" + HOSTCH + "][" + HOSTCH + "-]*(?:\\.[" + HOSTCH + "-]+)*\\.[a-z]{2,24}(?::\\d{1,5})?(?:[/?#].*)?$", "i");
   var MAX_TOKEN = 2048;
+
+  // Real endings of site names (IANA list). A name without
+  // https:// is a link only with one of these, so "code is 482913.Please" or "report.pdf" is not a link.
+  // Refresh it with: node scripts/update-tlds.js
+  var TLDS = (" aaa aarp abb abbott abbvie abc able abogado abudhabi ac academy accenture accountant accountants aco actor ad ads adult ae aeg aero aetna af afl africa ag agakhan agency ai aig airbus airforce airtel akdn al alibaba alipay allfinanz allstate ally alsace alstom am amazon americanexpress americanfamily amex amfam amica amsterdam analytics android anquan anz ao aol apartments app apple aq aquarelle ar arab aramco archi army arpa art arte as asda asia associates at athleta attorney au auction audi audible audio auspost author auto autos aw aws ax axa az azure ba baby baidu banamex band bank bar barcelona barclaycard barclays barefoot bargains baseball basketball bauhaus bayern bb bbc bbt bbva bcg bcn bd be beats beauty beer berlin best bestbuy bet bf bg bh bharti bi bible bid bike bing bingo bio biz bj black blackfriday blockbuster blog bloomberg blue bm bms bmw bn bnpparibas bo boats boehringer bofa bom bond boo book booking bosch bostik boston bot boutique box br bradesco bridgestone broadway broker brother brussels bs bt build builders business buy buzz bv bw by bz bzh ca cab cafe cal call calvinklein cam camera camp canon capetown capital capitalone car caravan cards care career careers cars casa case cash casino cat catering catholic cba cbn cbre cc cd center ceo cern cf cfa cfd cg ch chanel channel charity chase chat cheap chintai christmas chrome church ci cipriani circle cisco citadel citi citic city ck cl claims cleaning click clinic clinique clothing cloud club clubmed cm cn co coach codes coffee college cologne com commbank community company compare computer comsec condos construction consulting contact contractors cooking cool coop corsica country coupon coupons courses cpa cr credit creditcard creditunion cricket crown crs cruise cruises cu cuisinella cv cw cx cy cymru cyou cz dad dance data date dating datsun day dclk dds de deal dealer deals degree delivery dell deloitte delta democrat dental dentist desi design dev dhl diamonds diet digital direct directory discount discover dish diy dj dk dm dnp do docs doctor dog domains dot download drive dtv dubai dupont durban dvag dvr dz earth eat ec eco edeka edu education ee eg email emerck energy engineer engineering enterprises epson equipment er ericsson erni es esq estate et eu eurovision eus events exchange expert exposed express extraspace fage fail fairwinds faith family fan fans farm farmers fashion fast fedex feedback ferrari ferrero fi fidelity fido film final finance financial fire firestone firmdale fish fishing fit fitness fj fk flickr flights flir florist flowers fly fm fo foo food football ford forex forsale forum foundation fox fr free fresenius frl frogans frontier ftr fujitsu fun fund furniture futbol fyi ga gal gallery gallo gallup game games gap garden gay gb gbiz gd gdn ge gea gent genting george gf gg ggee gh gi gift gifts gives giving gl glass gle global globo gm gmail gmbh gmo gmx gn godaddy gold goldpoint golf goo goodyear goog google gop got gov gp gq gr grainger graphics gratis green gripe grocery group gs gt gu gucci guge guide guitars guru gw gy hair hamburg hangout haus hbo hdfc hdfcbank health healthcare help helsinki here hermes hiphop hisamitsu hitachi hiv hk hkt hm hn hockey holdings holiday homedepot homegoods homes homesense honda horse hospital host hosting hot hotels hotmail house how hr hsbc ht hu hughes hyatt hyundai ibm icbc ice icu id ie ieee ifm ikano il im imamat imdb immo immobilien in inc industries infiniti info ing ink institute insurance insure int international intuit investments io ipiranga iq ir irish is ismaili ist istanbul it itau itv jaguar java jcb je jeep jetzt jewelry jio jll jm jmp jnj jo jobs joburg jot joy jp jpmorgan jprs juegos juniper kaufen kddi ke kerryhotels kerryproperties kfh kg kh ki kia kids kim kindle kitchen kiwi km kn koeln komatsu kosher kp kpmg kpn kr krd kred kuokgroup kw ky kyoto kz la lacaixa lamborghini lamer land landrover lanxess lasalle lat latino latrobe law lawyer lb lc lds lease leclerc lefrak legal lego lexus lgbt li lidl life lifeinsurance lifestyle lighting like lilly limited limo lincoln link live living lk llc llp loan loans locker locus lol london lotte lotto love lpl lplfinancial lr ls lt ltd ltda lu lundbeck luxe luxury lv ly ma madrid maif maison makeup man management mango map market marketing markets marriott marshalls mattel mba mc mckinsey md me med media meet melbourne meme memorial men menu merckmsd mg mh miami microsoft mil mini mint mit mitsubishi mk ml mlb mls mm mma mn mo mobi mobile moda moe moi mom monash money monster mormon mortgage moscow moto motorcycles mov movie mp mq mr ms msd mt mtn mtr mu museum music mv mw mx my mz na nab nagoya name navy nba nc ne nec net netbank netflix network neustar new news next nextdirect nexus nf nfl ng ngo nhk ni nico nike nikon ninja nissan nissay nl no nokia norton now nowruz nowtv np nr nra nrw ntt nu nyc nz obi observer office okinawa olayan olayangroup ollo om omega one ong onl online ooo open oracle orange org organic origins osaka otsuka ott ovh pa page panasonic paris pars partners parts party pay pccw pe pet pf pfizer pg ph pharmacy phd philips phone photo photography photos physio pics pictet pictures pid pin ping pink pioneer pizza pk pl place play playstation plumbing plus pm pn pnc pohl poker politie porn post pr praxi press prime pro prod productions prof progressive promo properties property protection pru prudential ps pt pub pw pwc py qa qpon quebec quest racing radio re read realestate realtor realty recipes red redumbrella rehab reise reisen reit reliance ren rent rentals repair report republican rest restaurant review reviews rexroth rich richardli ricoh ril rio rip ro rocks rodeo rogers room rs rsvp ru rugby ruhr run rw rwe ryukyu sa saarland safe safety sakura sale salon samsclub samsung sandvik sandvikcoromant sanofi sap sarl sas save saxo sb sbi sbs sc scb schaeffler schmidt scholarships school schule schwarz science scot sd se search seat secure security seek select sener services seven sew sex sexy sfr sg sh shangrila sharp shell shia shiksha shoes shop shopping shouji show si silk sina singles site sj sk ski skin sky skype sl sling sm smart smile sn sncf so soccer social softbank software sohu solar solutions song sony soy spa space sport spot sr srl ss st stada staples star statebank statefarm stc stcgroup stockholm storage store stream studio study style su sucks supplies supply support surf surgery suzuki sv swatch swiss sx sy sydney systems sz tab taipei talk taobao target tatamotors tatar tattoo tax taxi tc tci td tdk team tech technology tel temasek tennis teva tf tg th thd theater theatre tiaa tickets tienda tips tires tirol tj tjmaxx tjx tk tkmaxx tl tm tmall tn to today tokyo tools top toray toshiba total tours town toyota toys tr trade trading training travel travelers travelersinsurance trust trv tt tube tui tunes tushu tv tvs tw tz ua ubank ubs ug uk unicom university uno uol ups us uy uz va vacations vana vanguard vc ve vegas ventures verisign versicherung vet vg vi viajes video vig viking villas vin vip virgin visa vision viva vivo vlaanderen vn vodka volvo vote voting voto voyage vu wales walmart walter wang wanggou watch watches weather weatherchannel webcam weber website wed wedding weibo weir wf whoswho wien wiki williamhill win windows wine winners wme wolterskluwer woodside work works world wow ws wtc wtf xbox xerox xihuan xin xxx xyz yachts yahoo yamaxun yandex ye yodobashi yoga yokohama you youtube yt yun za zappos zara zero zip zm zone zuerich zw ");
+  // Two-letter or common words that start a sentence after a full stop with no space ("482913.Do not share")
+  var SENTENCE_WORDS = " do so no it in is my me am as at to be by us he we if or an now click today help support live work call open for you one new here how ";
+  function realBareLink(raw) {
+    var m = /^([^/?#:]+)(:\d+)?([/?#].*)?$/.exec(raw);
+    if (!m) return false;
+    var labels = m[1].split("."), end = labels[labels.length - 1], low = end.toLowerCase();
+    if (TLDS.indexOf(" " + low + " ") < 0) return false;
+    if (labels.length > 2 || m[2] || m[3]) return true;
+    // Two parts and nothing after them: may be two sentences stuck together
+    var before = labels[0], sentenceWord = SENTENCE_WORDS.indexOf(" " + low + " ") >= 0;
+    if (!sentenceWord) return true;
+    if (/^\d+$/.test(before)) return false;                        // "482913.do", "at 5.In the"
+    var capital = /^[A-Z][a-z]*$/.test(end);
+    if (!capital || /[-\d]/.test(before)) return true;              // "secure-pay.Click", "evil.click"
+    return low.length > 2 && BRANDS.some(function (b) { return b.length >= 5 && before.toLowerCase().indexOf(b) >= 0; });
+  }
+  // "omanpost-pay.topالآن": Arabic letters stuck to the end of a link are not part of it
+  function cutGluedArabic(tok) {
+    var m = /^((?:https?:\/\/)?[^/?#\u0621-\u064A]*\.([a-z]{2,24})(?::\d{1,5})?)[\u0621-\u064A]/i.exec(tok);
+    if (!m) return tok;
+    var end = m[2].toLowerCase();
+    return TLDS.indexOf(" " + end + " ") >= 0 ? m[1] : tok;
+  }
 
   // A link-only copy of the text that undoes the tricks used to hide links from filters:
   // invisible characters, full-width and ideographic dots, [.] (.) {.}, and hxxp. map[i] is the
@@ -653,15 +681,21 @@
         var lead = LEAD_RE.exec(tok);
         if (lead) { if (lead[0].indexOf("@") >= 0) continue; start += lead[0].length; tok = tok.slice(lead[0].length); }
       }
-      if (!tok || tok.length > MAX_TOKEN) continue;
+      if (!tok) continue;
+      // A very long link is judged by its beginning (the site name is there); it is never skipped
+      var whole = tok.length;
+      if (tok.length > MAX_TOKEN) tok = tok.slice(0, MAX_TOKEN);
+      var cut = cutGluedArabic(tok);
+      if (cut.length < tok.length) { tok = cut; whole = tok.length; TOKEN_RE.lastIndex = start + tok.length; }
       var raw = tok.replace(/[.,!?؟)\]»"']+$/, "");
-      if (!(SCHEME_RE.test(raw) || BARE_RE.test(raw))) continue;
+      if (!SCHEME_RE.test(raw) && !(BARE_RE.test(raw) && realBareLink(raw))) continue;
       if (/^\d+(\.\d+)+$/.test(raw)) continue;          // plain decimals like 12.500
       if (!SCHEME_RE.test(raw) && raw.indexOf("@") >= 0) continue;  // e-mail addresses
       var oStart = view.map[start], oEnd = view.map[start + raw.length - 1] + 1;
       // Found only after undoing a hiding trick: the original text differs from the link
       var obfuscated = orig.slice(oStart, oEnd).replace(/[\u0660-\u0669\u06F0-\u06F9]/g, "0") !==
                        raw.replace(/[0-9]/g, function (d, k) { var o = orig[view.map[start + k]]; return /[\u0660-\u0669\u06F0-\u06F9]/.test(o) ? "0" : d; });
+      if (whole > MAX_TOKEN) oEnd = view.map[start + whole - 1] + 1;    // the whole link, for highlighting and removal
       found.push({ raw: raw, start: oStart, end: oEnd, obfuscated: obfuscated });
     }
     return found;
@@ -711,13 +745,17 @@
 
   // Official sites of those names (checked by hand; add only domains you have verified).
   var OFFICIAL = {
-    google: ["google.com", "youtube.com", "gmail.com"], paypal: ["paypal.com"], apple: ["apple.com", "icloud.com"],
-    icloud: ["icloud.com", "apple.com"], amazon: ["amazon.com", "amazon.ae", "amazon.sa", "amazon.co.uk", "amazon.in"],
-    netflix: ["netflix.com"], whatsapp: ["whatsapp.com", "whatsapp.net"], microsoft: ["microsoft.com", "live.com", "office.com", "outlook.com"],
+    google: ["google.com", "youtube.com", "gmail.com", "google.ae", "google.com.om", "google.com.sa", "google.com.qa", "google.com.kw",
+      "google.com.bh", "google.com.eg", "google.jo", "google.com.lb", "google.iq", "google.co.ma", "google.dz", "google.tn", "google.com.ly",
+      "google.co.in", "google.com.pk", "google.com.bd", "google.com.ph", "google.co.uk", "google.com.tr", "google.de", "google.fr", "google.lk", "google.com.np"], paypal: ["paypal.com"], apple: ["apple.com", "icloud.com"],
+    icloud: ["icloud.com", "apple.com"], amazon: ["amazon.com", "amazon.ae", "amazon.sa", "amazon.eg", "amazon.co.uk", "amazon.in", "amazon.com.tr", "amazon.de", "amazon.fr",
+      "amazon.it", "amazon.es", "amazon.nl", "amazon.se", "amazon.pl", "amazon.ie", "amazon.com.be", "amazon.co.jp", "amazon.sg",
+      "amazon.com.au", "amazon.ca", "amazon.com.mx", "amazon.com.br", "amazon.co.za"],
+    netflix: ["netflix.com"], whatsapp: ["whatsapp.com", "whatsapp.net"], microsoft: ["microsoft.com", "live.com", "office.com", "outlook.com", "microsoftonline.com", "office365.com"],
     outlook: ["outlook.com", "live.com", "microsoft.com"], facebook: ["facebook.com", "fb.com", "meta.com"], instagram: ["instagram.com"],
     tiktok: ["tiktok.com"], snapchat: ["snapchat.com"], dhl: ["dhl.com"], aramex: ["aramex.com"], fedex: ["fedex.com"],
-    ups: ["ups.com"], usps: ["usps.com"], omanpost: ["omanpost.om"], omantel: ["omantel.om"], ooredoo: ["ooredoo.om"],
-    vodafone: ["vodafone.om", "vodafone.com"], bankmuscat: ["bankmuscat.com"], nbo: ["nbo.om"], bankdhofar: ["bankdhofar.com"],
+    ups: ["ups.com"], usps: ["usps.com"], omanpost: ["omanpost.om"], omantel: ["omantel.om"], ooredoo: ["ooredoo.om", "ooredoo.com", "ooredoo.qa", "ooredoo.com.kw", "ooredoo.dz"],
+    vodafone: ["vodafone.om", "vodafone.com", "vodafone.com.eg"], emiratespost: ["emiratespost.ae"], bankmuscat: ["bankmuscat.com"], nbo: ["nbo.om"], bankdhofar: ["bankdhofar.com"],
     sohar: ["soharinternational.com"], ahlibank: ["ahlibank.om"], alizz: ["alizzislamic.com", "alizzislamic.om"],
     rop: ["rop.gov.om"], emirates: ["emirates.com"], qatarairways: ["qatarairways.com"], omanair: ["omanair.com"],
     salamair: ["salamair.com"], talabat: ["talabat.com"], noon: ["noon.com"], careem: ["careem.com"], uber: ["uber.com"],
@@ -730,7 +768,8 @@
   var CHAT_HOSTS = ["wa.me", "api.whatsapp.com", "chat.whatsapp.com", "t.me", "telegram.me", "telegram.dog"];
 
   // Ordinary words that are one letter away from a brand name
-  var NOT_LOOKALIKE = ["career", "careers", "apply", "solar", "ample", "uber", "noon", "amazonia"];
+  var NOT_LOOKALIKE = ["career", "careers", "apply", "solar", "ample", "uber", "noon", "amazonia",
+    "finance", "financial", "salama", "omanoil", "omanport", "omanports", "omanhotel", "omanhotels", "omanfair", "omani", "omania", "mantel", "emirate", "emirati"];
 
   function editDistance(a, b) {
     var prev = [], cur, i, j;
@@ -771,6 +810,11 @@
     return null;
   }
 
+  // Names under .gov.om, .edu.sa ... are given only to government bodies and schools
+  var RESTRICTED_RE = /\.(gov|mil|edu)\.(om|ae|sa|qa|kw|bh|eg|jo|iq|lb|sy|ye|ps|ly|sd|dz|tn|ma|in|pk|bd|ph|lk|np|tr|my|sg|au)$|\.gov\.uk$|\.(gov|mil|edu)$/;
+  // Country endings that scammers buy freely; the exact brand name there is treated as an imitation
+  var OPEN_CC = ["co", "cm", "cc", "to", "ws", "tk", "ml", "ga", "cf", "gq", "su", "ru", "me", "io", "ai", "pw", "la", "vc", "bz", "nu", "tv"];
+
   // A word that mixes Latin letters with Cyrillic or Greek ones that look the same (pаypal with a Cyrillic а)
   var WORDISH_RE = /[a-z0-9\u0370-\u03FF\u0400-\u04FF.\-]+/gi;
   var LATIN_RE = /[a-z]/i, GRCY_RE = /[\u0370-\u03FF\u0400-\u04FF]/;
@@ -801,7 +845,7 @@
   // Sites where anyone can publish a page. They are never "the official site" of a company,
   // and the whole sub-domain is the owner (bankmuscat-login.web.app).
   var USER_HOSTS = ["sites.google.com", "docs.google.com", "drive.google.com", "forms.gle", "storage.googleapis.com",
-    "firebasestorage.googleapis.com", "script.google.com", "1drv.ms", "onedrive.live.com", "dropbox.com", "linktr.ee"];
+    "firebasestorage.googleapis.com", "script.google.com", "1drv.ms", "onedrive.live.com", "dropbox.com", "linktr.ee", "paypal.me"];
   var USER_SUFFIXES = ["web.app", "firebaseapp.com", "github.io", "pages.dev", "workers.dev", "vercel.app", "netlify.app",
     "blogspot.com", "wixsite.com", "weebly.com", "notion.site", "glitch.me", "framer.website", "carrd.co", "000webhostapp.com"];
   var OWN_SITES = ["jssrom.github.io"];   // Kashif itself
@@ -833,6 +877,7 @@
     var realTokens = realName.split(/[\-_0-9]+/).filter(Boolean);
     var hostTokens = host.split(/[.\-_0-9]+/).filter(Boolean);
     var official = userHost ? null : OFFICIAL_OWNER[real];
+    var restricted = !userHost && RESTRICTED_RE.test("." + real);
 
     // wa.me, t.me ...: opens a chat with an unknown number or account
     if (CHAT_HOSTS.indexOf(host) >= 0) {
@@ -850,19 +895,26 @@
       var fakeLooksLikeSite = subLabels.some(function (l) {
         return ["com", "net", "org", "gov", "om", "ae", "sa", "qa", "kw", "bh"].indexOf(l) >= 0;
       });
-      var subBrand = brandIn(subTokens);
-      if (fakeLooksLikeSite || subBrand) {
+      // "visa.example.com" or "noon.example.com" are ordinary words, not a company name
+      var subBrand = brandIn(subTokens.filter(function (x) { return ["visa", "noon", "sohar", "ups"].indexOf(x) < 0; }));
+      if (restricted) { /* the name is checked by the country's registry */ }
+      else if (fakeLooksLikeSite || subBrand) {
         signs.push({ id: "link-disguise", weight: 4, params: { real: real, fake: sub },
           reason: "الرابط يبدأ بـ «" + sub + "» ليبدو رسميًا، لكن الموقع الحقيقي هو «" + real + "»" });
       }
       // A misspelled or borrowed brand name: paypa1.com, bankmuskat.com, omantell-rewards.com
-      var look = lookalikeOf(realName);
-      if (look) {
+      var look = restricted || userHost === "paypal.me" ? null : lookalikeOf(realName);
+      // The exact name on a country's own ending (vodafone.xx): often a real branch that is not on our list yet
+      if (look === realName && tld.length === 2 && OPEN_CC.indexOf(tld) < 0) {
+        signs.push({ id: "link-unlisted", weight: 2, params: { real: real, brand: look },
+          reason: "«" + real + "» يحمل اسم «" + look + "»، لكنه ليس في قائمتنا للمواقع الرسمية — تأكد منه من تطبيق الشركة أو موقعها المعروف" });
+      } else if (look) {
         signs.push({ id: "link-lookalike", weight: 5, params: { real: real, brand: look },
           reason: "اسم الموقع «" + real + "» يقلّد «" + look + "» وليس موقعه الرسمي" });
       } else {
         // A known name glued to other words: omanpost-delivery.top
-        var realBrand = realTokens.length > 1 ? brandIn(realTokens) : (userHost ? null : gluedBrandOf(realName));
+        var realBrand = restricted || userHost === "paypal.me" ? null : realTokens.length > 1 ? brandIn(realTokens) :
+          (userHost || BRANDS.indexOf(realName) >= 0 ? null : gluedBrandOf(realName));
         if (realBrand) {
           signs.push({ id: "link-brand", weight: 3, params: { brand: realBrand, real: real },
             reason: "اسم الموقع «" + real + "» يقلّد اسم «" + realBrand + "» بإضافة كلمات أخرى" });
@@ -871,13 +923,19 @@
       if (RISKY_TLDS.indexOf(tld) >= 0 && SHORTENERS.indexOf(host) < 0 && !userHost)
         signs.push({ id: "link-tld", weight: 3, params: { tld: tld }, reason: "امتداد الموقع (." + tld + ") يكثر استخدامه في الاحتيال" });
       // Bait words as whole words of the host name, never inside another word (bankmuscat ≠ bank)
-      var bait = BAIT_WORDS.filter(function (w) {
-        return hostTokens.some(function (t) {
-          return t === w || t === w + "s" || (w.length >= 5 && t.length > w.length && (t.indexOf(w) === 0 || t.slice(-w.length) === w));
+      var NOT_BAIT = /^(accountan(t|ts|cy)|accounting|supporters?|supportive|trackers?|gifted|payments?gateway)$/;
+      function baitIn(tokens) {
+        return BAIT_WORDS.filter(function (w) {
+          return tokens.some(function (t) {
+            return !NOT_BAIT.test(t) && (t === w || t === w + "s" || (w.length >= 5 && t.length > w.length && (t.indexOf(w) === 0 || t.slice(-w.length) === w)));
+          });
         });
-      });
+      }
+      var bait = restricted ? [] : baitIn(hostTokens);
+      // In front of the site's own name (login.example.com) such a word is ordinary, so it counts less
+      var baitWeight = !userHost && bait.length && !baitIn(real.split(/[.\-_0-9]+/).filter(Boolean)).length ? 1 : 3;
       if (bait.length)
-        signs.push({ id: "link-bait", weight: 3, params: { word: bait[0] }, reason: "اسم الموقع يحتوي كلمات مثل «" + bait[0] + "» لإيهامك أنه رسمي" });
+        signs.push({ id: "link-bait", weight: baitWeight, params: { word: bait[0] }, reason: "اسم الموقع يحتوي كلمات مثل «" + bait[0] + "» لإيهامك أنه رسمي" });
       if ((host.match(/-/g) || []).length >= 2)
         signs.push({ id: "link-hyphens", weight: 2, reason: "اسم الموقع فيه شرطات كثيرة، وهذا شائع في المواقع المزيّفة" });
       if (parts.length >= 5)
@@ -886,7 +944,7 @@
 
     if (SHORTENERS.indexOf(host) >= 0)
       signs.push({ id: "link-short", weight: 3, params: { host: host }, reason: "رابط مختصر (" + host + ") يخفي الموقع الحقيقي" });
-    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host))
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || /^(\d{8,10}|0x[0-9a-f]{8})$/.test(host))   // also the one-number form 3232235777
       signs.push({ id: "link-ip", weight: 4, reason: "الرابط رقم بدل اسم موقع — لا تستخدمه الجهات الموثوقة" });
     if (host.indexOf("xn--") >= 0)
       signs.push({ id: "link-punycode", weight: 4, reason: "اسم الموقع فيه حروف مقنّعة تشبه حروفًا أخرى" });
@@ -962,17 +1020,29 @@
   // ------------------------------------------------------------------
   // ---------- Phone numbers ----------
   // International calling codes → region (ISO 3166). Longest prefix wins.
-  var CALLING = { "968": "OM", "971": "AE", "966": "SA", "965": "KW", "974": "QA", "973": "BH",
-    "20": "EG", "962": "JO", "961": "LB", "963": "SY", "964": "IQ", "970": "PS", "967": "YE", "212": "MA", "213": "DZ",
-    "216": "TN", "218": "LY", "249": "SD", "222": "MR", "252": "SO", "253": "DJ", "269": "KM",
-    "91": "IN", "92": "PK", "880": "BD", "63": "PH", "94": "LK", "977": "NP", "93": "AF", "98": "IR", "90": "TR",
-    "44": "GB", "1": "US", "234": "NG", "233": "GH", "225": "CI", "237": "CM", "254": "KE", "255": "TZ", "256": "UG",
-    "251": "ET", "27": "ZA", "62": "ID", "60": "MY", "84": "VN", "66": "TH", "95": "MM", "855": "KH", "86": "CN",
-    "852": "HK", "886": "TW", "65": "SG", "82": "KR", "81": "JP", "7": "RU", "380": "UA", "375": "BY", "49": "DE",
-    "33": "FR", "39": "IT", "34": "ES", "31": "NL", "32": "BE", "41": "CH", "43": "AT", "46": "SE", "47": "NO",
-    "45": "DK", "48": "PL", "40": "RO", "359": "BG", "30": "GR", "351": "PT", "353": "IE", "61": "AU", "64": "NZ",
-    "55": "BR", "52": "MX", "57": "CO", "51": "PE", "58": "VE", "54": "AR", "56": "CL", "992": "TJ", "998": "UZ",
-    "996": "KG", "993": "TM", "994": "AZ", "995": "GE", "374": "AM", "373": "MD", "371": "LV", "370": "LT", "372": "EE" };
+  var CALLING = {
+    "968": "OM", "971": "AE", "966": "SA", "965": "KW", "974": "QA", "973": "BH", "20": "EG", "962": "JO", "961": "LB", "963": "SY", "964": "IQ", "970": "PS", "967": "YE", "212": "MA",
+    "213": "DZ", "216": "TN", "218": "LY", "249": "SD", "222": "MR", "252": "SO", "253": "DJ", "269": "KM", "211": "SS", "220": "GM", "221": "SN", "223": "ML", "224": "GN", "225": "CI",
+    "226": "BF", "227": "NE", "228": "TG", "229": "BJ", "230": "MU", "231": "LR", "232": "SL", "233": "GH", "234": "NG", "235": "TD", "236": "CF", "237": "CM", "238": "CV", "239": "ST",
+    "240": "GQ", "241": "GA", "242": "CG", "243": "CD", "244": "AO", "245": "GW", "246": "IO", "248": "SC", "250": "RW", "251": "ET", "254": "KE", "255": "TZ", "256": "UG", "257": "BI",
+    "258": "MZ", "260": "ZM", "261": "MG", "262": "RE", "263": "ZW", "264": "NA", "265": "MW", "266": "LS", "267": "BW", "268": "SZ", "27": "ZA", "290": "SH", "291": "ER", "297": "AW",
+    "298": "FO", "299": "GL", "30": "GR", "31": "NL", "32": "BE", "33": "FR", "34": "ES", "350": "GI", "351": "PT", "352": "LU", "353": "IE", "354": "IS", "355": "AL", "356": "MT",
+    "357": "CY", "358": "FI", "359": "BG", "36": "HU", "370": "LT", "371": "LV", "372": "EE", "373": "MD", "374": "AM", "375": "BY", "376": "AD", "377": "MC", "378": "SM", "380": "UA",
+    "381": "RS", "382": "ME", "383": "XK", "385": "HR", "386": "SI", "387": "BA", "389": "MK", "39": "IT", "40": "RO", "41": "CH", "420": "CZ", "421": "SK", "423": "LI", "43": "AT",
+    "44": "GB", "45": "DK", "46": "SE", "47": "NO", "48": "PL", "49": "DE", "500": "FK", "501": "BZ", "502": "GT", "503": "SV", "504": "HN", "505": "NI", "506": "CR", "507": "PA",
+    "508": "PM", "509": "HT", "51": "PE", "52": "MX", "53": "CU", "54": "AR", "55": "BR", "56": "CL", "57": "CO", "58": "VE", "590": "GP", "591": "BO", "592": "GY", "593": "EC",
+    "594": "GF", "595": "PY", "596": "MQ", "597": "SR", "598": "UY", "599": "CW", "60": "MY", "61": "AU", "62": "ID", "63": "PH", "64": "NZ", "65": "SG", "66": "TH", "670": "TL",
+    "673": "BN", "674": "NR", "675": "PG", "676": "TO", "677": "SB", "678": "VU", "679": "FJ", "680": "PW", "681": "WF", "682": "CK", "683": "NU", "685": "WS", "686": "KI", "687": "NC",
+    "688": "TV", "689": "PF", "690": "TK", "691": "FM", "692": "MH", "7": "RU", "81": "JP", "82": "KR", "84": "VN", "850": "KP", "852": "HK", "853": "MO", "855": "KH", "856": "LA",
+    "86": "CN", "880": "BD", "886": "TW", "90": "TR", "91": "IN", "92": "PK", "93": "AF", "94": "LK", "95": "MM", "960": "MV", "972": "IL", "975": "BT", "976": "MN", "977": "NP",
+    "98": "IR", "992": "TJ", "993": "TM", "994": "AZ", "995": "GE", "996": "KG", "998": "UZ", "1": "US" };
+  // +1 is shared: Canada and the Caribbean have their own area codes. +7 6/7… is Kazakhstan.
+  var PLUS1 = { CA: "204 226 236 249 250 257 263 289 306 343 354 365 367 368 382 403 416 418 428 431 437 438 450 468 474 506 514 519 548 579 581 584 587 604 613 639 647 672 683 705 709 742 753 778 780 782 807 819 825 867 873 879 902 905 942", JM: "658 876", TT: "868", BS: "242", BB: "246", DO: "809 829 849", AI: "264", AG: "268", VG: "284", VI: "340", KY: "345", BM: "441", GD: "473", TC: "649", MS: "664", SX: "721", LC: "758", DM: "767", VC: "784", PR: "787 939", KN: "869", GU: "671", MP: "670", AS: "684" };
+  function regionOf(cc, digits) {
+    if (cc === "1") { var area = digits.slice(1, 4); for (var r in PLUS1) if ((" " + PLUS1[r] + " ").indexOf(" " + area + " ") >= 0) return r; }
+    if (cc === "7" && /^7[67]/.test(digits)) return "KZ";
+    return CALLING[cc];
+  }
   // Arab countries: numbers a bank or government body in the region would plausibly use
   var ARAB_CODES = ["968", "971", "966", "965", "974", "973", "20", "962", "961", "963", "964", "970", "967", "212",
     "213", "216", "218", "249", "222", "252", "253", "269"];
@@ -989,7 +1059,8 @@
   // International numbers (+… or 00…) and WhatsApp links (wa.me/…), with their region
   function findPhones(text) {
     var view = linkView(String(text || "")), src = view.text, out = [], m;
-    var re = /(?:\+|(?:^|[^\d])00)\s?(\d[\d \-().]{6,18}\d)|(?:wa\.me\/|whatsapp\.com\/send\/?\?phone=)(\d{8,15})/gi;
+    // "00" counts only at the start of a number, so "45.00 2026-12-20" (an amount and a date) is not a phone number
+    var re = /(?:\+\s?|(?:^|[^\d.,:/+\-])00)(\d[\d \-().]{6,18}\d)|(?:wa\.me\/|whatsapp\.com\/send\/?\?phone=)(\d{8,15})/gi;
     while ((m = re.exec(src))) {
       var digits = (m[1] || m[2]).replace(/\D/g, "");
       if (digits.length < 8 || digits.length > 15) continue;
@@ -997,7 +1068,7 @@
       if (!cc) continue;
       var raw = m[0].replace(/^[^+\dw]+/i, "");
       var at = m.index + m[0].indexOf(raw.charAt(0));
-      out.push({ raw: raw, digits: digits, cc: cc, region: CALLING[cc], arab: ARAB_CODES.indexOf(cc) >= 0,
+      out.push({ raw: raw, digits: digits, cc: cc, region: regionOf(cc, digits), arab: ARAB_CODES.indexOf(cc) >= 0,
                  start: view.map[at], end: view.map[Math.min(at + raw.length, view.map.length - 1) - 1] + 1 });
     }
     return out;
@@ -1016,7 +1087,12 @@
   }
   function qrInfo(data) {
     var s = String(data || "").trim(), m;
-    if ((m = /^upi:\/\/pay\?(.*)$/i.exec(s))) {
+    // Codes that link a new device to your account: whoever shows you the code gets the account
+    if (/^(https?:\/\/wa\.me\/settings\/linked_devices\S*|[12]@[A-Za-z0-9+\/=,_\-]{40,})$/i.test(s)) return { type: "device", app: "WhatsApp" };
+    if (/^(tg:\/\/login\?|https?:\/\/t\.me\/login\/)/i.test(s)) return { type: "device", app: "Telegram" };
+    if (/^(sgnl:\/\/linkdevice|tsdevice:)/i.test(s)) return { type: "device", app: "Signal" };
+    if (/^https:\/\/(www\.)?discord(app)?\.com\/ra\//i.test(s)) return { type: "device", app: "Discord" };
+    if ((m = /^(?:upi:\/\/(?:pay|mandate|collect)|(?:phonepe|paytmmp|paytm|gpay|tez|bhim|credpay):\/\/(?:upi\/)?(?:pay|mandate|collect))\/?\?(.*)$/i.exec(s))) {
       var p = params(m[1]);
       return { type: "upi", payee: p.pn || "", address: p.pa || "", amount: p.am || "", currency: p.cu || (p.am ? "INR" : ""), note: p.tn || "" };
     }
@@ -1028,21 +1104,42 @@
     if ((m = /^tel:(.+)$/i.exec(s))) return { type: "tel", number: m[1].trim() };
     if ((m = /^(?:sms|smsto|mms|mmsto):([^?:]*)[?:]?(?:body=)?(.*)$/i.exec(s)))
       return { type: "sms", number: m[1].trim(), body: (function () { try { return decodeURIComponent(m[2]); } catch (e) { return m[2]; } })() };
-    if ((m = /^mailto:([^?]*)/i.exec(s))) return { type: "mail", to: m[1] };
+    if ((m = /^mailto:([^?]*)/i.exec(s)) || (m = /^MATMSG:TO:([^;]*)/i.exec(s))) return { type: "mail", to: m[1] };
     if ((m = /^(bitcoin|ethereum|litecoin|tron|usdt|bitcoincash|dogecoin|monero|ripple|solana|bnb|binancecoin):([^?]+)\??(.*)$/i.exec(s)))
       return { type: "crypto", coin: m[1].toLowerCase(), address: m[2], amount: params(m[3]).amount || params(m[3]).value || "" };
     if (/^(bc1[a-z0-9]{20,60}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|T[1-9A-HJ-NP-Za-km-z]{33})$/.test(s))
       return { type: "crypto", coin: "", address: s, amount: "" };
     if (/^geo:/i.test(s)) return { type: "geo" };
     if (/^BEGIN:VCARD/i.test(s)) { var fn = /\nFN[^:]*:(.*)/i.exec(s); return { type: "contact", name: fn ? fn[1].trim() : "" }; }
+    if ((m = /^MECARD:(?:.*;)?N:([^;]*)/i.exec(s))) return { type: "contact", name: m[1] };
     if (/^(https?:\/\/|www\.)/i.test(s)) return { type: "url" };
     return { type: "text" };
   }
 
-  var MAX_INPUT = 5000;   // a long message is checked in two parts: its first 5000 characters
-  var MAX_TAIL = 2000;    // and its last 2000, so filler cannot push the scam out of view
+  var MAX_INPUT = 5000;   // a long message is checked in parts of 5000 characters
+  var MAX_TAIL = 2000;    // the first part is read together with the last 2000 characters
+  var MAX_TOTAL = 60000;  // beyond this only the beginning and the end are checked, and the page says so
+  var OVERLAP = 600;      // parts overlap, so a scam on the edge between two parts is seen whole
 
+  // Checks a message. A long one is checked part by part, and the most suspicious part gives the result,
+  // so a scam cannot hide in the middle of a long text.
   function check(message, options) {
+    var full = String(message || "");
+    var best = checkPart(full, options);
+    if (full.length <= MAX_INPUT + MAX_TAIL) return best;
+    var end = Math.min(full.length, MAX_TOTAL);
+    for (var at = MAX_INPUT - OVERLAP; at < end; at += MAX_INPUT - OVERLAP) {
+      var part = checkPart(full.slice(at, Math.min(at + MAX_INPUT, end)), options);
+      if (part.score > best.score) {
+        part.spans = part.spans.map(function (x) { return { start: x.start + at, end: x.end + at }; });
+        best = part;
+      }
+    }
+    best.truncated = full.length > MAX_TOTAL;
+    return best;
+  }
+
+  function checkPart(message, options) {
     var opts = options || {};
     var full = String(message || "");
     var long = full.length > MAX_INPUT + MAX_TAIL;
@@ -1117,8 +1214,11 @@
     var CLAIMS = ["suspended", "card", "update-data", "gov-asks-code", "official-video-call", "parcel", "customs-hold",
       "fine", "fine-discount", "toll", "utility", "telecom-line", "safe-account", "login-alert", "points-expiry",
       "prize", "callback", "refund", "id-app-approve", "id-app-login", "flight-refund", "insurance"];
+    // The message speaks AS a bank or official body (its first words, "dear customer", "this is the bank…").
+    // Only mentioning one ("I sent it to your bank", «البريد الإلكتروني») is not a claim.
+    var CLAIMS_TO_BE = /^\W{0,3}(ال)?(بنك|مصرف|شرطه|وزاره|جمارك|نيابه|بريد (?!ال?الكتروني))|(^|\s)(عميلنا|عزيزي العميل|عزيزتي العميله|عميل البنك)|(معك|معاك|انا من|نحن|احنا|من قبل|يتحدث معك|قسم|موظف|فريق) .{0,25}(بنك|البنك|المصرف|الشرطه|شرطه|وزاره|الوزاره|الجمارك|النيابه)|^\W{0,3}(the )?([a-z&]+ ){0,3}(bank|police|ministry|customs|post)\b ?([:\-–,.!]|of\b|alert|notice|dept|department)|dear (valued )?(customer|client|user|account holder|cardholder)|(this is|calling from|we are|i am from|i'?m from|on behalf of) (the )?.{0,25}\b(bank|police|ministry|customs)\b/;
     var claimsLocal = hits.some(function (h) { return CLAIMS.indexOf(h.id) >= 0; }) ||
-      /(بنك|البنك|مصرف|المصرف|الشرطه|شرطه|وزاره|الوزاره|الجمارك|البريد|النيابه|\bbank\b|police|ministry|customs|\bpost\b)/.test(norm);
+      CLAIMS_TO_BE.test(norm);
     var foreign = phones.filter(function (p) { return !p.arab; })[0];
     if (foreign && claimsLocal) {
       hits.push({ id: "phone-foreign", weight: 3, advice: "callback", params: { region: foreign.region, number: foreign.raw },
@@ -1132,7 +1232,12 @@
 
     // ---- QR codes and payment links that do something other than open a page
     var qr = qrInfo(full);
+    if (qr.type === "text") {      // a payment link inside an ordinary message
+      var payLink = /(^|\s)((?:upi|phonepe|paytmmp|paytm|gpay|tez|bhim|credpay):\/\/\S+)/i.exec(text);
+      if (payLink) { var inner = qrInfo(payLink[2]); if (inner.type === "upi") qr = inner; }
+    }
     var QR_SIGNS = {
+      device: [6, "qr-device", "رمز يربط جهازًا جديدًا بحسابك في " + (qr.app || "") + ": من أعطاك الرمز سيقرأ رسائلك ويتحكم بحسابك — لا تمسحه إلا إذا كان على شاشة جهازك أنت"],
       upi: [3, "qr-pay", "رمز دفع: مسحه بتطبيق الدفع يرسل مالًا من حسابك. رمز QR لا يستقبل مالًا أبدًا — من يقول «امسح لتستلم المبلغ» محتال"],
       merchant: [2, "qr-pay-merchant", "رمز دفع لتاجر: مسحه يدفع من حسابك — تأكد من اسم التاجر والمبلغ في تطبيقك قبل التأكيد"],
       crypto: [3, "qr-crypto", "رمز عملة رقمية: يرسل عملات إلى عنوان مجهول، والدفع لا يمكن استرجاعه"],
@@ -1142,7 +1247,8 @@
     };
     if (QR_SIGNS[qr.type]) {
       var qs = QR_SIGNS[qr.type];
-      hits.push({ id: qs[1], weight: qs[0], advice: { upi: "qrpay", merchant: "qrpay", crypto: "wallet", sms: "qrpay" }[qr.type] || "general", reason: qs[2] });
+      hits.push({ id: qs[1], weight: qs[0], advice: { upi: "qrpay", merchant: "qrpay", crypto: "wallet", sms: "qrpay", device: "device" }[qr.type] || "general",
+                  params: qr.type === "device" ? { app: qr.app } : {}, reason: qs[2] });
     }
 
     var score = 0;
@@ -1316,7 +1422,7 @@
   }
 
   var api = { check: check, normalize: normalize, extractLinks: extractLinks,
-              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, warningText: warningText, RULES: RULES, findPhones: findPhones, qrInfo: qrInfo, regionName: regionName, version: "0.13.0" };
+              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, MAX_TOTAL: MAX_TOTAL, warningText: warningText, RULES: RULES, findPhones: findPhones, qrInfo: qrInfo, regionName: regionName, version: "0.14.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Kashif = api;
 })(typeof self !== "undefined" ? self : this);

@@ -1,6 +1,6 @@
 // Kashif service worker: works offline after the first visit, and receives
 // shared messages WITHOUT sending them over the network.
-const CACHE = "kashif-v0.13.0";
+const CACHE = "kashif-v0.14.0";
 const SHARE_CACHE = "kashif-share";
 // Named after the OCR library version (Tesseract.js 7): it changes only when the library does
 const OCR_CACHE = "kashif-ocr-tesseract-7.0.0";
@@ -37,6 +37,7 @@ self.addEventListener("fetch", (e) => {
       const image = form.get("image");
       if (image && typeof image !== "string" && /^image\//.test(image.type) && image.size < 20 * 1024 * 1024)
         await c.put("shared-image", new Response(image, { headers: { "Content-Type": image.type } }));
+      else await c.delete("shared-image");      // a picture left from an earlier share must not replace this message
       await c.put("shared", new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } }));
       return Response.redirect("./#shared", 303);
     })());

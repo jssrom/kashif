@@ -2,7 +2,9 @@ name: android app
 on:
   push:
     branches: [main]
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", ".github/workflows/android.yml", "index.html", "app.js", "src/**", "icons/**", "fonts/**", "vendor/**", "guides/**"]
+  pull_request:
+    paths: ["android/**", ".github/workflows/android.yml", "index.html", "app.js", "src/**", "icons/**", "fonts/**", "vendor/**", "guides/**"]
   workflow_dispatch:
 permissions: {}
 jobs:
@@ -30,6 +32,7 @@ jobs:
   release:
     # Only this job may write to the repository, and it runs no build code
     needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

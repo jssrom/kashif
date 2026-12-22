@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Kashif for Android: no permissions at all. It never reads your messages by itself;
-     it only receives text that you choose to select or share. -->
+     it only receives text that you choose to select or share. With no internet permission,
+     nothing it receives can leave the phone. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
@@ -8,13 +9,14 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="false"
-        android:supportsRtl="true">
+        android:supportsRtl="true"
+        android:theme="@style/KashifTheme">
 
         <!-- Opens the checker from the home screen -->
         <activity
             android:name=".OpenActivity"
             android:exported="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -27,8 +29,7 @@
             android:label="@string/check_label"
             android:exported="true"
             android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.PROCESS_TEXT" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -42,7 +43,7 @@
         </activity>
     </application>
 
-    <!-- Lets the app find a browser to open the checker on Android 11+ -->
+    <!-- Lets the app open tapped links in the browser on Android 11+ -->
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />

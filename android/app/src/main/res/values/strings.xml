@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">كاشف</string>
     <string name="check_label">افحص بكاشف</string>
-    <string name="no_browser">لا يوجد متصفح لفتح كاشف</string>
+    <string name="no_browser">تعذّر فتح هذا على هاتفك</string>
 </resources>
