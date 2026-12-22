@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">کاشف</string>
     <string name="check_label">کاشف سے جانچیں</string>
-    <string name="no_browser">کاشف کھولنے کے لیے کوئی براؤزر نہیں ملا</string>
+    <string name="no_browser">یہ آپ کے فون پر نہیں کھل سکا</string>
 </resources>

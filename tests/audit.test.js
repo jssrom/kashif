@@ -59,11 +59,10 @@ test("disclaimer evasion: appending a reassurance line to any scam does not hide
 });
 
 test("a long message is checked at the end too", () => {
-  // Up to 7000 characters are checked whole; beyond that, the first 5000 and the last 2000
   assert.strictEqual(K.check("مرحبا ".repeat(900) + " تم ايقاف بطاقتك ادخل رقم البطاقة bit.ly/x").level, "danger");
   const r = K.check("مرحبا ".repeat(1500) + " تم ايقاف بطاقتك ادخل رقم البطاقة bit.ly/x");
   assert.strictEqual(r.level, "danger");
-  assert.strictEqual(r.truncated, true);
+  assert.strictEqual(r.truncated, false);      // everything was checked, part by part
   assert.ok(r.reasons.some((x) => x.id === "padded"));
 });
 

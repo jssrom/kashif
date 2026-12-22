@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">Kashif</string>
     <string name="check_label">Kashif দিয়ে পরীক্ষা করুন</string>
-    <string name="no_browser">Kashif খোলার জন্য কোনো ব্রাউজার পাওয়া যায়নি</string>
+    <string name="no_browser">এটি আপনার ফোনে খোলা যায়নি</string>
 </resources>

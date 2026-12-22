@@ -31,7 +31,7 @@ for (const [name, text] of Object.entries(CASES)) {
 }
 
 test("very long messages are checked up to the limit and marked", () => {
-  const r = K.check("تم ايقاف بطاقتك اضغط هنا bit.ly/x " + rep("ا", 10000));
+  const r = K.check("تم ايقاف بطاقتك اضغط هنا bit.ly/x " + rep("ا", 70000));
   assert.strictEqual(r.truncated, true);
   assert.notStrictEqual(r.level, "unclear");
 });

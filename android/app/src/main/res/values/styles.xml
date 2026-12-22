@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light or dark with the phone; the page inside follows it -->
+    <style name="KashifTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:statusBarColor">@color/ic_launcher_background</item>
+    </style>
+    <color name="page">#F5F5F2</color>
+</resources>

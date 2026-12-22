@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.14.0 — 2026-12
+Fixes from the second audit (each has a permanent test in tests/audit2.test.js or tests/e2e):
+- **Links:** a link longer than 2,048 characters is no longer skipped; links with a port or with Arabic letters stuck to
+  the end are found; two sentences stuck together (“482913.Do not share it”) and file names are no longer taken for links.
+- **Official sites:** more verified country sites (Amazon, Google, Ooredoo, Vodafone Egypt, Emirates Post, Microsoft sign-in);
+  government and school names (.gov.om, .edu.sa…) are not called imitations; the exact brand name on another country's
+  ending gets a mild “not on our list” note (link-unlisted) instead of “imitation”.
+- **QR codes:** codes that link a new device to your WhatsApp, Telegram, Signal or Discord account are now a strong
+  sign (qr-device); more payment apps are recognised, also inside a message.
+- **Long messages:** up to 60,000 characters are checked, part by part, so nothing can hide in the middle.
+- **Phone numbers:** no phantom numbers from an amount and a date; all calling codes; Canada, the Caribbean and Kazakhstan
+  are named correctly; only a message that speaks as a bank or official body gets the foreign-number sign.
+- **Pictures:** long screenshots are read in parts instead of being shrunk; a picture that cannot be read no longer leaves
+  the previous result on the screen; a caption shared with a picture is checked too.
+- **Language:** the page opens in the first of the phone's languages that Kashif speaks.
+- **Privacy:** the Android app now runs Kashif from files inside the app (still no permissions, not even internet) instead
+  of opening the browser, and no longer cuts messages at 4,000 characters. The iPhone shortcut copies the message and
+  opens #paste. In both cases the message no longer ends up in the browser history. If you made the shortcut
+  before, please make it again with the new steps.
+
 ## 0.13.0 — 2026-12
 - **Phone numbers:** international numbers (+…, 00…) and WhatsApp links (wa.me/…) are found, with their country
   (named in the reader's language). A message that claims to be from a bank or official body but gives a number
