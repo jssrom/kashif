@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+- **Links written with a spaced-out dot** (`bankmuscat-update . xyz`, `omanpost-fee .top`, or a dot at the start of
+  the next line) are found and get the “disguised link” sign. Only common and risky endings are joined, so ordinary
+  sentences (“see you . ok”) are left alone. Full-width letters inside a link (ｂｉｔ.ｌｙ) are read the way browsers read them.
+- **“Contact on Telegram”** and “reach via WhatsApp” (without “me” or “us”) count as moving the chat elsewhere, so
+  job and prize offers that end this way are caught. “New message on WhatsApp” is not affected.
+- **The telecom regulator** (هيئة الاتصالات / هيئة تنظيم الاتصالات, Telecom Regulatory Authority) counts as an official
+  body, so “send us the code” in its name scores higher; “شريحتك ستتوقف” (your SIM will stop) is a SIM threat.
+- 7 new scam samples and 7 ordinary look-alikes; one test per fix in `tests/audit3.test.js`.
+
 ## 0.14.0 — 2026-12
 Fixes from the second audit (each has a permanent test in tests/audit2.test.js or tests/e2e):
 - **Links:** a link longer than 2,048 characters is no longer skipped; links with a port or with Arabic letters stuck to

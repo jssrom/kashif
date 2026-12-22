@@ -290,6 +290,7 @@
     { id: "telecom-line", weight: 3, advice: "account",
       reason: "يهدد بإيقاف رقمك أو شريحتك ويطلب توثيقها عبر رابط",
       re: [/(سيتم|راح يتم) (ايقاف|فصل|الغاء|تعطيل) (خطك|رقمك|شريحتك|الشريحه)/, /(توثيق|تحديث بيانات|تسجيل) (الشريحه|شريحتك|خطك|رقمك)/,
+           /(شريحتك|الشريحه|شريحه رقمك) (ستتوقف|سيتم ايقافها|راح تتوقف|بتتوقف|ستفصل|سيتم فصلها|ستلغي|سيتم الغاوها)/,
            /(sim|line|number|mobile service) (will be |has been )?(suspended|deactivated|blocked|terminated)/, /re-?register (your )?sim|sim (verification|registration) (required|pending)/] },
 
     { id: "subscription", weight: 3, advice: "account",
@@ -430,7 +431,10 @@
       reason: "يطلب منك الانتقال إلى واتساب أو تيليجرام مع شخص مجهول — المحتالون يهربون من القنوات الرسمية",
       re: [/wa\.me\/|api\.whatsapp\.com\/send|chat\.whatsapp\.com\/|(^|[^a-z])t\.me\/|telegram\.me\//,
            /(تواصل|تواصلوا|راسل|راسلني|راسلنا|كلم|كلمني|كلمنا|اضفني|ضيفني) ?(معنا|معي|معانا)? ?(على|عبر|في|ب)? ?(الواتساب|واتساب|الواتس|واتس|تيليجرام|تلغرام|التلغرام|التيليجرام|التليجرام)/,
-           /(contact|message|text|reach|chat with|add|dm) (me|us) (on|via|at|through) (whatsapp|telegram|signal)/, /(whatsapp|telegram)( me)?:? ?(@\w{3,}|\+?\d[\d ]{6,})/, /telegram @\w{3,}|@\w{3,} (on|via) telegram/] },
+           /(contact|message|text|reach|chat with|add|dm) (me|us) (on|via|at|through) (whatsapp|telegram|signal)/,
+           // "Contact on Telegram", "reach via WhatsApp": the same request without "me" or "us"
+           // (not "message on WhatsApp", which is how apps say a new message arrived)
+           /(^|[^a-z])(contact|reach|dm|text|chat) (on|via|through) (whatsapp|telegram|signal)/, /(whatsapp|telegram)( me)?:? ?(@\w{3,}|\+?\d[\d ]{6,})/, /telegram @\w{3,}|@\w{3,} (on|via) telegram/] },
 
     { id: "callback", weight: 4, advice: "callback",
       reason: "يدّعي طلبًا أو خصمًا لم تقم به ويطلب الاتصال برقم في الرسالة — المتصل سيطلب بياناتك أو يثبّت برنامجًا على جهازك",
@@ -643,9 +647,13 @@
   }
 
   // A link-only copy of the text that undoes the tricks used to hide links from filters:
-  // invisible characters, full-width and ideographic dots, [.] (.) {.}, and hxxp. map[i] is the
+  // invisible characters, full-width letters and dots, ideographic dots, [.] (.) {.}, spaced-out dots, and hxxp. map[i] is the
   // position in the original text, so highlights still line up.
-  var LINK_INVISIBLE = /[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/;
+  // Endings that are joined across a spaced-out dot (a short list on purpose: common and risky
+  // endings and Arab-region country codes; endings that are everyday words, like help, live or win, are left out)
+  var SPACED_TLDS = " com net org info biz io co om ae sa qa kw bh eg jo top xyz icu click shop online site vip cc cyou sbs " +
+    "cfd qpon ru su tk ml ga cf gq buzz ";
+  var LINK_INVISIBLE =/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/;
   function linkView(text) {
     var out = [], map = [], i = 0, n = text.length;
     while (i < n) {
@@ -654,11 +662,24 @@
       if (c === "\u3002" || c === "\uFF0E" || c === "\uFF61") { out.push("."); map.push(i); i++; continue; }
       if ((c === "[" || c === "(" || c === "{") && text[i + 1] === "." && "])}".indexOf(text[i + 2]) >= 0 &&
           /[a-z0-9]/i.test(text[i - 1] || "") && /[a-z0-9]/i.test(text[i + 3] || "")) { out.push("."); map.push(i); i += 3; continue; }
+      // A dot with spaces around it before a common ending: "bankmuscat-update . xyz", "secure-pay .top".
+      // Only after a Latin label of 3+ characters and before an ending from SPACED_TLDS, so ordinary
+      // sentences ("see you . ok", "office . Co-workers") are left alone. "name. com" is not joined:
+      // that is how sentences end.
+      // (Checked on the cleaned copy, so invisible characters inside the name don't break it; a line break counts as a space.)
+      if ((c === " " || c === "\n" || c === "\r" || c === "\t") && /[a-z0-9][a-z0-9-]{2}$/i.test(out.slice(-3).join("")) &&
+          /[a-z0-9]$/i.test(out.slice(-1).join(""))) {
+        var sd = /^[ \t\r\n]{1,3}\.[ \t]{0,3}([a-z]{2,7})(?=$|[\s\/?#,!؟،):]|\.(?:\s|$)|[\u0600-\u06FF])/i.exec(text.slice(i, i + 16));
+        if (sd && SPACED_TLDS.indexOf(" " + sd[1].toLowerCase() + " ") >= 0) {
+          out.push("."); map.push(i); i += sd[0].length - sd[1].length; continue;
+        }
+      }
       if ((c === "h" || c === "H") && /^hxxps?:\/\//i.test(text.slice(i, i + 8))) {
         out.push("h", "t", "t", "p"); map.push(i, i + 1, i + 2, i + 3); i += 4; continue;
       }
       var code = c.charCodeAt(0);
-      if (code >= 0x0660 && code <= 0x0669) c = String(code - 0x0660);      // Arabic-Indic digits
+      if (code >= 0xFF01 && code <= 0xFF5E) c = String.fromCharCode(code - 0xFEE0);   // full-width letters: browsers read ｂｉｔ.ｌｙ as bit.ly
+      else if (code >= 0x0660 && code <= 0x0669) c = String(code - 0x0660);      // Arabic-Indic digits
       else if (code >= 0x06F0 && code <= 0x06F9) c = String(code - 0x06F0);
       out.push(c); map.push(i); i++;
     }
@@ -1311,7 +1332,7 @@
 
     // A message in the name of a ministry, the police or another official body that asks for a code,
     // a password or a bank account number: the most-reported Gulf pattern in late 2026
-    var govBody = /(وزاره|الوزاره|الشرطه|شرطه|الداخليه|الجمارك|البلديه|الادعاء العام|النيابه|الامن العام|نظام الحمايه|نظام الدعم|الدعم الوطني|جهه حكوميه|ministry|police|government|customs|municipality|public security|public prosecution)/;
+    var govBody = /(وزاره|الوزاره|الشرطه|شرطه|الداخليه|الجمارك|البلديه|الادعاء العام|النيابه|الامن العام|نظام الحمايه|نظام الدعم|الدعم الوطني|جهه حكوميه|هييه (تنظيم )?الاتصالات|تنظيم الاتصالات|ministry|police|government|customs|municipality|public security|public prosecution|telecom(munications)? (regulatory )?authority|telecom regulator)/;
     var bankAccountAsk = /(رقم|بيانات) (حسابك|الحساب) (البنكي|المصرفي)|ايبان|\biban\b|bank account (number|details)/;
     if (govBody.test(norm) && (ids.indexOf("otp") >= 0 || bankAccountAsk.test(norm) || ids.indexOf("id-app-login") >= 0)) {
       score += 2;
