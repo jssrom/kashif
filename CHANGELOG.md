@@ -11,7 +11,16 @@
   language but Arabic. The label no longer says the guides are Arabic only.
 - **For developers:** an English README (`README.en.md`), an engine API reference (`docs/api.md`), a code of conduct,
   a pull request template, an OpenSSF Scorecard workflow, and CI, CodeQL, Scorecard and licence badges.
-- New `tests/privacy.test.js`. Translations of the new privacy answer need a native speaker's review.
+- **The result fits one screenshot.** The verdict card now holds the 3 strongest reasons, the first step to take
+  and “Checked with Kashif” with the site address, so a screenshot sent to family is complete. Any other signs
+  follow in their own box (“Other signs”).
+- **Verdict shapes:** an octagon for “most likely a scam”, a triangle for “suspicious” and a circle for “no clear
+  signs”, so the verdict reads without colour. The panel is a light tint with a strong edge instead of a solid
+  block, and its icon appears with a short reveal (off when the phone asks for less motion).
+- **One icon style:** the book emoji on the guide link and the phone emoji next to numbers are now line icons.
+- **Design tokens:** colours, corner radii, type sizes and motion live in one file, `src/tokens.css`, used by the
+  app, the guide pages and (through them) the Android and iOS apps. New `tests/design.test.js`.
+- New `tests/privacy.test.js`. Translations of the new privacy answer and the summary labels (“Other signs”, “First step”, “Checked with Kashif”) need a native speaker's review (issues #7, #8, #9, #39).
 
 ## 0.14.1 — 2026-12
 - **Links written with a spaced-out dot** (`bankmuscat-update . xyz`, `omanpost-fee .top`, or a dot at the start of
