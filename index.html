@@ -249,7 +249,9 @@ details .tip{padding-top:0}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(0,168,98,.35)}}
 details li{margin:6px 0}
 footer{margin:40px auto calc(32px + env(safe-area-inset-bottom));font-size:0.824rem;color:var(--muted);text-align:center}
-footer nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+footer.wrap{margin:40px auto calc(32px + env(safe-area-inset-bottom))}
+footer nav{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:14px}
+@media (min-width:640px){footer nav{grid-template-columns:repeat(3,1fr)}}
 footer nav a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.35}
 footer nav a:hover{border-color:var(--ink)}
 footer nav a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
