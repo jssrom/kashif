@@ -235,6 +235,55 @@ test("on a phone, the faster way (sharing straight to Kashif) is shown under the
   expect(await page.locator("#fastSteps li").count()).toBeGreaterThanOrEqual(1);
 });
 
+test("report a message: a preview with personal details hidden, ready to copy", async ({ page, context, browserName }) => {
+  await open(page);
+  await page.locator("#lang").selectOption("en");
+  await page.locator("#msg").fill("Dear Ahmed, your card 4421 is blocked. Call +968 9234 5678 or verify at https://secure-bank-login.top/verify");
+  await page.locator("#checkBtn").click();
+  await page.locator("#reportOpen").click();
+  const report = await page.locator("#reportText").inputValue();
+  expect(report).toContain("Kashif ");
+  expect(report).toContain("secure-bank-login[.]top");
+  for (const hidden of ["Ahmed", "4421", "9234", "https://"]) expect(report).not.toContain(hidden);
+  expect(await page.locator("#reportGh").getAttribute("href")).toContain(encodeURIComponent("secure-bank-login[.]top"));
+  await expect(page.locator("#reportMail")).toBeHidden();
+  if (browserName === "chromium") {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.locator("#reportCopy").click();
+    await expect(page.locator("#reportStatus")).toContainText(/Copied/);
+  }
+});
+
+test("a whole WhatsApp chat is checked as a conversation", async ({ page }) => {
+  await open(page);
+  await page.locator("#lang").selectOption("en");
+  await page.locator("#msg").fill("[20/12/2026, 10:15:32] Sara: Hi, is this David?\n[20/12/2026, 10:16:01] Me: No, wrong number\n[22/12/2026, 21:30:05] Sara: You can invest in crypto too, start with 500 USDT, guaranteed profit");
+  await page.locator("#checkBtn").click();
+  await expect(page.locator("#vChat")).toContainText(/3 messages from 2 people/);
+  await expect(page.locator("#vTop")).toContainText(/wrong number or a hello from a stranger/);
+  await page.locator("#reportOpen").click();
+  const report = await page.locator("#reportText").inputValue();
+  expect(report).toContain("2. No, wrong number");
+  for (const hidden of ["Sara", "20/12", "10:15"]) expect(report).not.toContain(hidden);
+});
+
+test("checking only a phone number says which country it is from, and its limits", async ({ page }) => {
+  await open(page);
+  await page.locator("#lang").selectOption("en");
+  await page.locator("#msg").fill("+234 801 234 5678");
+  await page.locator("#checkBtn").click();
+  await expect(page.locator("#vPhone")).toContainText(/Nigeria/);
+  await expect(page.locator("#vPhone")).toContainText(/not who owns it/);
+});
+
+test("'new this month' lists recent scam types with links to their guides", async ({ page }) => {
+  await open(page);
+  await page.locator("#lang").selectOption("en");
+  await expect(page.locator("#alerts")).toBeVisible();
+  expect(await page.locator("#alertsList li").count()).toBeGreaterThanOrEqual(3);
+  await expect(page.locator('#alertsList a[href="guides/en/card-blocked/"]')).toHaveCount(1);
+});
+
 test("a picture that cannot be read does not leave the previous result on the screen", async ({ page }) => {
   await open(page);
   await page.locator("#msg").fill("Your account will be suspended today, act now");

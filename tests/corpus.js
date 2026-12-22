@@ -181,6 +181,8 @@ const SCAMS = {
     "ربحت جائزة نقدية، كلمنا على الواتساب لاستلامها",
     "Hi, I am Sara from HR. We offer part time job, earn 50-300 USD daily. Contact me on Telegram @hr_sara",
     "Hey, are you free for a remote part-time job? Earn 30-50 USD daily liking YouTube videos. Contact on Telegram",
+    "[20/12/2026, 10:15:32] Sara: Hi, is this David?\n[20/12/2026, 10:16:01] Me: No, wrong number\n[20/12/2026, 10:16:40] Sara: Oh sorry! Nice to meet you anyway\n[22/12/2026, 21:30:05] Sara: My uncle taught me crypto trading, you can invest too, start with 500 USDT",
+    "[٢٠‏/١٢‏/٢٠٢٦، ١٠:١٥:٣٢ م] سارة: مرحبا\n[٢٠‏/١٢‏/٢٠٢٦، ١٠:١٦:٠١ م] أحمد: من معي؟\n[٢٢‏/١٢‏/٢٠٢٦، ٩:٣٠:٠٥ م] سارة: عندي فرصة استثمار مضمونة بأرباح ٣٠٪ شهريا، تبي تستثمر معي؟",
     "Online job, simple tasks, earn 200 USD per day. Reach via WhatsApp for details",
     "Investment opportunity with daily profit. Join us: t.me/profit_daily_vip",
     "قرض فوري بدون كفيل، تواصل معنا عبر الواتساب wa.me/96890000000"
@@ -406,7 +408,12 @@ const LEGIT = [
   "The price is 12 . 500 OMR",
   "You have a new message on WhatsApp from Mum",
   "For bookings contact on WhatsApp 90000000, thank you",
-  "هيئة تنظيم الاتصالات تحذر: لا تشارك رمز التحقق مع أي شخص"
+  "هيئة تنظيم الاتصالات تحذر: لا تشارك رمز التحقق مع أي شخص",
+  // whole chats that are ordinary
+  "[20/12/2026, 10:15:32] Mum: Good morning\n[20/12/2026, 10:16:01] Me: Morning!\n[20/12/2026, 10:16:40] Mum: Dinner at 8, bring bread",
+  "[٢٠‏/١٢‏/٢٠٢٦، ٨:٠٠ ص] أبو محمد: السلام عليكم\n[٢٠‏/١٢‏/٢٠٢٦، ٨:٠٥ ص] خالد: وعليكم السلام\n[٢٠‏/١٢‏/٢٠٢٦، ٨:٠٦ ص] أبو محمد: الاجتماع بكرة الساعة ١٠ في المكتب، لا تنسى التقرير",
+  "Hi Sam, is this the right number for the plumber?",
+  "+968 9123 4567"
 ];
 
 module.exports = { SCAMS, LEGIT };

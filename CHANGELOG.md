@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+- **Whole chats.** Paste or share a WhatsApp chat (exported or copied, in English or Arabic, iPhone or Android) and
+  Kashif checks it as one conversation. A chat that starts with a wrong number or a stranger's hello and later turns
+  to money or investing, from the same sender, is flagged with its own sign, and the result says how many messages and
+  people were checked. The family warning quotes only the messages, never the dates or names.
+- **Only a phone number?** Kashif now says which country the number is from, and that it cannot tell who owns it.
+- **Report this message without GitHub.** A panel shows the report first, with names, codes and numbers hidden and
+  links broken so they can't be tapped. It can be edited, copied, or sent as a GitHub report. Email and WhatsApp
+  buttons stay hidden until an address is set in `app.js`.
+- **New this month.** A short list of scam types Kashif learned to spot recently, with links to their guides, in all
+  six languages (`src/alerts.js`).
 - **“Already tapped the link or replied?”** A panel on every scam or suspicious result asks what happened (opened the
   link, entered card details or a password, sent a code, sent money, installed an app or shared the screen) and shows
   three steps for that case, plus where to report in each Gulf country. The reporting channels were checked against
