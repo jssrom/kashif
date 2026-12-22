@@ -46,7 +46,7 @@
       installAndroid: "أندرويد: افتح القائمة ⋮ في Chrome ثم \"إضافة إلى الشاشة الرئيسية\". بعدها تقدر تضغط مطولًا على أي رسالة ← مشاركة ← كاشف.",
       installIphone: "آيفون: افتح الموقع في Safari ← زر المشاركة ← \"إضافة إلى الشاشة الرئيسية\".",
       privSum: "هل يقرأ أحد رسائلي؟",
-      privBody: "لا. الفحص كله يتم داخل متصفحك، حتى قراءة الصور ورموز QR. الكود مفتوح المصدر، ويقدر أي شخص أن يتحقق من ذلك.",
+      privBody: "لا. الفحص كله يتم داخل متصفحك، حتى قراءة الصور ورموز QR، والصفحة لا تستطيع الاتصال إلا بموقع كاشف نفسه. لا يخرج شيء من جهازك إلا ما تختار مشاركته: زر «حذّر عائلتك في واتساب» يفتح واتساب بمقتطف قصير من الرسالة، بعد حذف الروابط وإخفاء الأرقام والأسماء. الكود مفتوح المصدر، ويقدر أي شخص أن يتحقق من ذلك.",
       footerFree: "كاشف — مجاني ومفتوح المصدر (رخصة MIT)", footerCode: "الكود على GitHub", footerReport: "أبلغ عن نمط احتيال جديد",
       langLabel: "اللغة"
     },
@@ -98,7 +98,7 @@
       installAndroid: "Android: open the ⋮ menu in Chrome, then \"Add to Home screen\". Then press and hold any message → Share → Kashif.",
       installIphone: "iPhone: open the site in Safari → Share button → \"Add to Home Screen\".",
       privSum: "Does anyone read my messages?",
-      privBody: "No. Everything is checked inside your browser, including images and QR codes. The code is open source, so anyone can verify this.",
+      privBody: "No. Everything is checked inside your browser, including images and QR codes, and the page can only connect to Kashif's own site. Nothing leaves your phone unless you choose to share it: “Warn your family on WhatsApp” opens WhatsApp with a short excerpt, with links removed and numbers and names hidden. The code is open source, so anyone can verify this.",
       footerFree: "Kashif — free and open source (MIT licence)", footerCode: "Code on GitHub", footerReport: "Report a new scam",
       langLabel: "Language"
     },
@@ -207,7 +207,7 @@
       installAndroid: "اینڈرائیڈ: Chrome میں ⋮ مینو کھولیں، پھر \"Add to Home screen\"۔ اس کے بعد کسی بھی پیغام کو دیر تک دبائیں ← شیئر ← کاشف۔",
       installIphone: "آئی فون: Safari میں سائٹ کھولیں ← شیئر بٹن ← \"Add to Home Screen\"۔",
       privSum: "کیا کوئی میرے پیغامات پڑھتا ہے؟",
-      privBody: "نہیں۔ سب کچھ آپ کے براؤزر میں چیک ہوتا ہے، تصویریں اور QR کوڈ بھی۔ کوڈ اوپن سورس ہے، کوئی بھی اس کی تصدیق کر سکتا ہے۔",
+      privBody: "نہیں۔ سب کچھ آپ کے براؤزر میں چیک ہوتا ہے، تصویریں اور QR کوڈ بھی، اور یہ صفحہ صرف کاشف کی اپنی ویب سائٹ سے جڑ سکتا ہے۔ آپ کے فون سے کچھ باہر نہیں جاتا جب تک آپ خود شیئر نہ کریں: «واٹس ایپ پر فیملی کو خبردار کریں» واٹس ایپ میں پیغام کا ایک مختصر حصہ کھولتا ہے، جس میں لنک ہٹا دیے جاتے ہیں اور نمبر اور نام چھپا دیے جاتے ہیں۔ کوڈ اوپن سورس ہے، کوئی بھی اس کی تصدیق کر سکتا ہے۔",
       footerFree: "کاشف — مفت اور اوپن سورس (MIT لائسنس)", footerCode: "GitHub پر کوڈ", footerReport: "نئے فراڈ کی اطلاع دیں",
       langLabel: "زبان"
     },
@@ -310,7 +310,7 @@
       installAndroid: "Android: Chrome में ⋮ मेनू खोलें, फिर \"Add to Home screen\"। उसके बाद किसी भी मैसेज को देर तक दबाएँ → शेयर → काशिफ।",
       installIphone: "iPhone: Safari में साइट खोलें → शेयर बटन → \"Add to Home Screen\"।",
       privSum: "क्या कोई मेरे मैसेज पढ़ता है?",
-      privBody: "नहीं। सब कुछ आपके ब्राउज़र में जाँचा जाता है, इमेज और QR कोड भी। कोड ओपन सोर्स है, कोई भी इसकी पुष्टि कर सकता है।",
+      privBody: "नहीं। सब कुछ आपके ब्राउज़र में जाँचा जाता है, इमेज और QR कोड भी, और यह पेज सिर्फ़ काशिफ़ की अपनी साइट से जुड़ सकता है। आपके फ़ोन से कुछ भी बाहर नहीं जाता, जब तक आप ख़ुद शेयर न करें: «WhatsApp पर परिवार को सावधान करें» WhatsApp में मैसेज का एक छोटा हिस्सा खोलता है, जिसमें लिंक हटा दिए जाते हैं और नंबर व नाम छिपा दिए जाते हैं। कोड ओपन सोर्स है, कोई भी इसकी पुष्टि कर सकता है।",
       footerFree: "काशिफ — मुफ़्त और ओपन सोर्स (MIT लाइसेंस)", footerCode: "GitHub पर कोड", footerReport: "नई धोखाधड़ी की रिपोर्ट करें",
       langLabel: "भाषा"
     },
@@ -413,7 +413,7 @@
       installAndroid: "Android: buksan ang ⋮ menu sa Chrome, saka \"Add to Home screen\". Pagkatapos, pindutin nang matagal ang anumang mensahe → Share → Kashif.",
       installIphone: "iPhone: buksan ang site sa Safari → Share button → \"Add to Home Screen\".",
       privSum: "May nagbabasa ba ng mga mensahe ko?",
-      privBody: "Wala. Lahat ay sinusuri sa loob ng browser mo, pati mga larawan at QR code. Open source ang code kaya kahit sino ay puwedeng mag-verify.",
+      privBody: "Wala. Lahat ay sinusuri sa loob ng browser mo, pati mga larawan at QR code, at sa sariling site lang ng Kashif puwedeng kumonekta ang page. Walang lumalabas sa phone mo maliban sa piliin mong i-share: binubuksan ng “Babalaan ang pamilya sa WhatsApp” ang WhatsApp na may maikling bahagi ng mensahe, tanggal ang mga link at nakatago ang mga numero at pangalan. Open source ang code kaya kahit sino ay puwedeng mag-verify.",
       footerFree: "Kashif — libre at open source (MIT licence)", footerCode: "Code sa GitHub", footerReport: "I-report ang bagong scam",
       langLabel: "Wika"
     },
@@ -516,7 +516,7 @@
       installAndroid: "অ্যান্ড্রয়েড: Chrome-এ ⋮ মেনু খুলুন, তারপর \"Add to Home screen\"। এরপর যেকোনো মেসেজ চেপে ধরুন → শেয়ার → কাশিফ।",
       installIphone: "আইফোন: Safari-তে সাইটটি খুলুন → শেয়ার বাটন → \"Add to Home Screen\"।",
       privSum: "কেউ কি আমার মেসেজ পড়ে?",
-      privBody: "না। সবকিছু আপনার ব্রাউজারেই যাচাই হয়, ছবি ও QR কোডও। কোডটি ওপেন সোর্স, যে কেউ যাচাই করতে পারে।",
+      privBody: "না। সবকিছু আপনার ব্রাউজারেই যাচাই হয়, ছবি ও QR কোডও, আর এই পেজ শুধু কাশিফের নিজের সাইটের সাথেই যুক্ত হতে পারে। আপনি নিজে শেয়ার না করলে আপনার ফোন থেকে কিছুই বাইরে যায় না: «হোয়াটসঅ্যাপে পরিবারকে সতর্ক করুন» WhatsApp-এ মেসেজের একটি ছোট অংশ খোলে, যেখানে লিংক মুছে ফেলা হয় আর নম্বর ও নাম লুকানো থাকে। কোডটি ওপেন সোর্স, যে কেউ যাচাই করতে পারে।",
       footerFree: "কাশিফ — বিনামূল্যে ও ওপেন সোর্স (MIT লাইসেন্স)", footerCode: "GitHub-এ কোড", footerReport: "নতুন প্রতারণা রিপোর্ট করুন",
       langLabel: "ভাষা"
     },
@@ -1443,8 +1443,8 @@
   });
 
   // v0.9: link to the guide pages (in Arabic)
-  var ADD9 = { ar: "أشهر رسائل الاحتيال وكيف تكشفها", en: "Common scam messages (Arabic guides)", ur: "عام دھوکہ دہی کے پیغامات (عربی گائیڈ)",
-    hi: "आम धोखाधड़ी संदेश (अरबी गाइड)", tl: "Karaniwang scam message (gabay sa Arabic)", bn: "প্রচলিত প্রতারণার মেসেজ (আরবি গাইড)" };
+  var ADD9 = { ar: "أشهر رسائل الاحتيال وكيف تكشفها", en: "Common scam messages and how to spot them", ur: "عام دھوکہ دہی کے پیغامات اور انہیں کیسے پہچانیں",
+    hi: "आम धोखाधड़ी संदेश और उन्हें कैसे पहचानें", tl: "Karaniwang scam message at paano ito makikilala", bn: "প্রচলিত প্রতারণার মেসেজ ও কীভাবে চিনবেন" };
   Object.keys(ADD9).forEach(function (lang) { I18N[lang].ui.footerGuides = ADD9[lang]; });
 
   var LANGS = ["ar", "en", "ur", "hi", "tl", "bn"];

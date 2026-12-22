@@ -248,9 +248,11 @@ details .tip{padding-top:0}
 .pulse{animation:pulse 1.2s ease 2}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(0,168,98,.35)}}
 details li{margin:6px 0}
-footer{margin:40px auto calc(32px + env(safe-area-inset-bottom));font-size:0.824rem;color:var(--muted);text-align:center;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px}
-footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
-footer a:hover{border-color:var(--ink)}
+footer{margin:40px auto calc(32px + env(safe-area-inset-bottom));font-size:0.824rem;color:var(--muted);text-align:center}
+footer nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+footer nav a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.35}
+footer nav a:hover{border-color:var(--ink)}
+footer nav a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 </style>
   <section class="how">
     <h2 data-i18n="howTitle">ما الذي يكشفه؟</h2>
@@ -278,10 +280,12 @@ footer a:hover{border-color:var(--ink)}
 </main>
 
 <footer class="wrap">
+  <nav aria-label="Kashif">
+    <a id="guidesLink" href="guides/" data-i18n="footerGuides">أشهر رسائل الاحتيال وكيف تكشفها</a>
+    <a id="reportLink" href="https://github.com/jssrom/kashif/issues/new?template=new-scam.md" target="_blank" rel="noopener" data-i18n="footerReport">أبلغ عن نمط احتيال جديد</a>
+    <a id="repoLink" href="https://github.com/jssrom/kashif" target="_blank" rel="noopener" data-i18n="footerCode">الكود على GitHub</a>
+  </nav>
   <span data-i18n="footerFree">كاشف — مجاني ومفتوح المصدر (رخصة MIT)</span>
-  <a id="repoLink" href="https://github.com/jssrom/kashif" target="_blank" rel="noopener" data-i18n="footerCode">الكود على GitHub</a>
-  <a href="guides/" data-i18n="footerGuides">أشهر رسائل الاحتيال وكيف تكشفها</a>
-  <a id="reportLink" href="https://github.com/jssrom/kashif/issues/new?template=new-scam.md" target="_blank" rel="noopener" data-i18n="footerReport">أبلغ عن نمط احتيال جديد</a>
 </footer>
 
 <script src="src/engine.js"></script>

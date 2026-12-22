@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+- **Personal details are hidden before sharing.** The “Warn your family” message now masks names after a greeting,
+  emails and runs of 4 or more digits (codes, card digits, phone and account numbers). Amounts next to a currency
+  (5000 OMR) and short numbers (24 hours) are kept, because they show the scam. New engine function `maskPersonal()`.
+- **Exact privacy wording** in the README, SECURITY.md and the “Does anyone read my messages?” answer in all six
+  languages: the page can only connect to Kashif's own site, and the only thing that leaves the phone is what the
+  user chooses to share (the WhatsApp warning, now masked).
+- **Tidier footer:** the links are tap-sized buttons, and the guides link opens the English guides for every
+  language but Arabic. The label no longer says the guides are Arabic only.
+- **For developers:** an English README (`README.en.md`), an engine API reference (`docs/api.md`), a code of conduct,
+  a pull request template, an OpenSSF Scorecard workflow, and CI, CodeQL, Scorecard and licence badges.
+- New `tests/privacy.test.js`. Translations of the new privacy answer need a native speaker's review.
+
 ## 0.14.1 — 2026-12
 - **Links written with a spaced-out dot** (`bankmuscat-update . xyz`, `omanpost-fee .top`, or a dot at the start of
   the next line) are found and get the “disguised link” sign. Only common and risky endings are joined, so ordinary

@@ -57,6 +57,7 @@
     $("iosBox").hidden = !IS_IOS;
     if (SHORTCUT_URL) { $("iosLink").href = SHORTCUT_URL; $("iosLink").hidden = false; }
     $("lang").value = lang;
+    $("guidesLink").href = lang === "ar" ? "guides/" : "guides/en/";   // the guides exist in Arabic and English
     if (last) render(last.text, last.source, false);
   }
 

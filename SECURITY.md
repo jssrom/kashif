@@ -18,6 +18,9 @@ The OCR runs in a Web Worker loaded from the same site.
 - **Build pipeline:** every GitHub Action is pinned to a full commit SHA; each job gets only the permissions it needs;
   CodeQL runs on every push and weekly; Dependabot updates the pins.
 
-المتصفح نفسه يمنع هذه الصفحة من إرسال أي بيانات لأي موقع آخر. If you find a way the site leaks message content, runs injected content, or a rule that could be abused to label scams as safe, please report it privately via GitHub's **Report a vulnerability** (Security tab), not a public issue. We aim to reply within 7 days.
+سياسة الأمان في الصفحة لا تسمح لها بالاتصال إلا بموقع كاشف نفسه، والشيء الوحيد الذي يخرج من الجهاز هو ما يختار المستخدم مشاركته (مقتطف قصير في رابط واتساب، بعد حذف الروابط وإخفاء الأرقام والأسماء).
+The page's Content-Security-Policy only allows connections to Kashif's own origin. The only thing that leaves the device is what the user chooses to share (a short excerpt in a wa.me link, with links removed and numbers and names masked). A CSP does not stop top-level navigation, so any script injection would be serious.
+
+If you find a way the site leaks message content, runs injected content, or a rule that could be abused to label scams as safe, please report it privately via GitHub's **Report a vulnerability** (Security tab), not a public issue. We aim to reply within 7 days.
 
 للإبلاغ عن ثغرة أمنية استخدم خيار Report a vulnerability في تبويب Security بدل فتح Issue عام.
