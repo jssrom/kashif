@@ -37,3 +37,32 @@ test("every guide names at least one result reason that exists", () => {
     for (const id of g.ids) assert.ok(ids.has(id), `${g.slug}: unknown reason ${id}`);
   }
 });
+
+// Each guide has its own share picture (scripts/build-og.js): a small 1200×630 JPEG named in the page
+test("every guide page has its own share picture, 1200×630 and small", () => {
+  const fs = require("fs"), path = require("path");
+  const root = path.join(__dirname, "..");
+  const pages = [];
+  for (const d of fs.readdirSync(path.join(root, "guides"))) {
+    if (fs.existsSync(path.join(root, "guides", d, "index.html")) && d !== "en") pages.push("guides/" + d);
+  }
+  for (const d of fs.readdirSync(path.join(root, "guides/en"))) {
+    if (fs.existsSync(path.join(root, "guides/en", d, "index.html"))) pages.push("guides/en/" + d);
+  }
+  assert.ok(pages.length >= 30, String(pages.length));
+  for (const p of pages) {
+    const jpg = path.join(root, p, "og.jpg");
+    assert.ok(fs.existsSync(jpg), p + " has no og.jpg");
+    const b = fs.readFileSync(jpg);
+    assert.ok(b.length < 120 * 1024, p + " picture is too big");
+    let i = 2, size = null;
+    while (i < b.length) {                    // find the frame header for the size
+      const m = b[i + 1], len = b.readUInt16BE(i + 2);
+      if (m >= 0xc0 && m <= 0xc2) { size = [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; break; }
+      i += 2 + len;
+    }
+    assert.deepStrictEqual(size, [1200, 630], p);
+    const html = fs.readFileSync(path.join(root, p, "index.html"), "utf8");
+    assert.ok(html.includes(`content="https://jssrom.github.io/kashif/${p}/og.jpg"`), p + " does not name its picture");
+  }
+});
