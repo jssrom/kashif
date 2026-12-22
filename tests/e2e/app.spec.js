@@ -193,6 +193,48 @@ test("return visits get the smaller header", async ({ page }) => {
   expect(await page.evaluate(() => Object.keys(localStorage).sort())).toEqual(expect.arrayContaining(["kashif-seen"]));
 });
 
+test("after a scam: steps for what happened, with official numbers to call", async ({ page }) => {
+  await open(page);
+  await page.locator("#lang").selectOption("en");
+  await page.locator("#msg").fill(SCAM);
+  await page.locator("#checkBtn").click();
+  await expect(page.locator("#clickedBox")).toBeVisible();
+  await page.locator("#clickedOpen").click();
+  await page.locator('.copt[data-case="money"]').click();
+  await expect(page.locator("#clickedList li")).toHaveCount(3);
+  await expect(page.locator("#clickedList")).toContainText(/recall the transfer/i);
+  await expect(page.locator('#hotlines a[href="tel:80077444"]')).toHaveCount(1);
+  await expect(page.locator('#hotlines a[href="sms:330330"]')).toHaveCount(1);
+  // not shown when no scam signs were found
+  await page.locator("#msg").fill(NORMAL);
+  await page.locator("#checkBtn").click();
+  await expect(page.locator("#clickedBox")).toBeHidden();
+});
+
+test("share Kashif and send to family open WhatsApp with the site address, never the message", async ({ page }) => {
+  await open(page);
+  await page.locator("#lang").selectOption("en");
+  await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); }; Object.defineProperty(navigator, "share", { value: undefined }); });
+  await page.locator("#msg").fill(SCAM);
+  await page.locator("#checkBtn").click();
+  await page.locator('#result [data-share="family"]').click();
+  await page.locator('#result [data-share="kashif"]').click();
+  const opened = await page.evaluate(() => window.__opened);
+  expect(opened).toHaveLength(2);
+  for (const u of opened) {
+    expect(u).toMatch(/^https:\/\/wa\.me\/\?text=/);
+    expect(decodeURIComponent(u)).toContain("https://jssrom.github.io/kashif/");
+    expect(decodeURIComponent(u)).not.toContain("secure-bank-login");
+  }
+});
+
+test("on a phone, the faster way (sharing straight to Kashif) is shown under the box", async ({ page }) => {
+  await open(page);
+  await page.locator("#lang").selectOption("en");
+  await expect(page.locator("#fast")).toBeVisible();
+  expect(await page.locator("#fastSteps li").count()).toBeGreaterThanOrEqual(1);
+});
+
 test("a picture that cannot be read does not leave the previous result on the screen", async ({ page }) => {
   await open(page);
   await page.locator("#msg").fill("Your account will be suspended today, act now");

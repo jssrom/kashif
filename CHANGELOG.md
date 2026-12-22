@@ -1,6 +1,20 @@
 # Changelog
 
 ## Unreleased
+- **“Already tapped the link or replied?”** A panel on every scam or suspicious result asks what happened (opened the
+  link, entered card details or a password, sent a code, sent money, installed an app or shared the screen) and shows
+  three steps for that case, plus where to report in each Gulf country. The reporting channels were checked against
+  official or reputable sources in December 2026: Royal Oman Police 80077444; Dubai Police 901 or ecrime.ae, Abu Dhabi
+  Police’s Aman service, the MOI UAE app’s eCrimes service; in Saudi Arabia the bank first, then Absher, the Kollona Amn
+  app or a police station, and forwarding the scam text to 330330 to block the sender; Qatar MOI cybercrime hotline
+  66815757 or Metrash; Bahrain 992; Kuwait MOI cybercrime WhatsApp 97283939. `tests/act.test.js` keeps the same numbers
+  in all six languages.
+- **Faster on phones:** a box under the message box shows how to share a message straight from WhatsApp to Kashif
+  (Android: install once, then Share → Kashif; iPhone: the shortcut). After the first check on a phone, a one-time
+  tip points to it.
+- **Share Kashif** (after every result and in the footer) uses the phone’s share menu, or WhatsApp where there is none.
+  **Send to family** opens WhatsApp with a short message, Kashif’s address and setup steps for Android and iPhone.
+  Neither ever includes the checked message.
 - **Personal details are hidden before sharing.** The “Warn your family” message now masks names after a greeting,
   emails and runs of 4 or more digits (codes, card digits, phone and account numbers). Amounts next to a currency
   (5000 OMR) and short numbers (24 hours) are kept, because they show the scam. New engine function `maskPersonal()`.
