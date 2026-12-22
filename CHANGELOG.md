@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- **Guide share pictures.** Each guide (30 pages, Arabic and English) has its own picture with its title and drawing,
+  shown when the link is shared on WhatsApp, X and elsewhere. Made by `npm run build-og` (needs Chrome and ImageMagick);
+  the pictures are committed, so building the site doesn't need either tool.
+- **Photos of screens and small screenshots read better.** Pictures are turned grey with a stronger contrast before
+  reading, and small ones are enlarged. Clock, battery and message-time lines are dropped, and misread link starts
+  ("hitps://", "https: //") and spaces beside a dot are mended (`src/ocr-prep.js`). On 16 test pictures (photos of
+  screens, small, dim; Arabic and English; light and dark) the letter error fell from 4.0% to 1.1%.
+- **Awkward input.** Chats exported on iPhone in English (a narrow space before PM) and on Windows are read
+  correctly; WhatsApp's own notes ("image omitted", "This message was deleted") are skipped. Hiding personal details
+  could take seconds on a very long run of letters; it now takes milliseconds. New tests cover odd values, hidden
+  characters, HTML in a message, and inputs crafted to be slow.
 - **Whole chats.** Paste or share a WhatsApp chat (exported or copied, in English or Arabic, iPhone or Android) and
   Kashif checks it as one conversation. A chat that starts with a wrong number or a stranger's hello and later turns
   to money or investing, from the same sender, is flagged with its own sign, and the result says how many messages and

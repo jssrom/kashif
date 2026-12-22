@@ -120,6 +120,19 @@ test("a small screenshot is enlarged before reading, and clock and battery lines
   await expect(page.locator("#result")).toHaveClass(/danger/);
 });
 
+test("a message that contains HTML is shown as text, never run", async ({ page }) => {
+  await open(page);
+  await page.locator("#lang").selectOption("en");
+  const html = '<img src=x onerror="window.__ran=1"> Your card is blocked, verify at https://bank-verify.top/<b>login</b>';
+  await page.locator("#msg").fill(html);
+  await page.locator("#checkBtn").click();
+  await expect(page.locator("#result")).toHaveClass(/danger/);
+  expect(await page.locator("img[src='x']").count()).toBe(0);
+  expect(await page.locator("b", { hasText: /^login$/ }).count()).toBe(0);
+  expect(await page.evaluate(() => window.__ran)).toBeUndefined();
+  await expect(page.locator("#hlText")).toContainText("<img src=x");
+});
+
 test("colours are set even without CSS light-dark()", async ({ page }) => {
   await open(page);
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
