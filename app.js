@@ -71,7 +71,8 @@
     $("iosBox").hidden = !IS_IOS;
     if (SHORTCUT_URL) { $("iosLink").href = SHORTCUT_URL; $("iosLink").hidden = false; }
     $("lang").value = lang;
-    $("guidesLink").href = lang === "ar" ? "guides/" : "guides/en/";   // the guides exist in Arabic and English
+    $("guidesLink").href = lang === "ar" ? "guides/" : "guides/en/";
+    if (typeof setupFast === "function") setupFast();   // the guides exist in Arabic and English
     if (last) render(last.text, last.source, false);
   }
 
@@ -237,6 +238,18 @@
     $("warnBtn").dataset.text = warn;
     $("warnBtn").closest(".share").hidden = r.level === "unclear";
 
+    // "Already tapped or replied?": steps for what happened, for a scam or suspicious result
+    $("clickedBox").hidden = r.level === "unclear";
+    $("clickedOpen").setAttribute("aria-expanded", "false");
+    $("clickedBody").hidden = true; $("clickedSteps").hidden = true;
+    document.querySelectorAll(".copt").forEach((b) => b.setAttribute("aria-pressed", "false"));
+
+    // Once, on a phone: point to the faster way (sharing the message straight to Kashif)
+    let tipShown = true;
+    try { tipShown = !!localStorage.getItem("kashif-tip"); } catch (e) {}
+    $("shareNudge").hidden = tipShown || !(IS_ANDROID || IS_IOS) || IN_APP;
+    if (!$("shareNudge").hidden) { try { localStorage.setItem("kashif-tip", "1"); } catch (e) {} }
+
     result.hidden = false;
     rememberSeen();
     if (scroll) result.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
@@ -244,6 +257,60 @@
 
   // Hide the previous result, so it is never taken for the result of a new picture that could not be read
   function clearResult() { result.hidden = true; last = null; }
+
+  // ---------- After a scam: what to do now ----------
+  $("clickedOpen").addEventListener("click", () => {
+    const open = $("clickedOpen").getAttribute("aria-expanded") !== "true";
+    $("clickedOpen").setAttribute("aria-expanded", String(open));
+    $("clickedBody").hidden = !open;
+  });
+  // Numbers in the hotline list become links: a phone call, except where the official channel is a text or WhatsApp
+  const HOT_LINKS = { "330330": "sms:330330", "97283939": "https://wa.me/96597283939" };
+  function withLinks(text) {
+    const li2 = document.createElement("li");
+    String(text).split(/(\b\d{3,8}\b)/).forEach((part, i) => {
+      if (i % 2 === 0) { if (part) li2.appendChild(document.createTextNode(part)); return; }
+      const a = document.createElement("a"); a.textContent = part; a.dir = "ltr";
+      a.href = HOT_LINKS[part] || "tel:" + part;
+      if (/^https:/.test(a.href)) { a.target = "_blank"; a.rel = "noopener"; }
+      li2.appendChild(a);
+    });
+    return li2;
+  }
+  document.querySelectorAll(".copt").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".copt").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    const list = $("clickedList"); list.replaceChildren();
+    (t("cases")[b.dataset.case] || []).forEach((s) => list.appendChild(li(s)));
+    const hot = $("hotlines"); hot.replaceChildren();
+    (t("hotlines") || []).forEach((s) => hot.appendChild(withLinks(s)));
+    $("clickedSteps").hidden = false;
+  }));
+
+  // ---------- Sharing Kashif ----------
+  function openWhatsApp(text) { window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"); }
+  document.querySelectorAll("[data-share]").forEach((b) => b.addEventListener("click", async () => {
+    const url = siteUrl();
+    if (b.dataset.share === "family") { openWhatsApp(t("familyText").replace("{url}", url)); return; }
+    const text = t("shareText");
+    if (navigator.share) { try { await navigator.share({ title: lang === "ar" ? "كاشف" : lang === "ur" ? "کاشف" : "Kashif", text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+    openWhatsApp(text + "\n" + url);
+  }));
+
+  // ---------- The faster way on phones: share a message straight to Kashif ----------
+  function setupFast() {
+    const fast = $("fast");
+    if (!(IS_ANDROID || IS_IOS)) { fast.hidden = true; return; }
+    const installed = IN_APP || matchMedia("(display-mode: standalone)").matches;
+    const steps = IS_IOS ? [t("fastIos1"), t("fastIos2")] : installed ? [t("fastAndroid2")] : [t("fastAndroid1"), t("fastAndroid2")];
+    const ol = $("fastSteps"); ol.replaceChildren();
+    steps.forEach((s) => ol.appendChild(li(s)));
+    $("fastIosBtn").hidden = !IS_IOS;
+    fast.hidden = false;
+  }
+  $("fastIosBtn").addEventListener("click", () => { const d = $("iosBox"); d.open = true; d.scrollIntoView({ block: "start" }); });
+  document.querySelectorAll(".nudge-go").forEach((x) => x.addEventListener("click", (e) => {
+    e.preventDefault(); $("fast").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }));
 
   // Return visits get a smaller header. Only a yes/no flag is stored, never a message.
   try { if (localStorage.getItem("kashif-seen")) document.querySelector("header").classList.add("compact"); } catch (e) {}

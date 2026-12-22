@@ -213,6 +213,27 @@ textarea::placeholder{color:var(--muted)}
 .uwarn p{margin:10px 0 8px;font-size:0.941rem}
 .uwarn ol{margin:0;padding-inline-start:22px}.uwarn li{margin:4px 0;font-weight:500;font-size:0.941rem}
 .uwarn .uwe{margin:12px 0 0;font-weight:500}
+.clicked{padding:0;overflow:hidden}
+.clicked-open{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:14px 20px;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;font-size:var(--fs-base);text-align:start;cursor:pointer}
+.clicked-open .chev{flex:none;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.clicked-open[aria-expanded=true] .chev{transform:rotate(-135deg)}
+#clickedBody{padding:0 20px 18px}
+.clicked-ask{margin:0 0 8px;font-size:var(--fs-md);color:var(--muted)}
+.clicked-opts{display:grid;gap:8px}
+.copt{min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-md);text-align:start;cursor:pointer}
+.copt[aria-pressed=true]{border-color:var(--ink);background:var(--soft);font-weight:600}
+#clickedSteps{margin-top:14px}
+.clicked-keep{margin:8px 0 0;font-size:var(--fs-sm);color:var(--muted)}
+.hl-title{margin:14px 0 6px;font-size:var(--fs-md)}
+.hotlines{list-style:none;margin:0;padding:0}
+.hotlines li{padding:7px 0;border-top:1px solid var(--line);font-size:var(--fs-sm);line-height:1.6}
+.hotlines a{color:var(--ink);font-weight:600;white-space:nowrap}
+.share2{margin-top:8px}
+.nudge{margin-top:12px;padding:10px 12px;border-radius:var(--r-chip);background:var(--soft);font-size:var(--fs-sm)}
+.nudge-go{color:var(--ink);font-weight:600}
+.fast{margin-top:20px;padding:18px 20px}
+.fast h2{margin:0 0 10px;font-size:var(--fs-lg)}
+.fast .sbtn{margin-top:6px}
 .share{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:14px}
 .sbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:0.941rem;cursor:pointer;text-decoration:none}
 .sbtn.wa{background:#1f8f55;border-color:#1f8f55;color:#fff}
@@ -237,6 +258,26 @@ mark{border-radius:4px;padding:1px 2px;color:inherit}
       <p class="vact" id="vAct" hidden><b data-i18n="firstStep">أول خطوة:</b> <span id="vActText"></span></p>
       <p class="vsig"><span data-i18n="checkedWith">فُحصت بكاشف</span> · <bdi id="vSite" dir="ltr">jssrom.github.io/kashif</bdi></p>
     </div>
+    <div class="card sec clicked" id="clickedBox" hidden>
+      <button type="button" class="clicked-open" id="clickedOpen" aria-expanded="false" aria-controls="clickedBody">
+        <span data-i18n="clickedQ">ضغطت الرابط أو رددت عليها؟</span><span class="chev" aria-hidden="true"></span></button>
+      <div id="clickedBody" hidden>
+        <p class="clicked-ask" id="clickedAsk" data-i18n="clickedAsk">ماذا حدث؟</p>
+        <div class="clicked-opts" role="group" aria-labelledby="clickedAsk">
+          <button type="button" class="copt" data-case="link" aria-pressed="false" data-i18n="caseLink">فتحت الرابط فقط</button>
+          <button type="button" class="copt" data-case="card" aria-pressed="false" data-i18n="caseCard">أدخلت بيانات بطاقتي أو كلمة المرور</button>
+          <button type="button" class="copt" data-case="code" aria-pressed="false" data-i18n="caseCode">أرسلت رمز تحقق</button>
+          <button type="button" class="copt" data-case="money" aria-pressed="false" data-i18n="caseMoney">حوّلت مالًا</button>
+          <button type="button" class="copt" data-case="app" aria-pressed="false" data-i18n="caseApp">ثبّت تطبيقًا أو سمحت بمشاركة الشاشة</button>
+        </div>
+        <div id="clickedSteps" aria-live="polite" hidden>
+          <ol class="todo" id="clickedList"></ol>
+          <p class="clicked-keep" data-i18n="clickedKeep"></p>
+          <h4 class="hl-title" data-i18n="hotTitle">أين تبلّغ</h4>
+          <ul class="hotlines" id="hotlines"></ul>
+        </div>
+      </div>
+    </div>
     <p class="trunc" id="truncNote" hidden></p>
     <div class="uwarn" id="uWarn" hidden role="alert">
       <div class="uwt"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b id="uwTitle"></b></div>
@@ -260,6 +301,13 @@ mark{border-radius:4px;padding:1px 2px;color:inherit}
       <div class="share">
         <a class="sbtn wa" id="warnBtn" href="#" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5c0 3.5 2.8 6.5 6.5 6.5l1-1.6-2-1-1 1c-1.3-.5-2.4-1.6-2.9-2.9l1-1-1-2L9 8.5z" fill="currentColor"/></svg><span data-i18n="warnWa">حذّر عائلتك في واتساب</span></a>
         <button class="sbtn" id="copyWarn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i18n="warnCopy">انسخ التحذير</span></button>
+      </div>
+      <div class="share share2">
+        <button class="sbtn" type="button" data-share="kashif"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="shareKashif">شارك كاشف</span></button>
+        <button class="sbtn" type="button" data-share="family"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 19c.6-3.2 2.6-5 5-5s4.4 1.8 5 5M14 19c.4-2.4 1.6-3.8 3.2-3.8 1.7 0 2.9 1.4 3.3 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-i18n="sendFamily">أرسله لعائلتك</span></button>
+      </div>
+      <div class="nudge" id="shareNudge" hidden>
+        <span data-i18n="tipShare"></span> <a href="#fast" class="nudge-go" data-i18n="fastBtn">كيف؟</a>
       </div>
     </div>
     <button class="again" id="againBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="again">افحص رسالة أخرى</span></button>
@@ -297,11 +345,17 @@ details li{margin:6px 0}
 footer{margin:40px auto calc(32px + env(safe-area-inset-bottom));font-size:0.824rem;color:var(--muted);text-align:center}
 footer.wrap{margin:40px auto calc(32px + env(safe-area-inset-bottom))}
 footer nav{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:14px}
-@media (min-width:640px){footer nav{grid-template-columns:repeat(3,1fr)}}
-footer nav a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.35}
-footer nav a:hover{border-color:var(--ink)}
+@media (min-width:640px){footer nav{grid-template-columns:repeat(2,1fr)}}
+footer nav a,footer nav button{font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.35}
+footer nav a:hover,footer nav button:hover{border-color:var(--ink)}
 footer nav a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 </style>
+  <section class="card fast" id="fast" hidden aria-labelledby="fastTitle">
+    <h2 id="fastTitle" data-i18n="fastTitle">أسرع: افحص مباشرة من واتساب</h2>
+    <ol class="todo" id="fastSteps"></ol>
+    <button type="button" class="sbtn" id="fastIosBtn" hidden><span data-i18n="fastBtn">كيف؟</span></button>
+  </section>
+
   <section class="how">
     <h2 data-i18n="howTitle">ما الذي يكشفه؟</h2>
     <div class="steps" id="how"></div>
@@ -331,6 +385,7 @@ footer nav a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
   <nav aria-label="Kashif">
     <a id="guidesLink" href="guides/" data-i18n="footerGuides">أشهر رسائل الاحتيال وكيف تكشفها</a>
     <a id="reportLink" href="https://github.com/jssrom/kashif/issues/new?template=new-scam.md" target="_blank" rel="noopener" data-i18n="footerReport">أبلغ عن نمط احتيال جديد</a>
+    <button type="button" data-share="kashif" data-i18n="shareKashif">شارك كاشف</button>
     <a id="repoLink" href="https://github.com/jssrom/kashif" target="_blank" rel="noopener" data-i18n="footerCode">الكود على GitHub</a>
   </nav>
   <span data-i18n="footerFree">كاشف — مجاني ومفتوح المصدر (رخصة MIT)</span>
