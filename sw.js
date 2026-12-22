@@ -4,7 +4,7 @@ const CACHE = "kashif-v0.14.1";
 const SHARE_CACHE = "kashif-share";
 // Named after the OCR library version (Tesseract.js 7): it changes only when the library does
 const OCR_CACHE = "kashif-ocr-tesseract-7.0.0";
-const FILES = ["./", "index.html", "app.js", "src/engine.js", "src/i18n.js", "src/guides-map.js", "src/tokens.css", "fonts/fonts.css", "manifest.webmanifest",
+const FILES = ["./", "index.html", "app.js", "src/engine.js", "src/i18n.js", "src/guides-map.js", "src/alerts.js", "src/tokens.css", "fonts/fonts.css", "manifest.webmanifest",
                "icons/icon-192.png", "icons/icon-512.png", "icons/icon-mono.png", "icons/logo.svg", "icons/apple-touch-icon.png",
                "icons/icon-maskable.png", "fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"];
 

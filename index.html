@@ -229,9 +229,22 @@ textarea::placeholder{color:var(--muted)}
 .hotlines li{padding:7px 0;border-top:1px solid var(--line);font-size:var(--fs-sm);line-height:1.6}
 .hotlines a{color:var(--ink);font-weight:600;white-space:nowrap}
 .share2{margin-top:8px}
+.vnote{margin:0;padding:8px 12px;border-radius:var(--r-chip);background:var(--card);font-size:var(--fs-sm);line-height:1.55}
+.report{padding:0;overflow:hidden}
+#reportBody{padding:0 20px 18px}
+.report-text{min-height:150px;font-size:var(--fs-sm);background:var(--soft)}
 .nudge{margin-top:12px;padding:10px 12px;border-radius:var(--r-chip);background:var(--soft);font-size:var(--fs-sm)}
 .nudge-go{color:var(--ink);font-weight:600}
 .fast{margin-top:20px;padding:18px 20px}
+.alerts{margin-top:20px;padding:18px 20px}
+.alerts h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px;font-size:var(--fs-lg)}
+.chip{padding:2px 10px;border-radius:var(--r-pill);background:var(--soft);border:1px solid var(--line);font-size:var(--fs-xs);font-weight:600;color:var(--muted)}
+.alerts-note{margin:0 0 8px;font-size:var(--fs-sm);color:var(--muted)}
+.alist{list-style:none;margin:0;padding:0}
+.alist li{padding:10px 0;border-top:1px solid var(--line)}
+.alist b{display:block;font-size:var(--fs-md)}
+.alist p{margin:2px 0 0;font-size:var(--fs-sm);color:var(--muted);line-height:1.6}
+.alist a{color:var(--ink);font-size:var(--fs-sm);font-weight:600}
 .fast h2{margin:0 0 10px;font-size:var(--fs-lg)}
 .fast .sbtn{margin-top:6px}
 .share{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:14px}
@@ -254,6 +267,8 @@ mark{border-radius:4px;padding:1px 2px;color:inherit}
         <div class="ic" id="vIcon" aria-hidden="true"></div>
         <div><h2 id="vTitle"></h2><p id="vSub"></p></div>
       </div>
+      <p class="vnote" id="vChat" hidden></p>
+      <p class="vnote" id="vPhone" hidden></p>
       <ul class="vtop" id="vTop" hidden></ul>
       <p class="vact" id="vAct" hidden><b data-i18n="firstStep">أول خطوة:</b> <span id="vActText"></span></p>
       <p class="vsig"><span data-i18n="checkedWith">فُحصت بكاشف</span> · <bdi id="vSite" dir="ltr">jssrom.github.io/kashif</bdi></p>
@@ -311,6 +326,21 @@ mark{border-radius:4px;padding:1px 2px;color:inherit}
       </div>
     </div>
     <button class="again" id="againBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="again">افحص رسالة أخرى</span></button>
+    <div class="card sec report" id="reportBox">
+      <button type="button" class="clicked-open" id="reportOpen" aria-expanded="false" aria-controls="reportBody"><span data-i18n="reportBtn">بلّغ عن هذه الرسالة</span><span class="chev" aria-hidden="true"></span></button>
+      <div id="reportBody" hidden>
+        <p class="clicked-ask" data-i18n="reportIntro"></p>
+        <label class="sr" for="reportText" data-i18n="reportBtn">بلّغ عن هذه الرسالة</label>
+        <textarea id="reportText" class="report-text" rows="7" dir="auto"></textarea>
+        <div class="share">
+          <button class="sbtn" type="button" id="reportCopy"><span data-i18n="reportCopy">انسخ البلاغ</span></button>
+          <a class="sbtn" id="reportMail" href="#" hidden><span data-i18n="reportMail">أرسله بالبريد</span></a>
+          <a class="sbtn wa" id="reportWa" href="#" target="_blank" rel="noopener" hidden><span data-i18n="reportWa">أرسله في واتساب</span></a>
+          <a class="sbtn" id="reportGh" href="#" target="_blank" rel="noopener"><span data-i18n="reportGh">بلّغ في GitHub</span></a>
+        </div>
+        <p class="clicked-keep" id="reportStatus" role="status" aria-live="polite"></p>
+      </div>
+    </div>
     <a class="wrong" id="wrongBtn" href="#" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-i18n="wrongBtn">النتيجة غير صحيحة؟</span></a>
     <p class="note"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="note">كاشف يبحث عن علامات الاحتيال المعروفة، ولا يستطيع ضمان أن أي رسالة آمنة. إن شككت، تواصل مع الجهة من رقمها أو تطبيقها الرسمي.</span></p>
   </section>
@@ -356,6 +386,12 @@ footer nav a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
     <button type="button" class="sbtn" id="fastIosBtn" hidden><span data-i18n="fastBtn">كيف؟</span></button>
   </section>
 
+  <section class="card alerts" id="alerts" hidden aria-labelledby="alertsTitle">
+    <h2 id="alertsTitle"><span data-i18n="alertsTitle">جديد هذا الشهر</span> <span class="chip" id="alertsMonth"></span></h2>
+    <p class="alerts-note" data-i18n="alertsNote"></p>
+    <ul class="alist" id="alertsList"></ul>
+  </section>
+
   <section class="how">
     <h2 data-i18n="howTitle">ما الذي يكشفه؟</h2>
     <div class="steps" id="how"></div>
@@ -394,6 +430,7 @@ footer nav a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 <script src="src/engine.js"></script>
 <script src="src/i18n.js"></script>
 <script src="src/guides-map.js"></script>
+<script src="src/alerts.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

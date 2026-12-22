@@ -4,6 +4,9 @@
   const REPO = "https://github.com/jssrom/kashif";
   // iCloud link of the ready-made iPhone shortcut (fill in after sharing it from the Shortcuts app)
   const SHORTCUT_URL = "";
+  // Where "Report this message" can send a report. Empty: people copy it (or use GitHub). Set one to add a button.
+  const REPORT_EMAIL = "";        // e.g. "reports@example.com"
+  const REPORT_WHATSAPP = "";     // international digits only, e.g. "96890000000"
   const UA = navigator.userAgent || "";
   const IS_IOS = /iP(hone|ad|od)/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   const IS_ANDROID = /Android/i.test(UA);
@@ -34,6 +37,7 @@
 
   let lang = "ar";
   let last = null; // { text, source }
+  let lastResult = null;   // the result on screen, for the report
 
   // ---------- Language ----------
   function pickLang() {
@@ -72,7 +76,8 @@
     if (SHORTCUT_URL) { $("iosLink").href = SHORTCUT_URL; $("iosLink").hidden = false; }
     $("lang").value = lang;
     $("guidesLink").href = lang === "ar" ? "guides/" : "guides/en/";
-    if (typeof setupFast === "function") setupFast();   // the guides exist in Arabic and English
+    if (typeof setupFast === "function") setupFast();
+    if (typeof setupAlerts === "function") setupAlerts();   // the guides exist in Arabic and English
     if (last) render(last.text, last.source, false);
   }
 
@@ -238,6 +243,21 @@
     $("warnBtn").dataset.text = warn;
     $("warnBtn").closest(".share").hidden = r.level === "unclear";
 
+    // A whole conversation was checked; or only a phone number
+    const vChat = $("vChat");
+    vChat.hidden = !r.chat;
+    if (r.chat) vChat.textContent = t("chatNote").replace("{n}", r.chat.messages).replace("{k}", r.chat.senders);
+    const vPhone = $("vPhone"), phoneOnly = r.phones && r.phones.length === 1 && text.replace(/[\s+\-().\d]/g, "").length <= 3;
+    vPhone.hidden = !phoneOnly;
+    if (phoneOnly) {
+      let country = r.phones[0].region;
+      try { country = new Intl.DisplayNames([lang === "tl" ? "fil" : lang], { type: "region" }).of(country); } catch (e) {}
+      vPhone.textContent = t("phoneOnly").replace("{country}", country);
+    }
+    // Report: closed, and filled again from this message when opened
+    $("reportOpen").setAttribute("aria-expanded", "false"); $("reportBody").hidden = true; $("reportStatus").textContent = "";
+    lastResult = r;
+
     // "Already tapped or replied?": steps for what happened, for a scam or suspicious result
     $("clickedBox").hidden = r.level === "unclear";
     $("clickedOpen").setAttribute("aria-expanded", "false");
@@ -285,6 +305,64 @@
     (t("hotlines") || []).forEach((s) => hot.appendChild(withLinks(s)));
     $("clickedSteps").hidden = false;
   }));
+
+  // ---------- Reporting a message, with no GitHub account needed ----------
+  // The report: the message with personal details hidden and its links made unclickable, plus the result
+  function reportText() {
+    const text = last ? last.text : "";
+    let body = Kashif.maskPersonal(text);
+    Kashif.extractLinks(body).forEach((l) => { body = body.split(l).join(l.replace(/^http/i, "hxxp").replace(/\./g, "[.]")); });
+    const r = lastResult || Kashif.check(text);
+    return "Kashif " + Kashif.version + " · " + I18N.en.levels[r.level][0] + "\n" +
+      "Signs: " + (r.reasons.map((x) => x.id).join(", ") || "none") + "\n\n" + body.trim();
+  }
+  function updateReportLinks() {
+    const s = $("reportText").value;
+    $("reportMail").hidden = !REPORT_EMAIL;
+    if (REPORT_EMAIL) $("reportMail").href = "mailto:" + REPORT_EMAIL + "?subject=" + encodeURIComponent("Kashif report") + "&body=" + encodeURIComponent(s);
+    $("reportWa").hidden = !REPORT_WHATSAPP;
+    if (REPORT_WHATSAPP) $("reportWa").href = "https://wa.me/" + REPORT_WHATSAPP + "?text=" + encodeURIComponent(s);
+    const tpl = lastResult && lastResult.level === "unclear" ? "new-scam.md" : "false-alarm.md";
+    $("reportGh").href = REPO + "/issues/new?template=" + tpl + "&body=" + encodeURIComponent(s.slice(0, 4000));
+  }
+  $("reportOpen").addEventListener("click", () => {
+    const open = $("reportOpen").getAttribute("aria-expanded") !== "true";
+    $("reportOpen").setAttribute("aria-expanded", String(open));
+    $("reportBody").hidden = !open;
+    if (open) { $("reportText").value = reportText(); updateReportLinks(); }
+  });
+  $("reportText").addEventListener("input", updateReportLinks);
+  $("reportCopy").addEventListener("click", async () => {
+    const s = $("reportText").value;
+    try { await navigator.clipboard.writeText(s); $("reportStatus").textContent = t("reportCopied"); }
+    catch (e) { $("reportText").select(); $("reportStatus").textContent = t("copyManual") || t("reportCopied"); }
+  });
+
+  // ---------- New this month ----------
+  function setupAlerts() {
+    const A = self.KashifAlerts, box = $("alerts");
+    if (!A || !A.items || !A.items.length) { box.hidden = true; return; }
+    const [y, m] = A.month.split("-").map(Number);
+    let label = A.month;
+    try { label = new Intl.DateTimeFormat(lang === "tl" ? "fil" : lang, { month: "long", year: "numeric" }).format(new Date(y, m - 1, 1)); } catch (e) {}
+    $("alertsMonth").textContent = label;
+    const ul = $("alertsList"); ul.replaceChildren();
+    A.items.forEach((it) => {
+      const tx = it.text[lang] || it.text.en;
+      const item = document.createElement("li");
+      item.append(el("b", "", tx[0]), el("p", "", tx[1]));
+      if (it.guide && self.KashifGuides) {
+        const g = self.KashifGuides.guides.find((x) => x.slug === it.guide);
+        if (g) {
+          const gl = g.langs.includes(lang) ? lang : g.langs.includes("en") && lang !== "ar" ? "en" : "ar";
+          const a2 = el("a", "", t("alertsGuide")); a2.href = self.KashifGuides.bases[gl] + g.slug + "/"; a2.hreflang = gl;
+          item.appendChild(a2);
+        }
+      }
+      ul.appendChild(item);
+    });
+    box.hidden = false;
+  }
 
   // ---------- Sharing Kashif ----------
   function openWhatsApp(text) { window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"); }
