@@ -67,6 +67,11 @@ const SCAMS = {
     "مخالفة وقوف غير مسددة باسمك. للسداد قبل مضاعفة الغرامة: https://mawaqif-pay.top"
   ],
   gov: [
+    "مرحبا، أنا موظف في هيئة الاتصالات، شريحتك ستتوقف خلال ساعة ما لم تؤكد هويتك. أرسل لي الرمز اللي وصلك",
+    "هيئة تنظيم الاتصالات: سيتم إيقاف شريحتك لعدم التوثيق، زودنا برمز التحقق الذي وصلك الآن",
+    "Telecom Regulatory Authority: your SIM will be suspended today. Send us the verification code you received",
+    "حسابك موقوف ادخل على bankmuscat-update . xyz",
+    "Your parcel is held. Pay the fee at omanpost-fee .top/pay",
     "تم صرف دعم مالي حكومي باسمك بقيمة 300 ريال. سجل بياناتك لاستلامه: https://gov-support.site",
     "يرجى تحديث بيانات البطاقة المدنية الخاصة بك لتجنب إيقاف الخدمات: https://civil-id-update.online",
     "Your Emirates ID will expire. Update your ID details now to avoid fines: https://ica-update.xyz",
@@ -175,6 +180,8 @@ const SCAMS = {
     "مبروك! للاستلام تواصل واتساب wa.me/447700900123",
     "ربحت جائزة نقدية، كلمنا على الواتساب لاستلامها",
     "Hi, I am Sara from HR. We offer part time job, earn 50-300 USD daily. Contact me on Telegram @hr_sara",
+    "Hey, are you free for a remote part-time job? Earn 30-50 USD daily liking YouTube videos. Contact on Telegram",
+    "Online job, simple tasks, earn 200 USD per day. Reach via WhatsApp for details",
     "Investment opportunity with daily profit. Join us: t.me/profit_daily_vip",
     "قرض فوري بدون كفيل، تواصل معنا عبر الواتساب wa.me/96890000000"
   ],
@@ -391,7 +398,15 @@ const LEGIT = [
   "تذاكر المباراة وصلت، نلتقي عند البوابة 3",
   "We changed the meeting room, see you at 10",
   "وزارة التجارة لا تطلب أرقام الحسابات أو رمز التحقق، احذروا الرسائل المزيفة",
-  "The central bank warns: never move your money to a so-called safe account"
+  "The central bank warns: never move your money to a so-called safe account",
+  // v0.14.1: ordinary messages that look like the three fixes
+  "Good morning team . ok see you at 9",
+  "See you at the office . Co-workers are waiting",
+  "Thanks guys . live tonight at 8",
+  "The price is 12 . 500 OMR",
+  "You have a new message on WhatsApp from Mum",
+  "For bookings contact on WhatsApp 90000000, thank you",
+  "هيئة تنظيم الاتصالات تحذر: لا تشارك رمز التحقق مع أي شخص"
 ];
 
 module.exports = { SCAMS, LEGIT };
