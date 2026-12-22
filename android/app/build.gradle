@@ -10,8 +10,8 @@ android {
         applicationId "io.github.jssrom.kashif"
         minSdk 23
         targetSdk 34
-        versionCode 5
-        versionName "0.14.0"
+        versionCode 6
+        versionName "0.14.1"
     }
 
     buildTypes {
