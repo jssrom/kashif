@@ -310,7 +310,9 @@
   // The report: the message with personal details hidden and its links made unclickable, plus the result
   function reportText() {
     const text = last ? last.text : "";
-    let body = Kashif.maskPersonal(text);
+    // A chat keeps only the messages, numbered, so no names or dates leave the phone
+    const chat = Kashif.parseChat(text);
+    let body = Kashif.maskPersonal(chat ? chat.messages.map((m, i) => (i + 1) + ". " + m.text).join("\n") : text);
     Kashif.extractLinks(body).forEach((l) => { body = body.split(l).join(l.replace(/^http/i, "hxxp").replace(/\./g, "[.]")); });
     const r = lastResult || Kashif.check(text);
     return "Kashif " + Kashif.version + " · " + I18N.en.levels[r.level][0] + "\n" +

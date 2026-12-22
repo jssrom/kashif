@@ -261,6 +261,10 @@ test("a whole WhatsApp chat is checked as a conversation", async ({ page }) => {
   await page.locator("#checkBtn").click();
   await expect(page.locator("#vChat")).toContainText(/3 messages from 2 people/);
   await expect(page.locator("#vTop")).toContainText(/wrong number or a hello from a stranger/);
+  await page.locator("#reportOpen").click();
+  const report = await page.locator("#reportText").inputValue();
+  expect(report).toContain("2. No, wrong number");
+  for (const hidden of ["Sara", "20/12", "10:15"]) expect(report).not.toContain(hidden);
 });
 
 test("checking only a phone number says which country it is from, and its limits", async ({ page }) => {
