@@ -43,6 +43,7 @@ const legit = C.LEGIT.length + H.LEGIT.length;
 const patterns = K.RULES.reduce((n, r) => n + r.re.length, 0);
 replaceOnce("README.md", /تضم \d+ نمطًا/, `تضم ${patterns} نمطًا`);
 replaceOnce("README.md", /\(\d+ رسالة احتيال و\d+ رسالة سليمة/, `(${scams} رسالة احتيال و${legit} رسالة سليمة`);
+replaceOnce("README.en.md", /Tuned test set: \d+ scam and \d+ normal messages/, `Tuned test set: ${scams} scam and ${legit} normal messages`);
 
 // Plain line check (no regular expression built from input)
 const hasEntry = read("CHANGELOG.md").split("\n").some((l) => l === "## " + v || l.startsWith("## " + v + " "));

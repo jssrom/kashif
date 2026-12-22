@@ -1,8 +1,15 @@
 # كاشف — افحص رسائل الاحتيال قبل أن تضغط
 
+[![tests](https://github.com/jssrom/kashif/actions/workflows/tests.yml/badge.svg)](https://github.com/jssrom/kashif/actions/workflows/tests.yml)
+[![CodeQL](https://github.com/jssrom/kashif/actions/workflows/codeql.yml/badge.svg)](https://github.com/jssrom/kashif/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/jssrom/kashif/badge)](https://scorecard.dev/viewer/?uri=github.com/jssrom/kashif)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+**العربية** · [English](README.en.md)
+
 **كاشف** أداة عربية مجانية ومفتوحة المصدر تفحص الرسائل النصية ورسائل واتساب المشبوهة، وتخبرك خلال ثانية: هل تحمل علامات احتيال؟ ولماذا؟ وماذا تفعل؟
 
-🔒 **الفحص يتم على جهازك بالكامل، والمتصفح نفسه يمنع الصفحة من إرسال أي شيء.** الصفحة تحمل سياسة أمان (Content-Security-Policy) لا تسمح بأي اتصال إلا بموقع كاشف نفسه. كل الخطوط ومكتبات قراءة الصور ورموز QR محفوظة داخل الموقع، فلا يتصل كاشف بأي خادم آخر، ولا يستطيع إرسال رسالتك لأي مكان حتى لو أراد.
+🔒 **الفحص يتم على جهازك بالكامل، ولا تُرسل رسالتك إلى أي خادم.** الصفحة تحمل سياسة أمان (Content-Security-Policy) لا تسمح لها بالاتصال إلا بموقع كاشف نفسه، وكل الخطوط ومكتبات قراءة الصور ورموز QR محفوظة داخل الموقع. لا يخرج شيء من جهازك إلا ما تختار مشاركته بنفسك: زر **«حذّر عائلتك في واتساب»** يفتح واتساب بمقتطف قصير من الرسالة، بعد حذف الروابط وإخفاء الأرقام والأسماء والبريد الإلكتروني.
 
 **جرّبها:** https://jssrom.github.io/kashif/
 
@@ -84,6 +91,8 @@ MIT — انظر [LICENSE](LICENSE).
 
 ## English
 
-**Kashif** ("detector") is a free, open-source Arabic tool that checks suspicious SMS and WhatsApp messages for scam signs: deceptive links, requests for codes or card details, pressure tactics, fake parcels, prizes and fines, relative-impersonation ("this is my new number"), and the WhatsApp "I sent you a code by mistake" trick. The page carries a Content-Security-Policy that only allows connections to its own origin, and all fonts and libraries (Tesseract.js, jsQR) are served from the site itself, so the browser blocks any attempt to send data elsewhere. It understands Modern Standard Arabic, Gulf dialect and English, reveals the real site hidden in disguised links, checks where QR codes lead, and its interface is available in Arabic, English, Urdu, Hindi, Filipino and Bengali.
+Full English README: **[README.en.md](README.en.md)** · Engine API: **[docs/api.md](docs/api.md)**
 
-Everything runs on the user's device, including screenshot reading (Tesseract.js); no message ever leaves the browser. The engine (`src/engine.js`) is a single dependency-free file usable in browsers and Node. MIT licensed.
+**Kashif** ("detector") is a free, open-source Arabic tool that checks suspicious SMS and WhatsApp messages for scam signs: deceptive links, requests for codes or card details, pressure tactics, fake parcels, prizes and fines, relative-impersonation ("this is my new number"), and the WhatsApp "I sent you a code by mistake" trick. The page carries a Content-Security-Policy that only allows connections (fetch, scripts, fonts, workers) to its own origin, and all fonts and libraries (Tesseract.js, jsQR) are served from the site itself. Nothing leaves the device unless the user chooses to share it: “Warn your family on WhatsApp” opens a wa.me link with a short excerpt, with links removed and numbers, emails and names masked. It understands Modern Standard Arabic, Gulf dialect and English, reveals the real site hidden in disguised links, checks where QR codes lead, and its interface is available in Arabic, English, Urdu, Hindi, Filipino and Bengali.
+
+Everything runs on the user's device, including screenshot reading (Tesseract.js); no message is sent to any server. The engine (`src/engine.js`) is a single dependency-free file usable in browsers and Node. MIT licensed.

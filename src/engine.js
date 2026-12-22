@@ -1426,6 +1426,32 @@
 
   // Short warning to share with family, without the scam's links.
   // strings (optional) translates it: { intro, dont, site, removed }
+  // ---------- Hiding personal details before anything is shared ----------
+  // The family warning and reports quote the message, which can hold the reader's name, a real code, card digits or
+  // phone numbers. Emails, runs of 4 or more digits (not amounts next to a currency) and the name after a greeting
+  // become •••. Short numbers ("24 hours", "0.5") and amounts ("5000 OMR") are kept, since they show the scam.
+  var MASK = "•••";
+  var DIG = "0-9\u0660-\u0669\u06F0-\u06F9";
+  var CURRENCY_AFTER = /^\s?(omr|o\.?m\.?r|ro|aed|sar|qar|kwd|bhd|usd|egp|inr|pkr|php|bdt|riyals?|rials?|dirhams?|dinars?|rupees?|dollars?|\$|ريال|ر\.?\s?ع|ر\.?\s?س|درهم|دينار|دولار|جنيه|روبية|بيسة)/i;
+  var CURRENCY_BEFORE = /(omr|aed|sar|qar|kwd|bhd|usd|egp|inr|pkr|php|bdt|rs\.?|\$|₹)\s?$/i;
+  var NOT_NAMES = /^(customer|client|sir|madam|user|member|friend|friends|all|team|valued|subscriber|there|everyone|parent|colleague|applicant|winner|العميل|العميلة|عميلنا|عميلتنا|المشترك|المشتركة|مشتركنا|الكريم|الكريمة|المستخدم|الفائز|الفائزة|المواطن|المقيم|وسهلا|والله|بك|بكم|فيك|فيكم|حبيبي|حبيبتي|اخوي|أخوي|اختي|أختي|يا|جميعا|جميعًا|الجميع)$/i;
+  function maskPersonal(text) {
+    var s = String(text || "");
+    s = s.replace(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g, MASK);
+    s = s.replace(/(\b(?:dear|hi|hello|hey|mr\.?|mrs\.?|ms\.?|miss)\s+)([A-Z][A-Za-z\u00C0-\u024F'\-]+)/gi, function (m, g, name) {
+      return /^[A-Z\u00C0-\u00DE]/.test(name) && !NOT_NAMES.test(name) ? g + MASK : m;
+    });
+    s = s.replace(/((?:^|[\s،,.!؟])(?:عزيزي|عزيزتي|السيد|السيدة|الأستاذ|الاستاذ|الأستاذة|الاستاذة|مرحبا|مرحباً|أهلا|اهلا|هلا)\s+)([\u0621-\u064A]{2,})/g, function (m, g, name) {
+      return NOT_NAMES.test(name) ? m : g + MASK;
+    });
+    var digits = new RegExp("\\+?[" + DIG + "](?:[" + DIG + "]|[ \\-.](?=[" + DIG + "])){3,}", "g");
+    return s.replace(digits, function (m, off, str) {
+      if (m.replace(new RegExp("[^" + DIG + "]", "g"), "").length < 4) return m;
+      if (CURRENCY_AFTER.test(str.slice(off + m.length, off + m.length + 8)) || CURRENCY_BEFORE.test(str.slice(Math.max(0, off - 4), off))) return m;
+      return MASK;
+    });
+  }
+
   function warningText(message, siteUrl, strings) {
     var t = strings || { intro: "تنبيه: وصلتني رسالة احتيال تقول:", dont: "لا تضغطوا أي رابط فيها ولا ترسلوا أي رمز.",
                          site: "افحصوا أي رسالة مشبوهة مجانًا هنا:", removed: "[رابط محذوف]" };
@@ -1433,7 +1459,7 @@
     var links = findLinks(src), cut = "", pos = 0;
     links.forEach(function (l) { cut += src.slice(pos, l.start) + t.removed; pos = l.end; });
     cut += src.slice(pos);
-    var excerpt = cut
+    var excerpt = maskPersonal(cut)
       .replace(/\s+/g, " ")
       .trim();
     if (excerpt.length > 110) excerpt = excerpt.slice(0, 110) + "…";
@@ -1443,7 +1469,7 @@
   }
 
   var api = { check: check, normalize: normalize, extractLinks: extractLinks,
-              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, MAX_TOTAL: MAX_TOTAL, warningText: warningText, RULES: RULES, findPhones: findPhones, qrInfo: qrInfo, regionName: regionName, version: "0.14.1" };
+              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, MAX_TOTAL: MAX_TOTAL, warningText: warningText, maskPersonal: maskPersonal, RULES: RULES, findPhones: findPhones, qrInfo: qrInfo, regionName: regionName, version: "0.14.1" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Kashif = api;
 })(typeof self !== "undefined" ? self : this);
