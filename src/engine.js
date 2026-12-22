@@ -1149,10 +1149,12 @@
   // "[10:15 PM, 12/20/2026] Name: text", also with Arabic-Indic digits and direction marks. Returns its messages
   // (sender and text) when there are 3 or more, else null.
   var CHAT_LINE = /^\[?(?:\d{1,4} ?[\/.\-] ?\d{1,2} ?[\/.\-] ?\d{1,4}[,،]? +\d{1,2}:\d{2}(?::\d{2})?(?: ?[AaPpصم]\.?[Mm]?\.?)?|\d{1,2}:\d{2}(?::\d{2})?(?: ?[AaPpصم]\.?[Mm]?\.?)?[,،] *\d{1,4} ?[\/.\-] ?\d{1,2} ?[\/.\-] ?\d{1,4}) *\]? *(?:- *)?([^:\n]{1,40}?): ?/;
+  var CHAT_NOTE = /^[\s\u200e\u200f]*(?:<?(?:image|video|audio|sticker|GIF|document|Media|contact card) omitted>?|This message was deleted\.?|You deleted this message\.?|Missed (?:voice|video) call|تم حذف هذه الرسالة\.?|لقد حذفت هذه الرسالة\.?)[\s\u200e\u200f]*$/i;
   function parseChat(text) {
     var src = String(text || "");
     // Same length as the original: direction marks become spaces, Arabic-Indic digits become 0-9
-    var flat = src.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, " ").replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+    // (and the narrow or no-break space iPhones put before AM/PM, and a Windows line ending's \r)
+    var flat = src.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\u00a0\u202f\r]/g, " ").replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
                   .replace(/[\u06f0-\u06f9]/g, function (d) { return String(d.charCodeAt(0) - 0x06f0); });
     var msgs = [], pos = 0;
     flat.split("\n").forEach(function (line) {
@@ -1161,11 +1163,12 @@
       if (msgs.length) {
         var last = msgs[msgs.length - 1];
         var body = m ? line.replace(/^\s+/, "").slice(m[0].length) : line;
-        last.text += (last.text ? "\n" : "") + src.substr(pos + (line.length - body.length), body.length);
+        last.text += (last.text ? "\n" : "") + src.substr(pos + (line.length - body.length), body.length).replace(/\r$/, "");
       }
       pos += line.length + 1;
     });
-    msgs = msgs.filter(function (x) { return x.text.trim(); });
+    // Empty lines and WhatsApp's own notes ("image omitted", "This message was deleted") are not messages
+    msgs = msgs.filter(function (x) { return x.text.trim() && !CHAT_NOTE.test(x.text); });
     if (msgs.length < 3) return null;
     var who = {}; msgs.forEach(function (x) { who[x.who] = 1; });
     return { messages: msgs.map(function (x) { return { who: x.who, text: x.text }; }), senders: Object.keys(who).length };
@@ -1495,7 +1498,8 @@
   var NOT_NAMES = /^(customer|client|sir|madam|user|member|friend|friends|all|team|valued|subscriber|there|everyone|parent|colleague|applicant|winner|العميل|العميلة|عميلنا|عميلتنا|المشترك|المشتركة|مشتركنا|الكريم|الكريمة|المستخدم|الفائز|الفائزة|المواطن|المقيم|وسهلا|والله|بك|بكم|فيك|فيكم|حبيبي|حبيبتي|اخوي|أخوي|اختي|أختي|يا|جميعا|جميعًا|الجميع)$/i;
   function maskPersonal(text) {
     var s = String(text || "");
-    s = s.replace(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g, MASK);
+    // Lengths are capped (as in real addresses) so a long run of letters cannot make this slow
+    s = s.replace(/[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9.\-]{1,253}\.[A-Za-z]{2,24}/g, MASK);
     s = s.replace(/(\b(?:dear|hi|hello|hey|mr\.?|mrs\.?|ms\.?|miss)\s+)([A-Z][A-Za-z\u00C0-\u024F'\-]+)/gi, function (m, g, name) {
       return /^[A-Z\u00C0-\u00DE]/.test(name) && !NOT_NAMES.test(name) ? g + MASK : m;
     });

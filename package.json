@@ -8,7 +8,8 @@
     "e2e": "playwright test",
     "build-guides": "node scripts/build-guides.js",
     "verify-vendor": "bash scripts/verify-vendor.sh",
-    "release": "node scripts/release.js"
+    "release": "node scripts/release.js",
+    "build-og": "node scripts/build-og.js"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"

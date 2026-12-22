@@ -58,6 +58,9 @@ const pageUrl = (lang, slug) => SITE + L[lang].base + (slug ? slug + "/" : "");
 
 function head({ lang, title, desc, url, up, ld, alt }) {
   const T = L[lang];
+  // A guide's own share picture (made by scripts/build-og.js), or the site's
+  const own = path.join(ROOT, url.slice(SITE.length), "og.jpg");
+  const img = fs.existsSync(own) ? url + "og.jpg" : SITE + "og.png";
   return `<!DOCTYPE html>
 <html lang="${lang}" dir="${T.dir}">
 <head>
@@ -74,9 +77,13 @@ ${alt.map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u}">`).join
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}og.png">
+<meta property="og:image" content="${img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(title)}">
 <meta property="og:locale" content="${T.locale}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${img}">
 <meta name="theme-color" content="#0b0b10">
 <link rel="icon" href="${up}icons/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${up}icons/apple-touch-icon.png">

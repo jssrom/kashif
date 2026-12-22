@@ -480,27 +480,24 @@
   let busy = false;
   function lock(on) { busy = on; ["img", "qrImg"].forEach((id) => { const x = $(id); if (x) x.disabled = on; }); }
 
-  // Prepare a screenshot for reading: at most 1600 px wide, a long (scrolling) screenshot cut into
-  // parts instead of being shrunk, and dark-mode screenshots (light text on a dark background,
-  // like WhatsApp at night) turned into dark-on-light. Each part is made only when it is needed.
+  // Prepare a screenshot for reading: small pictures enlarged and big photos shrunk (src/ocr-prep.js),
+  // a long (scrolling) screenshot cut into parts instead of being shrunk, and each part turned grey with
+  // a stronger contrast, dark mode made dark-on-light. Each part is made only when it is needed.
   const PART_H = 2400, PART_OVERLAP = 120, MAX_PARTS = 12;
   async function openForOcr(file) {
     const bmp = await createImageBitmap(file);
-    const k = Math.min(1, 1600 / bmp.width), w = Math.max(1, Math.round(bmp.width * k)), H = Math.max(1, Math.round(bmp.height * k));
+    const k = KashifOcr.scaleFor(bmp.width), w = Math.max(1, Math.round(bmp.width * k)), H = Math.max(1, Math.round(bmp.height * k));
     const count = Math.min(MAX_PARTS, H <= PART_H ? 1 : Math.ceil((H - PART_OVERLAP) / (PART_H - PART_OVERLAP)));
     const complete = count < MAX_PARTS || count * (PART_H - PART_OVERLAP) + PART_OVERLAP >= H;
     function part(i) {
       const top = i * (PART_H - PART_OVERLAP), h = Math.min(PART_H, H - top);
       const c = document.createElement("canvas"); c.width = w; c.height = h;
       const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(bmp, 0, top / k, bmp.width, h / k, 0, 0, w, h);
-      const img = ctx.getImageData(0, 0, w, h), d = img.data;
-      let sum = 0, n = 0;
-      for (let i = 0; i < d.length; i += 4 * 16) { sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; n++; }
-      if (n && sum / n < 110) {
-        for (let i = 0; i < d.length; i += 4) { d[i] = 255 - d[i]; d[i + 1] = 255 - d[i + 1]; d[i + 2] = 255 - d[i + 2]; }
-        ctx.putImageData(img, 0, 0);
-      }
+      const img = ctx.getImageData(0, 0, w, h);
+      KashifOcr.prepPixels(img.data);
+      ctx.putImageData(img, 0, 0);
       return c;
     }
     return { count, complete, part, close: () => { if (bmp.close) bmp.close(); } };
@@ -551,6 +548,7 @@
       setStatus(t("ocrPrep"));
       showProg(1, t("ocrLoad"), 2);
       await loadScript("vendor/tesseract/tesseract.min.js", "Tesseract");
+      await loadScript("src/ocr-prep.js", "KashifOcr");
       if (run.cancelled) return;
       const langs = { ar: "ara+eng", ur: "urd+eng", hi: "hin+eng", bn: "ben+eng", tl: "eng", en: "eng+ara" }[lang] || "eng+ara";
       try { pic = await openForOcr(file); } catch (e) { /* older browsers: read the file as it is */ }
@@ -573,7 +571,7 @@
       }
       if (run.cancelled) return;
       showProg(3, t("ocrCheck"), 100);
-      const read = joinParts(texts);
+      const read = KashifOcr.cleanOcr(joinParts(texts));
       if (!read) { captionOnly(t("ocrNone")); return; }
       const text = [caption, read].filter(Boolean).join("\n");
       msg.value = text;
