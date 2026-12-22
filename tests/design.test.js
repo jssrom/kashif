@@ -44,3 +44,32 @@ test("the summary's labels exist in every language", () => {
   for (const l of LANGS) for (const k of ["whyMore", "firstStep", "checkedWith"])
     assert.ok(typeof I18N[l].ui[k] === "string" && I18N[l].ui[k].length, `${l}.${k}`);
 });
+
+test("every guide has its line drawing, used on the guide page and in the result", () => {
+  const G = fs.readFileSync(path.join(__dirname, "..", "src/guides-map.js"), "utf8");
+  const slugs = [...G.matchAll(/"slug":"([a-z0-9-]+)"/g)].map((m) => m[1]);
+  assert.ok(slugs.length >= 15);
+  const css = read("guides/guides.css");
+  for (const s of slugs) {
+    const svg = read(`icons/scams/${s}.svg`);
+    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 48 48"/, s);
+    assert.ok(!/<script|on\w+=|href=/i.test(svg), `${s}.svg must be a plain drawing`);
+    assert.ok(css.includes(`.scam-${s}{`), `guides.css has .scam-${s}`);
+    assert.ok(read(`guides/${s}/index.html`).includes(`scam-ico scam-${s}`), `guide page ${s}`);
+  }
+  assert.ok(read("app.js").includes('icons/scams/'), "the result's guide link shows the drawing");
+});
+
+test("return visits store a yes/no flag only, never a message", () => {
+  const app = read("app.js");
+  const sets = [...app.matchAll(/localStorage\.setItem\(([^)]*)\)/g)].map((m) => m[1]);
+  for (const s of sets) assert.match(s, /^"kashif-(lang", lang|lang", p|seen", "1")$/, `unexpected stored value: ${s}`);
+});
+
+test("screenshot reading shows its steps and can be cancelled, in every language", () => {
+  for (const l of LANGS) for (const k of ["ocrStep", "ocrCheck", "ocrCancel", "ocrCancelled"])
+    assert.ok(typeof I18N[l].ui[k] === "string" && I18N[l].ui[k].length, `${l}.${k}`);
+  for (const l of LANGS) assert.ok(I18N[l].ui.ocrStep.includes("{n}"), l);
+  const html = read("index.html");
+  assert.ok(html.includes('id="ocrCancel"') && html.includes('role="progressbar"'));
+});
