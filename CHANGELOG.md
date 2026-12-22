@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.14.1 — 2026-12
 - **Links written with a spaced-out dot** (`bankmuscat-update . xyz`, `omanpost-fee .top`, or a dot at the start of
   the next line) are found and get the “disguised link” sign. Only common and risky endings are joined, so ordinary
   sentences (“see you . ok”) are left alone. Full-width letters inside a link (ｂｉｔ.ｌｙ) are read the way browsers read them.

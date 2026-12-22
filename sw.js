@@ -1,6 +1,6 @@
 // Kashif service worker: works offline after the first visit, and receives
 // shared messages WITHOUT sending them over the network.
-const CACHE = "kashif-v0.14.0";
+const CACHE = "kashif-v0.14.1";
 const SHARE_CACHE = "kashif-share";
 // Named after the OCR library version (Tesseract.js 7): it changes only when the library does
 const OCR_CACHE = "kashif-ocr-tesseract-7.0.0";
