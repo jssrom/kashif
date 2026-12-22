@@ -156,6 +156,7 @@
       gl.href = G.bases[gLang] + guide.slug + "/";
       gl.hreflang = gLang;
       gl.textContent = t(gLang === lang ? "guideLink" : "guideLinkOther").replace("{title}", guide.title[gLang]);
+      gl.style.setProperty("--scam", 'url("icons/scams/' + guide.slug + '.svg")');
     }
 
     // The message with the parts that raised a sign marked
@@ -237,11 +238,16 @@
     $("warnBtn").closest(".share").hidden = r.level === "unclear";
 
     result.hidden = false;
+    rememberSeen();
     if (scroll) result.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
 
   // Hide the previous result, so it is never taken for the result of a new picture that could not be read
   function clearResult() { result.hidden = true; last = null; }
+
+  // Return visits get a smaller header. Only a yes/no flag is stored, never a message.
+  try { if (localStorage.getItem("kashif-seen")) document.querySelector("header").classList.add("compact"); } catch (e) {}
+  function rememberSeen() { try { localStorage.setItem("kashif-seen", "1"); } catch (e) {} }
 
   function runCheck() {
     const text = msg.value.trim();
@@ -276,6 +282,7 @@
       const v = window.visualViewport;
       const h = Math.max(0, window.innerHeight - v.height - v.offsetTop);
       document.documentElement.style.setProperty("--kb", h > 80 ? h + "px" : "0px");
+      document.documentElement.classList.toggle("kb-open", h > 80);
     };
     visualViewport.addEventListener("resize", kb);
     visualViewport.addEventListener("scroll", kb);
@@ -364,6 +371,23 @@
     return out.join("\n");
   }
 
+  // Reading a screenshot shows its step (1 loading the reader, 2 reading, 3 checking), a bar and a Cancel button
+  let ocrRun = null;
+  function showProg(step, label, pct) {
+    $("ocrProg").hidden = false;
+    $("ocrStep").textContent = t("ocrStep").replace("{n}", step) + " · " + label;
+    const v = Math.max(0, Math.min(100, Math.round(pct)));
+    $("ocrBar").style.width = v + "%";
+    $("ocrBarWrap").setAttribute("aria-valuenow", String(v));
+  }
+  function hideProg() { $("ocrProg").hidden = true; $("ocrBar").style.width = "0%"; }
+  $("ocrCancel").addEventListener("click", () => {
+    if (!ocrRun) return;
+    ocrRun.cancelled = true;
+    if (ocrRun.worker) ocrRun.worker.terminate().catch(() => {});
+    hideProg(); setStatus(t("ocrCancelled"));
+  });
+
   // caption: text that was shared together with the picture; it is checked with the text in the picture
   async function readImage(file, caption = "") {
     if (busy) return;
@@ -375,9 +399,12 @@
       setStatus(status);
     };
     let worker = null, pic = null;
+    const run = ocrRun = { cancelled: false, worker: null };
     try {
       setStatus(t("ocrPrep"));
+      showProg(1, t("ocrLoad"), 2);
       await loadScript("vendor/tesseract/tesseract.min.js", "Tesseract");
+      if (run.cancelled) return;
       const langs = { ar: "ara+eng", ur: "urd+eng", hi: "hin+eng", bn: "ben+eng", tl: "eng", en: "eng+ara" }[lang] || "eng+ara";
       try { pic = await openForOcr(file); } catch (e) { /* older browsers: read the file as it is */ }
       const count = pic ? pic.count : 1;
@@ -385,15 +412,20 @@
       worker = await Tesseract.createWorker(langs, 1, {
         ...TESSERACT,
         logger: (m) => {
-          if (m.status === "recognizing text") setStatus(t("ocrRead") + " " + Math.round((done + m.progress) / count * 100) + "%");
-          else if (/loading/.test(m.status || "")) setStatus(t("ocrLoad") + " " + Math.round((m.progress || 0) * 100) + "%");
+          if (run.cancelled) return;
+          if (m.status === "recognizing text") showProg(2, t("ocrRead"), (done + m.progress) / count * 100);
+          else if (/loading/.test(m.status || "")) showProg(1, t("ocrLoad"), (m.progress || 0) * 100);
         }
       });
+      run.worker = worker;
+      if (run.cancelled) return;
       const texts = [];
       for (; done < count; done++) {
         const { data } = await worker.recognize(pic ? pic.part(done) : file);
         texts.push(data && data.text || "");
       }
+      if (run.cancelled) return;
+      showProg(3, t("ocrCheck"), 100);
       const read = joinParts(texts);
       if (!read) { captionOnly(t("ocrNone")); return; }
       const text = [caption, read].filter(Boolean).join("\n");
@@ -401,10 +433,11 @@
       setStatus(t("ocrDone"));
       render(text, "image");
       if (pic && !pic.complete) { $("truncNote").textContent = t("imageCut"); $("truncNote").hidden = false; }
-    } catch (err) { captionOnly(t("ocrFail")); }
+    } catch (err) { if (!run.cancelled) captionOnly(t("ocrFail")); }
     finally {
       if (pic) pic.close();
-      if (worker) worker.terminate().catch(() => {});
+      if (worker && !run.cancelled) worker.terminate().catch(() => {});
+      if (ocrRun === run) { ocrRun = null; hideProg(); }
       lock(false);
     }
   }

@@ -39,3 +39,21 @@ details p{margin:8px 0 0;color:var(--muted)}
 .index span{display:block;color:var(--muted);font-size:.9rem}
 .foot{padding:28px 20px 40px;font-size:.88rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18px}
 .foot p{flex-basis:100%;margin:6px 0 0}
+
+/* One line drawing per scam type, above the title (icons/scams/<slug>.svg) */
+.scam-ico{display:block;width:56px;height:56px;margin:18px 0 4px;color:var(--green);background:currentColor;-webkit-mask:var(--scam) center/contain no-repeat;mask:var(--scam) center/contain no-repeat}
+.scam-card-blocked{--scam:url("../icons/scams/card-blocked.svg")}
+.scam-customs-hold{--scam:url("../icons/scams/customs-hold.svg")}
+.scam-digital-id-approve{--scam:url("../icons/scams/digital-id-approve.svg")}
+.scam-flight-refund{--scam:url("../icons/scams/flight-refund.svg")}
+.scam-investment-guaranteed-profit{--scam:url("../icons/scams/investment-guaranteed-profit.svg")}
+.scam-new-number-relative{--scam:url("../icons/scams/new-number-relative.svg")}
+.scam-otp-code-request{--scam:url("../icons/scams/otp-code-request.svg")}
+.scam-parcel-delivery-fee{--scam:url("../icons/scams/parcel-delivery-fee.svg")}
+.scam-points-expiry{--scam:url("../icons/scams/points-expiry.svg")}
+.scam-police-video-call{--scam:url("../icons/scams/police-video-call.svg")}
+.scam-prize-winner{--scam:url("../icons/scams/prize-winner.svg")}
+.scam-task-job-scam{--scam:url("../icons/scams/task-job-scam.svg")}
+.scam-traffic-fine-discount{--scam:url("../icons/scams/traffic-fine-discount.svg")}
+.scam-update-bank-details{--scam:url("../icons/scams/update-bank-details.svg")}
+.scam-whatsapp-photo-link-code{--scam:url("../icons/scams/whatsapp-photo-link-code.svg")}

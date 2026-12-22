@@ -1,0 +1,39 @@
+# Screenshot comparison on every pull request: the page before (base branch) and after (this PR) in all six
+# languages and the three verdicts. It reports what changed (job summary + pictures) and doesn't block merging.
+name: visual
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: after
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: before
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --no-fund --no-audit
+        working-directory: after
+      - run: npx playwright install --with-deps chromium
+        working-directory: after
+      - name: Serve both versions
+        run: |
+          (cd before && PORT=8801 node tests/e2e/serve.js &)
+          (cd after && PORT=8802 node tests/e2e/serve.js &)
+          sleep 1
+      - run: node after/tests/visual/compare.js http://127.0.0.1:8801/ http://127.0.0.1:8802/ visual-out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: visual-comparison
+          path: visual-out
+          retention-days: 14

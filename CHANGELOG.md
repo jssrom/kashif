@@ -20,7 +20,19 @@
 - **One icon style:** the book emoji on the guide link and the phone emoji next to numbers are now line icons.
 - **Design tokens:** colours, corner radii, type sizes and motion live in one file, `src/tokens.css`, used by the
   app, the guide pages and (through them) the Android and iOS apps. New `tests/design.test.js`.
-- New `tests/privacy.test.js`. Translations of the new privacy answer and the summary labels (“Other signs”, “First step”, “Checked with Kashif”) need a native speaker's review (issues #7, #8, #9, #39).
+- **A picture in the header** shows the idea at a glance: a message with a suspicious link, then a red verdict.
+- **Smaller header on return visits,** so the message box is on the first screen. Only a yes/no flag is stored on
+  the phone after the first check, never a message.
+- **Thumb bar:** the check button and the Paste, Screenshot and QR buttons stay together at the bottom of the screen
+  while the message box is in view. While typing, only the check button stays, just above the keyboard.
+- **Screenshot progress:** reading a picture shows its step (loading the reader, reading, checking), a progress bar
+  and a Cancel button.
+- **A line drawing for each scam type** (15, in `icons/scams/`), above each guide's title and on the result's guide
+  link.
+- **Screenshot comparison on every pull request** (`.github/workflows/visual.yml`): the page before and after, in all
+  six languages and the three verdicts, with the changed screens listed in the job summary and the pictures attached.
+  It reports and never blocks merging.
+- New `tests/privacy.test.js`. Translations of the new privacy answer and the summary labels (“Other signs”, “First step”, “Checked with Kashif”) and the screenshot progress texts need a native speaker's review (issues #7, #8, #9, #39).
 
 ## 0.14.1 — 2026-12
 - **Links written with a spaced-out dot** (`bankmuscat-update . xyz`, `omanpost-fee .top`, or a dot at the start of

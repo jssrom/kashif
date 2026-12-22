@@ -169,6 +169,30 @@ test("a very long screenshot is read to its end", async ({ page }) => {
   await expect(page.locator("#vTitle")).toHaveText("Most likely a scam", { timeout: 80000 });
 });
 
+test("reading a screenshot shows its steps and can be cancelled", async ({ page }) => {
+  await open(page);
+  await page.locator("#lang").selectOption("en");
+  const rows = [];
+  for (let y = 100; y < 7400; y += 170) rows.push([y, "Good morning, see you at the office later today"]);
+  await page.locator("#img").setInputFiles(await picture(page, 1080, 8000, rows));
+  await expect(page.locator("#ocrProg")).toBeVisible();
+  await expect(page.locator("#ocrStep")).toContainText(/Step [12] of 3/);
+  await page.locator("#ocrCancel").click();
+  await expect(page.locator("#ocrProg")).toBeHidden();
+  await expect(page.locator("#status")).toHaveText(/Stopped/);
+  await expect(page.locator("#result")).toBeHidden();
+});
+
+test("return visits get the smaller header", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("header")).not.toHaveClass(/compact/);
+  await page.locator("#msg").fill(NORMAL);
+  await page.locator("#checkBtn").click();
+  await page.reload();
+  await expect(page.locator("header")).toHaveClass(/compact/);
+  expect(await page.evaluate(() => Object.keys(localStorage).sort())).toEqual(expect.arrayContaining(["kashif-seen"]));
+});
+
 test("a picture that cannot be read does not leave the previous result on the screen", async ({ page }) => {
   await open(page);
   await page.locator("#msg").fill("Your account will be suspended today, act now");
