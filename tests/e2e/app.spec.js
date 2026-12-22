@@ -135,7 +135,7 @@ test("a UPI payment QR code is explained: payee, amount, and that scanning pays"
   await expect(page.locator(".qrbox")).toContainText("Payment code (UPI)");
   await expect(page.locator(".qrbox")).toContainText("Prize Dept");
   await expect(page.locator(".qrbox")).toContainText("5000 INR");
-  await expect(page.locator("#why")).toContainText(/never receives money/i);
+  await expect(page.locator("#result")).toContainText(/never receives money/i);
 });
 
 test("phone numbers are listed with their country", async ({ page }) => {
@@ -144,7 +144,7 @@ test("phone numbers are listed with their country", async ({ page }) => {
   await page.locator("#msg").fill("Dear customer, your card is blocked. To reactivate call +234 803 123 4567");
   await page.locator("#checkBtn").click();
   await expect(page.locator("#links .phone.far")).toContainText("Nigeria");
-  await expect(page.locator("#why")).toContainText(/from\W*Nigeria/i);
+  await expect(page.locator("#result")).toContainText(/from\W*Nigeria/i);
 });
 
 const result = (page) => page.locator("#result");

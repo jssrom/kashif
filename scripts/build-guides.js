@@ -80,6 +80,7 @@ ${alt.map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u}">`).join
 <meta name="theme-color" content="#0b0b10">
 <link rel="icon" href="${up}icons/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${up}icons/apple-touch-icon.png">
+<link rel="stylesheet" href="${up}src/tokens.css">
 <link rel="stylesheet" href="${up}fonts/fonts.css">
 <link rel="stylesheet" href="${up}guides/guides.css">
 <script type="application/ld+json">${json(ld)}</script>

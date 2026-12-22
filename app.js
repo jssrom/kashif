@@ -16,7 +16,21 @@
   const $ = (id) => document.getElementById(id);
   const msg = $("msg"), statusEl = $("status"), result = $("result");
   const { I18N, LANGS, reasonText, adviceText } = KashifI18n;
-  const ICONS = { danger: "!", suspicious: "?", unclear: "i" };
+  // Each verdict has its own shape, so it reads without colour too: octagon (stop), triangle (warning), circle (note)
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const SHAPES = { danger: "M16 2.5h16L45.5 16v16L32 45.5H16L2.5 32V16z", suspicious: "M24 3.5c1.4 0 2.6.7 3.3 1.9l18 31.4c1.5 2.6-.4 5.7-3.3 5.7H6c-2.9 0-4.8-3.1-3.3-5.7l18-31.4A3.8 3.8 0 0 1 24 3.5z",
+                   unclear: "M24 2.5a21.5 21.5 0 1 1 0 43 21.5 21.5 0 0 1 0-43z" };
+  const GLYPHS = { danger: "M24 13v13M24 33.5v.5", suspicious: "M24 17v11M24 34.5v.5", unclear: "M24 21.5v12.5M24 14.5v.5" };
+  function svgEl(paths, size) {
+    const s = document.createElementNS(SVGNS, "svg");
+    s.setAttribute("viewBox", "0 0 48 48"); s.setAttribute("width", size); s.setAttribute("height", size); s.setAttribute("aria-hidden", "true");
+    paths.forEach(([d, cls]) => { const p = document.createElementNS(SVGNS, "path"); p.setAttribute("d", d); p.setAttribute("class", cls); s.appendChild(p); });
+    return s;
+  }
+  function verdictIcon(level) { return svgEl([[SHAPES[level], "sh"], [GLYPHS[level], "gl"]], 52); }
+  // A small line icon (same style as the rest of the page)
+  function lineIcon(d) { const s = svgEl([[d, "li"]], 16); s.setAttribute("viewBox", "0 0 24 24"); s.classList.add("lic"); return s; }
+  const PHONE_ICON = "M6.5 3.5h3l1.5 4.5-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4.5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z";
 
   let lang = "ar";
   let last = null; // { text, source }
@@ -95,7 +109,9 @@
     const [title, sub] = I18N[lang].levels[r.level];
     $("verdict").className = "verdict " + r.level;
     result.className = "result lvl-" + r.level;
-    $("vIcon").textContent = ICONS[r.level];
+    const vIcon = $("vIcon");
+    vIcon.replaceChildren(verdictIcon(r.level));
+    vIcon.classList.remove("pop"); void vIcon.offsetWidth; vIcon.classList.add("pop");   // replay the reveal on every check
     $("vTitle").textContent = title;
     $("vSub").textContent = sub;
 
@@ -115,19 +131,20 @@
       t("unclearQs").forEach((q) => qs.appendChild(li(q)));
     }
 
-    // Strongest reasons first; show the top 3 and keep the rest one tap away
-    const why = $("why"), more = $("moreBtn"); why.replaceChildren();
+    // The summary at the top fits one phone screenshot: verdict, the 3 strongest reasons and the first step.
+    // Any other signs follow in their own box.
     const TOP = 3;
     const reasons = r.reasons.slice().sort((a, b) => b.weight - a.weight);
-    if (reasons.length) reasons.forEach((x, i) => {
-      const item = li(reasonText(lang, x));
-      if (i >= TOP) { item.className = "extra"; item.hidden = true; }
-      why.appendChild(item);
-    });
-    else why.appendChild(li(t("noReasons")));
-    more.hidden = reasons.length <= TOP;
-    more.setAttribute("aria-expanded", "false");
-    more.textContent = t("showAll").replace("{n}", reasons.length);
+    const vTop = $("vTop"); vTop.replaceChildren();
+    reasons.slice(0, TOP).forEach((x) => vTop.appendChild(li(reasonText(lang, x))));
+    vTop.hidden = !reasons.length;
+    const why = $("why"); why.replaceChildren();
+    reasons.slice(TOP).forEach((x) => why.appendChild(li(reasonText(lang, x))));
+    why.hidden = $("whyHead").hidden = reasons.length <= TOP;
+    const first = r.level !== "unclear" && r.advice[0];
+    $("vAct").hidden = !first;
+    if (first) $("vActText").textContent = adviceText(lang, first);
+    $("vSite").textContent = siteUrl().replace(/^https?:\/\//, "").replace(/\/$/, "");
 
     // A guide page that explains this kind of scam: in the reader's language, else English, else Arabic
     const gl = $("guideLink"), G = self.KashifGuides;
@@ -201,11 +218,13 @@
       r.phones.forEach((p) => {
         const row = el("div", "phone" + (p.arab ? "" : " far"));
         const num = el("bdi", "", p.number); num.dir = "ltr";
-        row.append(document.createTextNode("📞 "), num, document.createTextNode(" — " + (names ? names.of(p.region) : p.region)));
+        row.append(lineIcon(PHONE_ICON), num, document.createTextNode(" — " + (names ? names.of(p.region) : p.region)));
         box.appendChild(row);
       });
     }
     box.hidden = !box.childNodes.length;
+    // The box holds the other signs, the guide link and the links; hide it when it has none of them
+    $("whyBox").hidden = why.hidden && gl.hidden && box.hidden;
 
     const todo = $("todo"); todo.replaceChildren();
     r.advice.forEach((a) => todo.appendChild(li(adviceText(lang, a))));
@@ -232,14 +251,6 @@
   }
 
   $("checkBtn").addEventListener("click", runCheck);
-
-  // Show all reasons / only the main ones
-  $("moreBtn").addEventListener("click", () => {
-    const more = $("moreBtn"), open = more.getAttribute("aria-expanded") !== "true";
-    document.querySelectorAll("#why li.extra").forEach((x) => { x.hidden = !open; });
-    more.setAttribute("aria-expanded", String(open));
-    more.textContent = open ? t("showLess") : t("showAll").replace("{n}", $("why").children.length);
-  });
 
   // Check another message: clear everything and go back to the box
   $("againBtn").addEventListener("click", () => {
