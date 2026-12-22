@@ -29,26 +29,17 @@
 <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<!-- Privacy: this policy makes the browser block any request to another site.
-     Nothing on this page can send your message anywhere. -->
+<!-- Privacy: this policy makes the browser block every request (fetch, scripts, fonts, images, workers) to another site.
+     The only thing that can leave is what the user shares on purpose (the WhatsApp warning). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="src/tokens.css">
 <style>
-:root{color-scheme:light dark;--bg:#f5f5f2;--card:#ffffff;--soft:#f0f0ec;--ink:#0b0b10;--muted:#62626c;--line:#e6e5df;--red:#c8102e;--red-bg:#fdecef;--amber:#9a4a00;--amber-bg:#fff3e2;--gray-bg:#ecece8;--band:#0b0b10;--band-ink:#f4f4f6;--band-muted:#a9a9b4;--green:#00a862;--brand:#14d17f;
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.07)}
-/* Dark colours: set without light-dark() so older iPhones and Android browsers get them too */
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--band-edge:#262630;--bg:#0c0c10;--card:#16161c;--soft:#1d1d24;--ink:#ececf1;--muted:#9d9da8;--line:#2a2a33;--red:#ff6b7d;--red-bg:#341219;--amber:#ffb44d;--amber-bg:#33230d;--gray-bg:#202027}}
-:root[data-theme=dark]{--bg:#0c0c10;--card:#16161c;--soft:#1d1d24;--ink:#ececf1;--muted:#9d9da8;--line:#2a2a33;--red:#ff6b7d;--red-bg:#341219;--amber:#ffb44d;--amber-bg:#33230d;--gray-bg:#202027}
-:root[data-theme=light]{--bg:#f5f5f2;--card:#ffffff;--soft:#f0f0ec;--ink:#0b0b10;--muted:#62626c;--line:#e6e5df;--red:#c8102e;--red-bg:#fdecef;--amber:#9a4a00;--amber-bg:#fff3e2;--gray-bg:#ecece8}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{font-size:106.25%}
 /* iPhone: follow the Larger Text setting (Dynamic Type) */
 @supports (font:-apple-system-body){html{font:-apple-system-body}}
-/* Increase Contrast setting */
-@media (prefers-contrast:more){:root{--muted:#2f2f36;--line:#8e8e95;--band-muted:#dadae0}}
-@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root:not([data-theme=light]){--muted:#dcdce3;--line:#70707a}}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.7 "IBM Plex Sans Arabic","Noto Sans Devanagari","Noto Sans Bengali","Segoe UI",Tahoma,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 html[lang=ur] body{font-family:"Noto Nastaliq Urdu","IBM Plex Sans Arabic",serif;line-height:2.1}
 button,textarea,input,select{font:inherit}
@@ -130,13 +121,28 @@ textarea::placeholder{color:var(--muted)}
 
 <style>
 .result{margin-top:20px;display:grid;gap:12px}
-.verdict{display:flex;gap:16px;align-items:center;border-radius:20px;padding:20px}
-.verdict .ic{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:1.529rem;font-weight:700;line-height:1}
-.verdict h2{margin:0;font-size:1.412rem;line-height:1.3}
-.verdict p{margin:4px 0 0;font-size:0.941rem}
-.danger{background:var(--red-bg);color:var(--red)}.danger .ic{background:var(--red);color:#fff}
-.suspicious{background:var(--amber-bg);color:var(--amber)}.suspicious .ic{background:var(--amber);color:#fff}
-.unclear{background:var(--gray-bg);color:var(--ink)}.unclear .ic{background:var(--ink);color:var(--card)}
+/* Verdict: a light tint, a strong edge and a shape icon (octagon, triangle, circle), calmer than a solid block */
+.verdict{--tone:var(--ink);--tint:var(--gray-bg);display:flex;gap:16px;align-items:center;border-radius:var(--r-card);padding:20px;
+  background:var(--card);background:color-mix(in srgb,var(--tint) 60%,var(--card));border:1px solid var(--line);border-inline-start:6px solid var(--tone);color:var(--ink)}
+.verdict{flex-direction:column;align-items:stretch;gap:12px}
+.vhead{display:flex;gap:16px;align-items:center}
+.vtop{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid color-mix(in srgb,var(--tone) 22%,transparent)}
+.vtop li{position:relative;padding:4px 0;padding-inline-start:18px;font-size:var(--fs-md);line-height:1.6}
+.vtop li::before{content:"";position:absolute;inset-inline-start:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--tone)}
+.vact{margin:0;padding:10px 12px;border-radius:var(--r-chip);background:var(--card);font-size:var(--fs-md);line-height:1.6}
+.vact b{color:var(--tone)}
+.vsig{margin:0;font-size:var(--fs-xs);color:var(--muted)}
+.verdict .ic{flex:none;width:52px;height:52px;display:grid;place-items:center}
+.verdict .ic .sh{fill:var(--tone)}
+.verdict .ic .gl{fill:none;stroke:#fff;stroke-width:4.6;stroke-linecap:round}
+.verdict h2{margin:0;font-size:var(--fs-xl);line-height:1.3;color:var(--tone)}
+.vhead p{margin:4px 0 0;font-size:var(--fs-md)}
+.danger{--tone:var(--red);--tint:var(--red-bg)}
+.suspicious{--tone:var(--amber);--tint:var(--amber-bg)}
+.unclear{--tone:var(--ink);--tint:var(--gray-bg)}.unclear .ic .gl{stroke:var(--card)}
+.pop{animation:pop var(--dur) var(--ease) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.lic{flex:none;vertical-align:-3px;margin-inline-end:6px}.lic .li{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .sec{padding:18px 20px}
 .sec h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:1rem}
 .sec h3 svg{color:var(--muted)}
@@ -147,7 +153,9 @@ textarea::placeholder{color:var(--muted)}
 .qrrow{margin-top:4px;font-size:.94rem}.qrrow span{color:var(--muted)}
 .phone{margin-top:6px;font-size:.94rem}.phone.far{font-weight:600}
 .guide{display:flex;align-items:center;gap:8px;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:600;font-size:.94rem;text-decoration:none}
-.guide::before{content:"📖"}
+.guide::before{content:"";flex:none;width:20px;height:20px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20'/%3E%3C/svg%3E") center/20px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20'/%3E%3C/svg%3E") center/20px no-repeat}
 .hltext mark[dir=ltr]{unicode-bidi:isolate;overflow-wrap:anywhere}.hltext mark.nw{white-space:nowrap}
 .more{margin-top:6px;padding:10px 0;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;font-size:.94rem;text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px}
 .again{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;min-height:54px;margin-top:16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:1.059rem;cursor:pointer}
@@ -187,8 +195,13 @@ mark{border-radius:4px;padding:1px 2px;color:inherit}
 </style>
   <section class="result" id="result" hidden aria-live="polite">
     <div class="verdict" id="verdict">
-      <div class="ic" id="vIcon" aria-hidden="true">!</div>
-      <div><h2 id="vTitle"></h2><p id="vSub"></p></div>
+      <div class="vhead">
+        <div class="ic" id="vIcon" aria-hidden="true"></div>
+        <div><h2 id="vTitle"></h2><p id="vSub"></p></div>
+      </div>
+      <ul class="vtop" id="vTop" hidden></ul>
+      <p class="vact" id="vAct" hidden><b data-i18n="firstStep">أول خطوة:</b> <span id="vActText"></span></p>
+      <p class="vsig"><span data-i18n="checkedWith">فُحصت بكاشف</span> · <bdi id="vSite" dir="ltr">jssrom.github.io/kashif</bdi></p>
     </div>
     <p class="trunc" id="truncNote" hidden></p>
     <div class="uwarn" id="uWarn" hidden role="alert">
@@ -202,9 +215,8 @@ mark{border-radius:4px;padding:1px 2px;color:inherit}
       <p class="hltext" id="hlText" dir="auto"></p>
     </div>
     <div class="card sec" id="whyBox">
-      <h3><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="why">لماذا؟</span></h3>
+      <h3 id="whyHead"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="whyMore">علامات أخرى</span></h3>
       <ul class="why" id="why"></ul>
-      <button class="more" id="moreBtn" type="button" aria-expanded="false" aria-controls="why" hidden></button>
       <a class="guide" id="guideLink" hidden></a>
       <div class="links" id="links" hidden></div>
     </div>
