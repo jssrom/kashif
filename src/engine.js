@@ -395,7 +395,7 @@
   K.checkPart = checkPart;
 
   var api = { check: check, normalize: normalize, extractLinks: extractLinks,
-              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, MAX_TOTAL: MAX_TOTAL, warningText: warningText, maskPersonal: maskPersonal, parseChat: parseChat, RULES: RULES, findPhones: findPhones, qrInfo: qrInfo, regionName: regionName, version: "0.15.0" };
+              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, MAX_TOTAL: MAX_TOTAL, warningText: warningText, maskPersonal: maskPersonal, parseChat: parseChat, RULES: RULES, findPhones: findPhones, qrInfo: qrInfo, regionName: regionName, version: "0.15.1" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Kashif = api;
 })(typeof self !== "undefined" ? self : this);
