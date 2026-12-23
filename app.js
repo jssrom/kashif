@@ -59,6 +59,11 @@
     document.documentElement.lang = lang;
     document.documentElement.dir = L.dir;
     document.title = t("title");
+    const meta = document.querySelector('meta[name="description"]'); if (meta) meta.content = t("metaDesc");
+    // On a language's own address (?lang=en) that address is the canonical one
+    let given = null; try { given = new URLSearchParams(location.search).get("lang"); } catch (e) {}
+    const can = document.querySelector('link[rel="canonical"]');
+    if (can && given) can.href = SITE_URL + "?lang=" + lang;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const k = el.dataset.i18n;
       if (k === "brand") { el.textContent = lang === "ar" || lang === "ur" ? (lang === "ur" ? "کاشف" : "كاشف") : "Kashif"; return; }
@@ -75,9 +80,9 @@
     $("iosBox").hidden = !IS_IOS;
     if (SHORTCUT_URL) { $("iosLink").href = SHORTCUT_URL; $("iosLink").hidden = false; }
     $("lang").value = lang;
-    $("guidesLink").href = lang === "ar" ? "guides/" : "guides/en/";
+    $("guidesLink").href = guideBase();
     if (typeof setupFast === "function") setupFast();
-    if (typeof setupAlerts === "function") setupAlerts();   // the guides exist in Arabic and English
+    if (typeof setupAlerts === "function") setupAlerts();
     if (last) render(last.text, last.source, false);
   }
 
@@ -86,6 +91,8 @@
   sel.addEventListener("change", () => {
     lang = sel.value;
     try { localStorage.setItem("kashif-lang", lang); } catch (e) {}
+    // Each language has its own address (?lang=en), so it can be shared and found in that language
+    try { history.replaceState(null, "", location.pathname + "?lang=" + lang); } catch (e) {}
     applyLang();
   });
 
@@ -93,6 +100,18 @@
   function siteUrl() {
     if (/^https:/.test(location.protocol) && !IN_APP) return location.origin + location.pathname;
     return SITE_URL;
+  }
+  // The address to share: the site in the language being used, so the person who opens it reads the same language
+  function shareUrl() { return siteUrl() + "?lang=" + lang; }
+  // This page's address with nothing but its language: no message, no #paste or #shared
+  function address() {
+    let p = null; try { p = new URLSearchParams(location.search).get("lang"); } catch (e) {}
+    return location.pathname + (p ? "?lang=" + lang : "");
+  }
+  // The guides in the reader's language, or in English when that language has none yet
+  function guideBase(l) {
+    const G = self.KashifGuides, code = l || lang;
+    return G && G.bases[code] ? G.bases[code] : code === "ar" ? "guides/" : "guides/en/";
   }
   function setStatus(s) { statusEl.textContent = s || ""; }
   function li(text) { const el = document.createElement("li"); el.textContent = text; return el; }
@@ -238,7 +257,7 @@
     // The phone's own protection, for this phone
     if (r.level !== "unclear" && (IS_IOS || IS_ANDROID)) todo.appendChild(li(t(IS_IOS ? "tipIos" : "tipAndroid")));
 
-    const warn = Kashif.warningText(text, siteUrl(), I18N[lang].warn);
+    const warn = Kashif.warningText(text, shareUrl(), I18N[lang].warn);
     $("warnBtn").href = "https://wa.me/?text=" + encodeURIComponent(warn);
     $("warnBtn").dataset.text = warn;
     $("warnBtn").closest(".share").hidden = r.level === "unclear";
@@ -369,7 +388,7 @@
   // ---------- Sharing Kashif ----------
   function openWhatsApp(text) { window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"); }
   document.querySelectorAll("[data-share]").forEach((b) => b.addEventListener("click", async () => {
-    const url = siteUrl();
+    const url = shareUrl();
     if (b.dataset.share === "family") { openWhatsApp(t("familyText").replace("{url}", url)); return; }
     const text = t("shareText");
     if (navigator.share) { try { await navigator.share({ title: lang === "ar" ? "كاشف" : lang === "ur" ? "کاشف" : "Kashif", text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
@@ -660,7 +679,7 @@
           const blob = await img.blob(), withText = await c.match("shared");
           const caption = withText ? (await withText.text()).trim() : "";
           await c.delete("shared-image"); await c.delete("shared");
-          history.replaceState(null, "", location.pathname);
+          history.replaceState(null, "", address());
           readImage(blob, caption);
           return;
         }
@@ -673,13 +692,13 @@
       }
     } catch (e) {}
     // Remove the message from the address bar and history
-    if (h.startsWith("#text=") || h === "#shared" || location.search) history.replaceState(null, "", location.pathname);
+    if (h.startsWith("#text=") || h === "#shared" || /[?&](text|title|url)=/.test(location.search)) history.replaceState(null, "", address());
     if (text) { msg.value = text.trim(); runCheck(); return; }
     if (h === "#check") { msg.focus(); }
     // The iPhone shortcut copies the message and opens #paste: the message itself is never in the address,
     // because browsers keep the address in their history
     if (h === "#paste") {
-      history.replaceState(null, "", location.pathname);
+      history.replaceState(null, "", address());
       clearResult();
       setStatus(t("pasteTap"));
       const b = $("pasteBtn"); b.scrollIntoView({ block: "center" }); b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); b.focus({ preventScroll: true });

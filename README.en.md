@@ -87,7 +87,7 @@ Full reference: **[docs/api.md](docs/api.md)**.
 | `src/engine.js` | The detection engine: rules, link analysis, scoring |
 | `src/i18n.js` | Interface text, reasons and advice in six languages |
 | `app.js`, `index.html`, `sw.js` | The web app and its offline service worker |
-| `guides/` | 15 scam guides in Arabic and English, built by `scripts/build-guides.js` |
+| `guides/` | 15 scam guides in 6 languages (Urdu, Hindi, Filipino and Bengali are drafts for native review), built by `scripts/build-guides.js`, with share pictures from `scripts/build-og.js` |
 | `tests/` | Engine tests, the test corpus (`corpus.js`), the sealed blind set and browser tests (`e2e/`) |
 | `android/`, `ios/` | Native apps that check text shared from other apps |
 | `vendor/` | Tesseract.js and jsQR, checked against the official npm releases on every push |

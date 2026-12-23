@@ -133,6 +133,38 @@ test("a message that contains HTML is shown as text, never run", async ({ page }
   await expect(page.locator("#hlText")).toContainText("<img src=x");
 });
 
+test("each language has its own address: kept on opening, set when the language changes", async ({ page }) => {
+  await open(page, "/index.html?lang=bn");
+  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+  expect(new URL(page.url()).search).toBe("?lang=bn");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://jssrom.github.io/kashif/?lang=bn");
+  await page.locator("#lang").selectOption("ur");
+  expect(new URL(page.url()).search).toBe("?lang=ur");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  expect(await page.locator('meta[name="description"]').getAttribute("content")).toMatch(/[\u0600-\u06ff]/);
+  await expect(page.locator("#guidesLink")).toHaveAttribute("href", "guides/ur/");
+  // a message passed in the address is removed, the language stays
+  await page.goto("/index.html?lang=hi#text=" + encodeURIComponent("hello"));
+  await expect(page.locator("#msg")).toHaveValue("hello");
+  expect(page.url()).not.toContain("hello");
+  expect(new URL(page.url()).search).toBe("?lang=hi");
+});
+
+test("a result links to the guide in the reader's own language, and the guide opens the app in it", async ({ page }) => {
+  await open(page, "/index.html?lang=tl");
+  await page.locator("#msg").fill("Limited-time offer: 50% discount on all your traffic fines. Pay now before the offer ends: traffic-fines-discount.top");
+  await page.locator("#checkBtn").click();
+  await expect(page.locator("#guideLink")).toHaveAttribute("href", "guides/tl/traffic-fine-discount/");
+  await page.locator("#guideLink").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "tl");
+  await expect(page.locator(".draft")).toBeVisible();
+  await page.locator('.foot .langs a[lang="hi"]').click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  await page.locator("a.cta-sm").click();
+  await expect(page.locator("#msg")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+});
+
 test("colours are set even without CSS light-dark()", async ({ page }) => {
   await open(page);
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -247,7 +279,7 @@ test("share Kashif and send to family open WhatsApp with the site address, never
   expect(opened).toHaveLength(2);
   for (const u of opened) {
     expect(u).toMatch(/^https:\/\/wa\.me\/\?text=/);
-    expect(decodeURIComponent(u)).toContain("https://jssrom.github.io/kashif/");
+    expect(decodeURIComponent(u)).toContain("https://jssrom.github.io/kashif/?lang=en");
     expect(decodeURIComponent(u)).not.toContain("secure-bank-login");
   }
 });
