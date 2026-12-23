@@ -1,6 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.15.0 — 2026-12-23
+
+The biggest release so far: whole WhatsApp chats can be checked, guides are in six languages, photos of screens read
+better, and releases are now automatic and signed.
+
+**Highlights**
+- **Check a whole chat**: paste or share a WhatsApp conversation; a "wrong number" that turns into investing is caught.
+- **After a scam**: "Already tapped the link?" gives three steps for what happened, and where to report in each Gulf country.
+- **Share safely**: Share Kashif and Send to family buttons; names, numbers and emails are hidden before anything is shared.
+- **Report a message without GitHub**: a preview with personal details hidden, ready to copy.
+- **Six languages everywhere**: an address per language (`?lang=ur`) and all 15 guides in Urdu, Hindi, Filipino and
+  Bengali (drafts for native review), each with its own share picture.
+- **Screenshots**: photos of screens and small screenshots are read better (letter errors 4% → 1% on our test set),
+  with progress steps and a Cancel button.
+- **A clearer result** that fits one screenshot, with verdict shapes for colour-blind readers and a new look.
+- **For developers**: the engine in parts, TypeScript types, an npm package (`kashif-scam-check`), and signed releases.
+
+**All changes**
 - **Automatic, signed releases.** Merging a version change (`node scripts/release.js X.Y.Z`) now releases it by
   itself: tests, then the website zip, the engine as one file and the npm package, each signed with Sigstore
   (GitHub artifact attestations, no private key to keep), the tag and the GitHub release with notes from this
