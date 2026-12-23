@@ -10,8 +10,8 @@ android {
         applicationId "io.github.jssrom.kashif"
         minSdk 23
         targetSdk 34
-        versionCode 7
-        versionName "0.15.0"
+        versionCode 8
+        versionName "0.15.1"
     }
 
     // Release signing, only when the key is given (the release workflow sets these from the repository's
