@@ -78,7 +78,7 @@ r.level;    // "danger"
 r.reasons;  // [{ id: "suspended", weight: 3, … }, …]
 ```
 
-Full reference: **[docs/api.md](docs/api.md)**.
+Full reference: **[docs/api.md](docs/api.md)**. Releases are automatic and signed: **[docs/releasing.md](docs/releasing.md)**.
 
 ## Project layout
 

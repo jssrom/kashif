@@ -54,4 +54,5 @@ if (!hasEntry)
 execFileSync(process.execPath, ["--test", ...fs.readdirSync(file("tests")).filter((f) => f.endsWith(".test.js")).map((f) => "tests/" + f)],
   { cwd: root, stdio: "inherit" });
 console.log(`\nVersion ${v} (Android versionCode ${code}); README: ${scams} scams, ${legit} normal messages, ${patterns} patterns.`);
-console.log(`Next: commit, open a pull request, and after merging tag it:  git tag v${v} && git push origin v${v}`);
+console.log(`Next: check CHANGELOG.md has "## ${v}", run npm test, then open a pull request. Merging it releases v${v}\n` +
+  `automatically: tag, signed files, GitHub release and npm (see docs/releasing.md).`);
