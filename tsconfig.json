@@ -1,0 +1,13 @@
+{
+  // Type checking only (npm run typecheck): the engine stays plain JavaScript with no build step.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "es2020",
+    "lib": ["es2020", "dom"],
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["src/engine.js", "src/engine/*.js", "src/ocr-prep.js", "types/*.d.ts", "tests/types/*.ts"]
+}

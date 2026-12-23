@@ -24,6 +24,7 @@ function replaceOnce(f, re, to) {
 
 write("VERSION", v + "\n");
 replaceOnce("src/engine.js", /version: "\d+\.\d+\.\d+"/, `version: "${v}"`);
+replaceOnce("package.json", /"version": "\d+\.\d+\.\d+"/, `"version": "${v}"`);
 replaceOnce("sw.js", /const CACHE = "kashif-v\d+\.\d+\.\d+";/, `const CACHE = "kashif-v${v}";`);
 
 // Android: versionName follows the project; versionCode only ever goes up

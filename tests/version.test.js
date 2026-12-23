@@ -5,10 +5,11 @@ const fs = require("fs");
 const path = require("path");
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 
-test("VERSION, engine, service worker and Android app agree", () => {
+test("VERSION, engine, npm package, service worker and Android app agree", () => {
   const v = read("VERSION").trim();
   assert.match(v, /^\d+\.\d+\.\d+$/);
   assert.strictEqual(require("../src/engine.js").version, v, "src/engine.js");
+  assert.strictEqual(JSON.parse(read("package.json")).version, v, "package.json");
   assert.ok(read("sw.js").includes(`const CACHE = "kashif-v${v}";`), "sw.js cache name");
   assert.ok(read("android/app/build.gradle").includes(`versionName "${v}"`), "android versionName");
   assert.ok(read("CHANGELOG.md").split("\n").some((l) => l === "## " + v || l.startsWith("## " + v + " ")), "CHANGELOG entry");

@@ -84,7 +84,8 @@ Full reference: **[docs/api.md](docs/api.md)**.
 
 | Path | What it is |
 | --- | --- |
-| `src/engine.js` | The detection engine: rules, link analysis, scoring |
+| `src/engine.js` | The detection engine's entry point: the check, scoring, the family warning and hiding personal details |
+| `src/engine/` | Its parts, in loading order: `text.js` (folding letters), `rules.js` (scam patterns), `links.js` (link analysis, official sites), `advice.js`, `phones.js` (numbers and QR codes), `chat.js` (whole conversations) |
 | `src/i18n.js` | Interface text, reasons and advice in six languages |
 | `app.js`, `index.html`, `sw.js` | The web app and its offline service worker |
 | `guides/` | 15 scam guides in 6 languages (Urdu, Hindi, Filipino and Bengali are drafts for native review), built by `scripts/build-guides.js`, with share pictures from `scripts/build-og.js` |

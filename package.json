@@ -1,7 +1,56 @@
 {
-  "name": "kashif",
-  "private": true,
-  "description": "Development tools only. The website itself has no dependencies.",
+  "name": "kashif-scam-check",
+  "version": "0.14.1",
+  "description": "Checks SMS and WhatsApp messages for scam signs, on the device: deceptive links, requests for codes or card details, pressure, fake parcels, prizes and fines. Arabic-first, no network, no dependencies.",
+  "keywords": [
+    "scam",
+    "fraud",
+    "phishing",
+    "sms",
+    "whatsapp",
+    "arabic",
+    "gulf",
+    "oman",
+    "link-checker",
+    "offline"
+  ],
+  "homepage": "https://jssrom.github.io/kashif/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jssrom/kashif.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jssrom/kashif/issues"
+  },
+  "license": "MIT",
+  "main": "src/engine.js",
+  "browser": "dist/kashif.js",
+  "types": "types/kashif.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/kashif.d.ts",
+      "browser": "./dist/kashif.js",
+      "default": "./src/engine.js"
+    },
+    "./dist/kashif.js": "./dist/kashif.js",
+    "./i18n": "./src/i18n.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/engine.js",
+    "src/engine/",
+    "src/i18n.js",
+    "dist/",
+    "types/",
+    "docs/api.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=14"
+  },
   "scripts": {
     "test": "node --test tests/*.test.js",
     "measure": "node tests/measure.js",
@@ -9,9 +58,13 @@
     "build-guides": "node scripts/build-guides.js",
     "verify-vendor": "bash scripts/verify-vendor.sh",
     "release": "node scripts/release.js",
-    "build-og": "node scripts/build-og.js"
+    "build-og": "node scripts/build-og.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "node scripts/build-dist.js",
+    "build-dist": "node scripts/build-dist.js"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0"
+    "@playwright/test": "1.66.0",
+    "typescript": "5.9.3"
   }
 }

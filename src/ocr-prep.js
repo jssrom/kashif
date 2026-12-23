@@ -1,6 +1,7 @@
 // Kashif: preparing a screenshot or photo of a screen for reading, and tidying the text read from it.
 // Loaded only when a picture is read (with Tesseract.js); everything here stays on the device.
-(function (root) {
+// @ts-check
+(function (/** @type {any} */ root) {
   "use strict";
 
   // Turns the pixels into grey with a stretched contrast, and dark-mode pictures (light text on a dark

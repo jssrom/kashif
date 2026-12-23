@@ -79,8 +79,24 @@ test("the 'if you clicked' advice is never cut", () => {
 });
 
 test("the engine has no regex lookbehind (older iPhones cannot load it)", () => {
-  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "engine.js"), "utf8");
-  assert.ok(!/\(\?<[!=]/.test(src));
+  const fs = require("fs"), path = require("path"), dir = path.join(__dirname, "..", "src");
+  const files = ["engine.js", "ocr-prep.js"].concat(fs.readdirSync(path.join(dir, "engine")).map((f) => "engine/" + f));
+  for (const f of files) assert.ok(!/\(\?<[!=]/.test(fs.readFileSync(path.join(dir, f), "utf8")), f);
+});
+
+test("the engine's parts are all loaded by the page and kept for offline use, in order", () => {
+  const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
+  const parts = fs.readdirSync(path.join(root, "src", "engine")).filter((f) => f.endsWith(".js"));
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8"), sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  const engine = fs.readFileSync(path.join(root, "src", "engine.js"), "utf8");
+  const order = JSON.parse(engine.match(/var PARTS = (\[[^\]]*\])/)[1]);
+  assert.deepStrictEqual([...order].sort(), parts.map((f) => f.replace(/\.js$/, "")).sort());
+  const at = (s, f) => s.indexOf(f);
+  order.forEach((n, i) => {
+    assert.ok(at(html, `src="src/engine/${n}.js"`) > 0 && at(sw, `"src/engine/${n}.js"`) > 0, n);
+    if (i) assert.ok(at(html, `src/engine/${order[i - 1]}.js`) < at(html, `src/engine/${n}.js`), n + " order");
+  });
+  assert.ok(at(html, "src/engine/chat.js") < at(html, 'src="src/engine.js"'));
 });
 
 test("brand names glued to filler words are look-alikes; real names are not", () => {
