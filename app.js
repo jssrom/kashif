@@ -40,15 +40,17 @@
   let lastResult = null;   // the result on screen, for the report
 
   // ---------- Language ----------
+  const CANONICAL = Object.fromEntries(LANGS.map((l) => [l, SITE_URL + "?lang=" + l]));
   function pickLang() {
     try {
-      const p = new URLSearchParams(location.search).get("lang");
-      if (p && I18N[p]) { try { localStorage.setItem("kashif-lang", p); } catch (e) {} return p; }
+      // Taken from Kashif's own list, never from the address itself
+      const p = LANGS[LANGS.indexOf(new URLSearchParams(location.search).get("lang"))];
+      if (p) { try { localStorage.setItem("kashif-lang", p); } catch (e) {} return p; }
     } catch (e) {}
-    try { const saved = localStorage.getItem("kashif-lang"); if (saved && I18N[saved]) return saved; } catch (e) {}
+    try { const saved = LANGS[LANGS.indexOf(localStorage.getItem("kashif-lang"))]; if (saved) return saved; } catch (e) {}
     const nav = (navigator.languages || [navigator.language || "ar"]).map((l) => String(l).toLowerCase().split("-")[0]);
     // The first of the phone's languages that Kashif speaks, in the order the person chose
-    for (const l of nav) { const code = l === "fil" ? "tl" : l; if (I18N[code]) return code; }
+    for (const l of nav) { const code = LANGS[LANGS.indexOf(l === "fil" ? "tl" : l)]; if (code) return code; }
     return "ar";
   }
 
@@ -63,7 +65,7 @@
     // On a language's own address (?lang=en) that address is the canonical one
     let given = null; try { given = new URLSearchParams(location.search).get("lang"); } catch (e) {}
     const can = document.querySelector('link[rel="canonical"]');
-    if (can && given) can.href = SITE_URL + "?lang=" + lang;
+    if (can && given) can.href = CANONICAL[lang] || SITE_URL;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const k = el.dataset.i18n;
       if (k === "brand") { el.textContent = lang === "ar" || lang === "ur" ? (lang === "ur" ? "کاشف" : "كاشف") : "Kashif"; return; }
@@ -89,7 +91,7 @@
   const sel = $("lang");
   LANGS.forEach((code) => { const o = document.createElement("option"); o.value = code; o.textContent = I18N[code].name; sel.appendChild(o); });
   sel.addEventListener("change", () => {
-    lang = sel.value;
+    lang = LANGS[LANGS.indexOf(sel.value)] || lang;
     try { localStorage.setItem("kashif-lang", lang); } catch (e) {}
     // Each language has its own address (?lang=en), so it can be shared and found in that language
     try { history.replaceState(null, "", location.pathname + "?lang=" + lang); } catch (e) {}
