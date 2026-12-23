@@ -1,22 +1,41 @@
 # Kashif engine API
 
-`src/engine.js` is one file with no dependencies. It works in the browser (as `window.Kashif`) and in Node
-(`require("./src/engine.js")`). Nothing in it uses the network.
+The engine has no dependencies and never uses the network. `src/engine.js` is its entry point; its parts are in
+`src/engine/` (`text.js`, `rules.js`, `links.js`, `advice.js`, `phones.js`, `chat.js`), loaded in that order.
+
+## From npm
+
+The package is ready to publish as `kashif-scam-check` (not published yet). It holds the engine, a one-file build
+(`dist/kashif.js`), the six languages (`kashif-scam-check/i18n`) and TypeScript types.
 
 ```js
-const Kashif = require("./src/engine.js");
+const Kashif = require("kashif-scam-check");      // or: import * as Kashif from "kashif-scam-check"
 const r = Kashif.check("Your Bank Muscat card is blocked. Verify: bankmuscat-verify.top within 24 hours");
 r.level;   // "danger"
 r.score;   // 16
 r.reasons; // [{ id: "suspended", weight: 3, reason: "…", params: {} }, …]
 ```
 
+## From this repository
+
+```js
+const Kashif = require("./src/engine.js");        // requires its parts itself
+```
+
+In a page, load the parts before the engine, as `index.html` does, or use the one-file build
+(`npm run build-dist` writes `dist/kashif.js`):
+
 ```html
-<script src="src/engine.js"></script>
+<script src="dist/kashif.js"></script>
 <script>
   const r = Kashif.check(document.querySelector("textarea").value);
 </script>
 ```
+
+## Types
+
+`types/kashif.d.ts` describes every function and result field. `npm run typecheck` checks the engine's
+JavaScript against it with TypeScript, with no build step: the engine stays plain JavaScript.
 
 ## `check(message, options?)`
 

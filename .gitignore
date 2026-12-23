@@ -4,3 +4,4 @@ test-results/
 ios/Kashif/web/
 ios/Kashif.xcodeproj/
 ios/build/
+dist/

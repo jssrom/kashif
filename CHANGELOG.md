@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **The engine in parts.** `src/engine.js` (1,539 lines) is now an entry point of 380 lines plus six parts in
+  `src/engine/`: text folding, scam patterns, links, advice, phone numbers and QR codes, and chats. The split was done
+  by a script that moved code without retyping it; all 459 test messages give byte-for-byte the same results. Rules
+  are now added in `src/engine/rules.js` and official sites in `src/engine/links.js`.
+- **Type checking.** `types/kashif.d.ts` describes the engine's functions and results. `npm run typecheck`
+  (TypeScript, in CI) checks the engine's JavaScript against it, with no build step.
+- **npm package, ready to publish** as `kashif-scam-check` (the name `kashif` is taken): the engine, a one-file build
+  `dist/kashif.js` for a script tag or bundlers, the six languages and the types. CI checks that it packs.
 - **One address per language.** `?lang=en`, `?lang=ur`, `?lang=hi`, `?lang=tl`, `?lang=bn` and `?lang=ar` open Kashif in
   that language and stay in the address bar; changing the language updates it. The page head lists all six for search
   engines, the canonical address and description follow the language, and the sitemap includes them. Links shared

@@ -66,7 +66,7 @@
 ## ساهم
 
 - **أبلغ عن رسالة احتيال جديدة** من [هنا](../../issues/new?template=new-scam.md) — احذف منها أي اسم أو رقم شخصي.
-- **أضف قاعدة كشف** في `src/engine.js` مع رسالة اختبار في `tests/samples.json`. التفاصيل في [CONTRIBUTING.md](CONTRIBUTING.md).
+- **أضف قاعدة كشف** في `src/engine/rules.js` مع رسالة اختبار في `tests/samples.json`. التفاصيل في [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## للمطورين
 
@@ -95,4 +95,4 @@ Full English README: **[README.en.md](README.en.md)** · Engine API: **[docs/api
 
 **Kashif** ("detector") is a free, open-source Arabic tool that checks suspicious SMS and WhatsApp messages for scam signs: deceptive links, requests for codes or card details, pressure tactics, fake parcels, prizes and fines, relative-impersonation ("this is my new number"), and the WhatsApp "I sent you a code by mistake" trick. The page carries a Content-Security-Policy that only allows connections (fetch, scripts, fonts, workers) to its own origin, and all fonts and libraries (Tesseract.js, jsQR) are served from the site itself. Nothing leaves the device unless the user chooses to share it: “Warn your family on WhatsApp” opens a wa.me link with a short excerpt, with links removed and numbers, emails and names masked. It understands Modern Standard Arabic, Gulf dialect and English, reveals the real site hidden in disguised links, checks where QR codes lead, and its interface is available in Arabic, English, Urdu, Hindi, Filipino and Bengali.
 
-Everything runs on the user's device, including screenshot reading (Tesseract.js); no message is sent to any server. The engine (`src/engine.js`) is a single dependency-free file usable in browsers and Node. MIT licensed.
+Everything runs on the user's device, including screenshot reading (Tesseract.js); no message is sent to any server. The engine (`src/engine.js` and its parts in `src/engine/`) has no dependencies and works in browsers and Node, with TypeScript types; it is ready to publish on npm as `kashif-scam-check`. MIT licensed.

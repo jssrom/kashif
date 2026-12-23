@@ -70,7 +70,7 @@
 <a id="ar-guide"></a>
 
 ### اكتب دليلًا لنوع احتيال
-صفحات `guides/` تُبنى من `scripts/guides-data.js`. اختر نوع احتيال له قاعدة في `src/engine.js` وليس له دليل بعد (مثل التبرعات الوهمية، والقروض الفورية، والابتزاز، وعروض العمرة الوهمية)، وأضف عنصرًا جديدًا على نمط العناصر الموجودة.
+صفحات `guides/` تُبنى من `scripts/guides-data.js`. اختر نوع احتيال له قاعدة في `src/engine/rules.js` وليس له دليل بعد (مثل التبرعات الوهمية، والقروض الفورية، والابتزاز، وعروض العمرة الوهمية)، وأضف عنصرًا جديدًا على نمط العناصر الموجودة.
 - اكتب في `ids` أسماء قواعد الكشف التي يشرحها الدليل (مثل `"loan"`)، ليظهر رابط الدليل تحت نتيجة الفحص.
 - يجب أن يكشف كاشف مثال الدليل، والاختبارات تتأكد من ذلك.
 - إذا كنت تكتب بالإنجليزية أيضًا، أضف نسخة إنجليزية بالاسم نفسه في `scripts/guides-data-en.js` (اختياري).
@@ -85,7 +85,7 @@ npm test
 <a id="ar-rule"></a>
 
 ### أضف قاعدة كشف
-1. افتح `src/engine.js` وأضف قاعدة إلى قائمة `RULES`:
+1. افتح `src/engine/rules.js` وأضف قاعدة إلى قائمة `RULES`:
    ```js
    { id: "my-rule", weight: 3, advice: "bank",
      reason: "سبب واضح يفهمه أي شخص",
@@ -100,7 +100,7 @@ npm test
 5. إذا أضفت سببًا أو نصيحة جديدة، أضف ترجمتها في `src/i18n.js` (الاختبارات تفشل بدونها)، واذكر في Pull Request أن الترجمات تحتاج مراجعة.
 
 ### أضف موقعًا رسميًا
-القائمة `OFFICIAL` في `src/engine.js` تمنع التنبيه الخاطئ على الروابط الرسمية. **لا تضف موقعًا إلا بعد التحقق منه** من مصدر رسمي (موقع الجهة نفسها أو جهة رقابية مثل البنك المركزي)، واذكر المصدر في Pull Request. موقع خاطئ في هذه القائمة يمنع كاشف من التنبيه على الموقع المقلّد.
+القائمة `OFFICIAL` في `src/engine/links.js` تمنع التنبيه الخاطئ على الروابط الرسمية. **لا تضف موقعًا إلا بعد التحقق منه** من مصدر رسمي (موقع الجهة نفسها أو جهة رقابية مثل البنك المركزي)، واذكر المصدر في Pull Request. موقع خاطئ في هذه القائمة يمنع كاشف من التنبيه على الموقع المقلّد.
 
 ## المجموعة العمياء
 `tests/blind.js` مغلقة: لا تقرأها وأنت تكتب القواعد. اتبع التعليمات في أعلى الملف.
@@ -183,13 +183,13 @@ Kashif understands Modern Standard Arabic, Gulf dialect and English, and has sta
 Issues: Egyptian [#11](../../issues/11), Levantine [#12](../../issues/12), Maghrebi [#13](../../issues/13), Iraqi [#14](../../issues/14).
 
 #### Write a guide for a scam type
-Pages in `guides/` are built from `scripts/guides-data.js`. Pick a scam type that has a rule in `src/engine.js` but no guide yet (fake donations, instant loans, blackmail, fake Umrah offers), and add an entry following the existing ones. Put the detection rules the guide explains in `ids` (for example `"loan"`), so the guide is linked under the check result; Kashif must flag the guide's example. If you also write English, add an English version with the same slug to `scripts/guides-data-en.js` (optional). Then run `node scripts/build-guides.js` and `npm test`. If you have Chrome and ImageMagick, `npm run build-og` makes the guide's share picture; if not, leave it out and it will be added after merging. One guide per pull request. Issue: [#19](../../issues/19).
+Pages in `guides/` are built from `scripts/guides-data.js`. Pick a scam type that has a rule in `src/engine/rules.js` but no guide yet (fake donations, instant loans, blackmail, fake Umrah offers), and add an entry following the existing ones. Put the detection rules the guide explains in `ids` (for example `"loan"`), so the guide is linked under the check result; Kashif must flag the guide's example. If you also write English, add an English version with the same slug to `scripts/guides-data-en.js` (optional). Then run `node scripts/build-guides.js` and `npm test`. If you have Chrome and ImageMagick, `npm run build-og` makes the guide's share picture; if not, leave it out and it will be added after merging. One guide per pull request. Issue: [#19](../../issues/19).
 
 #### Add a detection rule
-Add a rule to `RULES` in `src/engine.js`, with patterns in normalized Arabic (`ا` for `أ إ آ`, `ه` for `ة`, `ي` for `ى`, Western digits). `weight` goes from 1 (a light sign) to 6 (almost certainly a scam); `advice` is one of general, otp, card, bank, parcel, prize, gov, job, invest, family. Add a scam sample and a similar legitimate sample to `tests/corpus.js` or `tests/samples.json` with the expected level (`danger`, `suspicious` or `unclear`), run `npm test` and `node tests/measure.js`, and open a PR. If you add a new reason or advice, add its translations to `src/i18n.js` too (the tests fail without them) and say in the PR that they need review.
+Add a rule to `RULES` in `src/engine/rules.js`, with patterns in normalized Arabic (`ا` for `أ إ آ`, `ه` for `ة`, `ي` for `ى`, Western digits). `weight` goes from 1 (a light sign) to 6 (almost certainly a scam); `advice` is one of general, otp, card, bank, parcel, prize, gov, job, invest, family. Add a scam sample and a similar legitimate sample to `tests/corpus.js` or `tests/samples.json` with the expected level (`danger`, `suspicious` or `unclear`), run `npm test` and `node tests/measure.js`, and open a PR. If you add a new reason or advice, add its translations to `src/i18n.js` too (the tests fail without them) and say in the PR that they need review.
 
 #### Add an official site
-The `OFFICIAL` list in `src/engine.js` stops false alarms on official links. **Only add a site after checking it** against an official source (the organisation's own site or a regulator such as the central bank), and name the source in your PR. A wrong entry would stop Kashif from warning about a look-alike site.
+The `OFFICIAL` list in `src/engine/links.js` stops false alarms on official links. **Only add a site after checking it** against an official source (the organisation's own site or a regulator such as the central bank), and name the source in your PR. A wrong entry would stop Kashif from warning about a look-alike site.
 
 ### The sealed blind set
 `tests/blind.js` is sealed: don't read it while writing rules. Follow the instructions at the top of the file.
