@@ -52,6 +52,11 @@ html[lang=en] body,html[lang=tl] body{font-family:"IBM Plex Sans Arabic",system-
 .scam-card-blocked{--scam:url("../icons/scams/card-blocked.svg")}
 .scam-customs-hold{--scam:url("../icons/scams/customs-hold.svg")}
 .scam-digital-id-approve{--scam:url("../icons/scams/digital-id-approve.svg")}
+.scam-fake-charity{--scam:url("../icons/scams/fake-charity.svg")}
+.scam-instant-loan{--scam:url("../icons/scams/instant-loan.svg")}
+.scam-blackmail{--scam:url("../icons/scams/blackmail.svg")}
+.scam-hajj-umrah-offer{--scam:url("../icons/scams/hajj-umrah-offer.svg")}
+.scam-utility-disconnection{--scam:url("../icons/scams/utility-disconnection.svg")}
 .scam-flight-refund{--scam:url("../icons/scams/flight-refund.svg")}
 .scam-investment-guaranteed-profit{--scam:url("../icons/scams/investment-guaranteed-profit.svg")}
 .scam-new-number-relative{--scam:url("../icons/scams/new-number-relative.svg")}

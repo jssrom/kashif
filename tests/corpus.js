@@ -181,6 +181,9 @@ const SCAMS = {
     "ربحت جائزة نقدية، كلمنا على الواتساب لاستلامها",
     "Hi, I am Sara from HR. We offer part time job, earn 50-300 USD daily. Contact me on Telegram @hr_sara",
     "Hey, are you free for a remote part-time job? Earn 30-50 USD daily liking YouTube videos. Contact on Telegram",
+    "I have your private photos and videos. Send 500 USD within 24 hours or I will share them with all your friends and family",
+    "Special Hajj package for 900 OMR including visa and hotel next to the Haram. Limited seats, book now by transferring the deposit: hajj-offer-1448.top",
+    "Dear customer, your electricity bill is unpaid and your power will be disconnected today at 9 pm. Pay now to avoid disconnection: electric-bill-pay.top",
     "[20/12/2026, 10:15:32] Sara: Hi, is this David?\n[20/12/2026, 10:16:01] Me: No, wrong number\n[20/12/2026, 10:16:40] Sara: Oh sorry! Nice to meet you anyway\n[22/12/2026, 21:30:05] Sara: My uncle taught me crypto trading, you can invest too, start with 500 USDT",
     "[٢٠‏/١٢‏/٢٠٢٦، ١٠:١٥:٣٢ م] سارة: مرحبا\n[٢٠‏/١٢‏/٢٠٢٦، ١٠:١٦:٠١ م] أحمد: من معي؟\n[٢٢‏/١٢‏/٢٠٢٦، ٩:٣٠:٠٥ م] سارة: عندي فرصة استثمار مضمونة بأرباح ٣٠٪ شهريا، تبي تستثمر معي؟",
     "Online job, simple tasks, earn 200 USD per day. Reach via WhatsApp for details",
@@ -413,7 +416,10 @@ const LEGIT = [
   "[20/12/2026, 10:15:32] Mum: Good morning\n[20/12/2026, 10:16:01] Me: Morning!\n[20/12/2026, 10:16:40] Mum: Dinner at 8, bring bread",
   "[٢٠‏/١٢‏/٢٠٢٦، ٨:٠٠ ص] أبو محمد: السلام عليكم\n[٢٠‏/١٢‏/٢٠٢٦، ٨:٠٥ ص] خالد: وعليكم السلام\n[٢٠‏/١٢‏/٢٠٢٦، ٨:٠٦ ص] أبو محمد: الاجتماع بكرة الساعة ١٠ في المكتب، لا تنسى التقرير",
   "Hi Sam, is this the right number for the plumber?",
-  "+968 9123 4567"
+  "+968 9123 4567",
+  "Your monthly data package has been renewed. Enjoy 50GB until the end of the month",
+  "Your holiday package to Salalah is confirmed for 12 March. See you at the airport!",
+  "Did the Ramadan food baskets from the mosque reach your family? Let me know if you need more"
 ];
 
 module.exports = { SCAMS, LEGIT };
