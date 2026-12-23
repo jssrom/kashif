@@ -59,11 +59,11 @@
 <a id="ar-dialect"></a>
 
 ### أضف أمثلة بلهجتك
-كاشف يفهم الفصحى واللهجة الخليجية والإنجليزية، وبدأ يكشف بعض الحيل بالمصرية والشامية والمغاربية والعراقية (مثل "أرسلت لك كودًا بالخطأ" واتصال "موظف البنك"). لنغطي هذه اللهجات فعلًا نحتاج أمثلة أكثر بها:
+كاشف يفهم الفصحى واللهجة الخليجية والإنجليزية، ويكشف الحيل الشائعة بالمصرية والشامية والمغاربية والعراقية: في `tests/dialects.js` عشر رسائل احتيال وست رسائل سليمة لكل لهجة، وكلها تُختبر في كل تعديل. لكنها كُتبت دون متحدث أصلي، فنحتاج أمثلتك الحقيقية:
 1. اكتب رسائل احتيال كما تصل فعلًا في بلدك (بنك، شحنة، جائزة، قريب يطلب مالًا…)، **مع أسماء وروابط وأرقام مختلقة**.
 2. اكتب بجانبها رسائل **سليمة** تشبهها، حتى لا ينبّه كاشف عليها خطأً.
 3. **الأسهل، وبدون برمجة:** الصق الأمثلة في تعليق على مهمة لهجتك (الروابط في الأسفل).
-4. **إذا أردت فتح Pull Request:** أضف الأمثلة إلى `tests/corpus.js` (الاحتيال في `SCAMS` تحت الفئة المناسبة، والسليمة في `LEGIT`)، ثم شغّل `node tests/measure.js`. الأمثلة التي لا يكشفها كاشف تظهر بجانب كلمة `MISSED`، وإذا بقيت في `corpus.js` يفشل الاختبار. لذلك إما أن تضيف قاعدة تكشفها، أو تنقلها من الملف إلى نص Pull Request ليضيف غيرك القاعدة لاحقًا. الأمثلة التي لا يكشفها كاشف هي أثمن ما تقدمه، فلا تحذفها.
+4. **إذا أردت فتح Pull Request:** أضف الأمثلة إلى `tests/dialects.js` تحت لهجتك (أو إلى `tests/corpus.js`) (الاحتيال في `SCAMS` تحت الفئة المناسبة، والسليمة في `LEGIT`)، ثم شغّل `node tests/measure.js`. الأمثلة التي لا يكشفها كاشف تظهر بجانب كلمة `MISSED`، وإذا بقيت في `corpus.js` يفشل الاختبار. لذلك إما أن تضيف قاعدة تكشفها، أو تنقلها من الملف إلى نص Pull Request ليضيف غيرك القاعدة لاحقًا. الأمثلة التي لا يكشفها كاشف هي أثمن ما تقدمه، فلا تحذفها.
 
 المهام: المصرية [#11](../../issues/11)، الشامية [#12](../../issues/12)، المغاربية [#13](../../issues/13)، العراقية [#14](../../issues/14).
 
@@ -174,16 +174,16 @@ Strings live in `src/i18n.js`. Translations other than Arabic and English were m
 Example: the Bengali review was merged in [PR #21](../../pull/21). Open issues: Urdu [#7](../../issues/7), Hindi [#8](../../issues/8), Filipino [#9](../../issues/9).
 
 #### Add samples in your dialect
-Kashif understands Modern Standard Arabic, Gulf dialect and English, and has started to catch a few tricks in Egyptian, Levantine, Maghrebi and Iraqi Arabic (such as "I sent you a code by mistake" and the fake bank call). To really cover these dialects we need more examples in them:
+Kashif understands Modern Standard Arabic, Gulf dialect and English, and catches the common tricks in Egyptian, Levantine, Maghrebi and Iraqi Arabic: `tests/dialects.js` holds ten scams and six ordinary messages per dialect, tested on every change. They were written without native speakers, though, so we need your real examples:
 1. Write scam messages the way they really arrive in your country (bank, parcel, prize, a relative asking for money…), **with made-up names, links and numbers**.
 2. Write similar **legitimate** messages next to them, so Kashif doesn't flag those by mistake.
 3. **Easiest, no coding:** paste your samples in a comment on your dialect's issue (links below).
-4. **If you'd like to open a pull request:** add the samples to `tests/corpus.js` (scams under the right family in `SCAMS`, legitimate ones in `LEGIT`), then run `node tests/measure.js`. Samples Kashif misses are printed next to `MISSED`, and the tests fail while they stay in `corpus.js`. So either add a rule that catches them, or move them into your pull request's description so someone can add the rule later. The samples Kashif misses are the most valuable part of your help, so don't throw them away.
+4. **If you'd like to open a pull request:** add the samples under your dialect in `tests/dialects.js` (or to `tests/corpus.js`) (scams under the right family in `SCAMS`, legitimate ones in `LEGIT`), then run `node tests/measure.js`. Samples Kashif misses are printed next to `MISSED`, and the tests fail while they stay in `corpus.js`. So either add a rule that catches them, or move them into your pull request's description so someone can add the rule later. The samples Kashif misses are the most valuable part of your help, so don't throw them away.
 
 Issues: Egyptian [#11](../../issues/11), Levantine [#12](../../issues/12), Maghrebi [#13](../../issues/13), Iraqi [#14](../../issues/14).
 
 #### Write a guide for a scam type
-Pages in `guides/` are built from `scripts/guides-data.js`. Pick a scam type that has a rule in `src/engine/rules.js` but no guide yet (fake donations, instant loans, blackmail, fake Umrah offers), and add an entry following the existing ones. Put the detection rules the guide explains in `ids` (for example `"loan"`), so the guide is linked under the check result; Kashif must flag the guide's example. If you also write English, add an English version with the same slug to `scripts/guides-data-en.js` (optional). Then run `node scripts/build-guides.js` and `npm test`. If you have Chrome and ImageMagick, `npm run build-og` makes the guide's share picture; if not, leave it out and it will be added after merging. One guide per pull request. Issue: [#19](../../issues/19).
+Pages in `guides/` are built from `scripts/guides-data.js`. Pick a scam type that has a rule in `src/engine/rules.js` but no guide yet (for example remote-access apps, rental deposits or fake recruitment fees), and add an entry following the existing ones. Put the detection rules the guide explains in `ids` (for example `"loan"`), so the guide is linked under the check result; Kashif must flag the guide's example. If you also write English, add an English version with the same slug to `scripts/guides-data-en.js` (optional). Then run `node scripts/build-guides.js` and `npm test`. If you have Chrome and ImageMagick, `npm run build-og` makes the guide's share picture; if not, leave it out and it will be added after merging. One guide per pull request. Issue: [#19](../../issues/19).
 
 #### Add a detection rule
 Add a rule to `RULES` in `src/engine/rules.js`, with patterns in normalized Arabic (`ا` for `أ إ آ`, `ه` for `ة`, `ي` for `ى`, Western digits). `weight` goes from 1 (a light sign) to 6 (almost certainly a scam); `advice` is one of general, otp, card, bank, parcel, prize, gov, job, invest, family. Add a scam sample and a similar legitimate sample to `tests/corpus.js` or `tests/samples.json` with the expected level (`danger`, `suspicious` or `unclear`), run `npm test` and `node tests/measure.js`, and open a PR. If you add a new reason or advice, add its translations to `src/i18n.js` too (the tests fail without them) and say in the PR that they need review.

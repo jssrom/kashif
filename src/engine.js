@@ -219,12 +219,15 @@
     }
     function discount(points) { score = Math.max(0, score - points); }
 
-    // A normal one-time-code message: gives a code, tells you not to share it, no link
-    var looksLikeRealCode = /\b(\d{4,8}|\d{3}[- ]\d{3})\b/.test(norm) &&
+    // A normal one-time-code message: gives a code, tells you not to share it, no link. The number must sit next to
+    // the word "code" (so "3000 dollars" or "Hajj 2027" is not taken for a code)
+    var looksLikeRealCode = /(رمز|كود|الرمز|الكود|code|otp|pin|passcode)\D{0,25}\b(\d{4,8}|\d{3}[- ]\d{3})\b|\b(\d{4,8}|\d{3}[- ]\d{3})\b\D{0,25}(رمز|كود|الرمز|الكود|code|otp|pin|passcode)/.test(norm) &&
       /(لا تشارك|لا تعطي|لا تعط|لا تفصح|do not_share|don'?t_share|never_share|do not share|don'?t share|never share)/.test(norm) &&
       !hits.some(function (h) { return h.id === "code-by-mistake"; }) && !asksForSomething();
     if (looksLikeRealCode) {
-      discount(4);
+      // Cancel only the "asks for a code" sign itself: other signs (a charity account, a fee) still count
+      var otpHit = hits.filter(function (h) { return h.id === "otp"; })[0];
+      if (otpHit) discount(otpHit.weight);
       hits = hits.filter(function (h) { return h.id !== "otp"; });
       hits.push({ id: "real-code", weight: 0, advice: "otp",
         reason: "تبدو رسالة رمز تحقق عادية. إن لم تطلب هذا الرمز بنفسك فقد يحاول أحد دخول حسابك — لا تعطه لأحد" });
@@ -248,6 +251,15 @@
         reason: "يدّعي أنه جهة حكومية ويطلب رمزًا أو كلمة مرور أو رقم حساب بنكي — الجهات الحكومية لا تطلب ذلك في رسالة" });
     }
 
+    // Someone claiming to be bank staff or customer service who asks for the code (in any Arabic dialect):
+    // real staff never ask for it
+    var staffClaim = /(خدمه العملاء|خدمه الزبائن|خدمه الزبناء|الخدمه ديال الزبناء|موظف (في |ب)?(البنك|المصرف)|(من|في|ب|ف) ?(البنك|المصرف) ?(،|,)? ?(راح|رح|هي|غادي)?|customer (service|care|support)|bank (staff|employee|officer)|from (your|the) bank)/;
+    if (staffClaim.test(norm) && ids.indexOf("otp") >= 0 && ids.indexOf("gov-asks-code") < 0) {
+      score += 2;
+      hits.push({ id: "staff-asks-code", weight: 2, advice: "otp",
+        reason: "يدّعي أنه موظف بنك أو خدمة عملاء ويطلب الرمز — الموظفون الحقيقيون لا يطلبونه أبدًا" });
+    }
+
     // Moving the talk to WhatsApp or Telegram around a prize, job, investment or loan
     var offers = ["prize", "job", "like-earn", "invest", "crypto", "invest-group", "shares", "loan", "upfront-fee", "recruitment-fee", "inheritance", "gold",
                   "event-tickets", "money-mule", "deposit-first"];
@@ -266,7 +278,7 @@
     var imperativeAsk = /(^|[^a-z])(send|give|enter|type|transfer|reply with|forward)( (me|us))? (the |your |this )?(code|otp|pin|password|card|money|amount)/.test(norm.replace(/(never|don'?t|do not|not) (send|give|enter|share|type|transfer|forward)/g, "")) ||
       /(^|\s)(ارسل|ارسلي|اعطني|عطني|ادخل|اكتب|حول|ابعث|زودنا)(\s|$)/.test(norm);
     // A bank's warning is about codes, cards and accounts; any other sign means it is not just a warning
-    var AWARE_TOPICS = ["otp", "card", "suspended", "update-data", "gov-asks-code", "login-alert", "generic-greeting", "urgency", "safe-account", "id-app-login", "id-app-approve"];
+    var AWARE_TOPICS = ["otp", "card", "suspended", "update-data", "gov-asks-code", "staff-asks-code", "login-alert", "generic-greeting", "urgency", "safe-account", "id-app-login", "id-app-approve"];
     var onTopic = hits.every(function (h) { return AWARE_TOPICS.indexOf(h.id) >= 0; });
     if (awareness && onTopic && !imperativeAsk && !asksForSomething()) {
       discount(4);
