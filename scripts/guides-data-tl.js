@@ -155,5 +155,59 @@ module.exports = {
             "Pangakong tulong, kompensasyon o refund.", "Sign-in notification na hindi ikaw ang nagsimula."],
     todo: ["Huwag kailanman i-approve ang request na hindi ikaw ang nagsimula.", "Tanggihan ang request sa app at palitan ang password kung kailangan.", "Hindi kailanman pinapa-sign in o pinapa-approve ng opisyal na ahensya para sa ibang tao."],
     faq: [["Na-approve ko ang request. Ano na?", "Mag-sign out sa lahat ng device sa app, palitan ang password mo, at kontakin agad ang provider ng app at ang bangko mo."]]
+  }),
+  "fake-charity": g("fake-charity", {
+    title: "Hiling na donasyon sa personal na account o hindi opisyal na link: pekeng charity at online na pamamalimos",
+    h1: "“Isang pamilyang nangangailangan: mag-donate kahit magkano sa account na ito”",
+    desc: "May mensaheng humihingi ng agarang donasyon sa account ng isang tao o sa hindi opisyal na link? Narito ang mga palatandaan ng pekeng charity, at kung paano magbigay nang ligtas.",
+    intro: "Dumarami tuwing Ramadan at Eid ang mga nakakaantig na panawagan: pasyenteng kailangang magpagamot, pamilyang nangangailangan, o relief campaign, may kasamang personal na account number o link. Tuwing Ramadan, nagbababala ang mga awtoridad sa UAE tungkol sa pekeng fundraising na nagpapapadala sa mga hindi kilalang account, at noong Ramadan 2026 binalaan nila na ginagamit ang AI para gumawa ng pekeng kuwento at nakakaantig na recording.",
+    signs: ["Sa account ng isang tao napupunta ang pera, hindi sa lisensyadong charity.", "Nakakaantig na kuwento na may litrato o recording na hindi masuri.",
+            "Minamadali ka: “bago mag-gabi” o “kritikal ang kalagayan”.", "Link na hindi website ng kilalang charity."],
+    todo: ["Mag-donate lang sa mga lisensyadong charity, sa kanilang app at opisyal na website.", "Huwag magpadala sa account ng hindi mo kilala, gaano man kaantig ang kuwento.", "I-report ang mensahe: bawal sa Gulf ang mangolekta ng donasyon nang walang lisensya."],
+    faq: [["Paano ko malalaman kung totoo ang charity?", "Hanapin ito mismo sa website ng ahensya ng gobyerno para sa charity sa bansa mo, at mag-donate mula sa sarili nitong website o app, hindi sa link sa mensahe."],
+          ["Kaibigan ang nagpadala nito. Ligtas ba?", "Ipinapasa ito ng mga kaibigan nang may mabuting loob. Ang mahalaga ay kung saan napupunta ang pera: kung personal na account o hindi opisyal na link, huwag magpadala."]]
+  }),
+  "instant-loan": g("instant-loan", {
+    title: "Instant loan na walang guarantor, may bayad muna: scam sa pautang",
+    h1: "“Instant loan, walang guarantor: processing fee lang ang bayaran”",
+    desc: "May ad o mensaheng nag-aalok ng instant loan na walang kondisyon at humihingi ng bayad bago ito ibigay? Narito ang mga palatandaan ng scam sa pautang at mga loan app na nambablackmail.",
+    intro: "Noong Oktubre 2026, nagbabala ang Royal Oman Police tungkol sa sunod-sunod na ad ng “instant loan” na tumatarget sa mga expat sa sarili nilang wika. Puwedeng magpadala muna ang scammer ng maliit na halaga para makuha ang tiwala mo, tapos hihingi ng sunod-sunod na bayad (processing, insurance, verification) at hindi kailanman darating ang pautang. May mga pekeng loan app din na kumukuha ng contacts at litrato mo, at ginagamit ang mga ito pang-blackmail.",
+    signs: ["Pautang na walang guarantor, walang salary transfer at walang papeles, aprubado sa loob ng ilang minuto.", "Bayad bago maibigay ang pautang: processing, insurance o verification.",
+            "App mula sa link, hindi sa app store, na humihingi ng contacts at litrato mo.", "Usapan sa WhatsApp sa halip na sa branch o app ng bangko."],
+    todo: ["Umutang lang sa bangko o lender na may lisensya mula sa central bank ng bansa mo.", "Huwag kailanman magbayad nang maaga para makakuha ng pautang.", "Huwag mag-install ng loan app mula sa link, at huwag bigyan ang app ng access sa contacts mo."],
+    faq: [["Pinadalhan muna nila ako ng maliit na halaga. Seryoso ba sila?", "Iyan mismo ang modus: kinukuha ng maliit na halaga ang tiwala mo bago humingi ng mas malaking bayad. Tumigil at huwag magbayad ng kahit ano."],
+          ["Binabantaan ako ng loan app na ipapadala ang mga litrato ko sa contacts ko. Ano ang gagawin ko?", "Huwag magbayad o makipag-areglo. Itago ang mga mensahe, alisin ang permissions ng app, at i-report agad sa pulis. Tingnan ang gabay sa blackmail."]]
+  }),
+  "blackmail": g("blackmail", {
+    title: "Bantang ikakalat ang mga litrato o video mo kapag hindi ka nagbayad: online blackmail",
+    h1: "“Nasa akin ang mga litrato mo: magbayad ka, o makikita ng pamilya mo”",
+    desc: "May nagbabantang ikakalat ang mga litrato, video o chat mo kapag hindi ka nagbayad? Huwag magbayad at huwag sumagot. Ito ang gawin ngayon.",
+    intro: "Noong Setyembre 2026, nagbabala ang Royal Oman Police tungkol sa online blackmail: nakukuha ng blackmailer ang mga pribadong litrato, video o impormasyon mula sa pekeng account, na-hack na account o lumang na-leak na data, tapos humihingi ng pera o dagdag na litrato. Pinayuhan ng pulis na huwag sumagot o makipag-areglo sa blackmailer, dahil lalo itong humihingi kapag sinagot, at itago ang ebidensya at i-report.",
+    signs: ["Bantang ipapadala ang mga litrato, video o chat sa pamilya o kaibigan mo.", "Maikling deadline para magbayad: “sa loob ng 24 oras”.",
+            "Bago o hindi kilalang account, o account ng kaibigan na kakaiba ang kilos.", "Paraan ng pagbabayad na hindi masusundan o maibabalik."],
+    todo: ["Huwag magbayad o makipag-areglo: hindi napapatigil ng bayad ang blackmailer, lalo pa itong nagpapalakas sa kanya.", "Itago ang ebidensya (mga mensahe, pangalan at numero ng account), tapos i-block siya.", "I-report sa pulis o sa cybercrime unit ng bansa mo; kumpidensyal ang mga report."],
+    faq: [["Talaga bang ikakalat niya ang mga litrato kapag hindi ako nagbayad?", "Maraming blackmailer ang walang hawak at nanghuhula lang. At ang may hawak na litrato at nabayaran ay bumabalik para humingi pa. Nasa pag-report ang kaligtasan, hindi sa pagbabayad."],
+          ["Natatakot akong mapahiya kapag nag-report ako", "Kumpidensyal na hinahawakan ng pulis ang mga report ng blackmail, at ang blackmailer ang gumagawa ng krimen. Habang mas maaga kang nag-report, mas maagang mapipigilan siya."]]
+  }),
+  "hajj-umrah-offer": g("hajj-umrah-offer", {
+    title: "Murang alok na Hajj o Umrah na may deposito muna: pekeng Hajj campaign",
+    h1: "“Espesyal na presyo ng Hajj, limitado ang upuan: ipadala na ang deposito”",
+    desc: "May murang ad ng Hajj o Umrah na nagpapapadala ng deposito sa isang account o link? Babala ng Ministry of Hajj and Umrah: Hajj lang na may opisyal na permit.",
+    intro: "Tuwing season, nagbababala ang Ministry of Hajj and Umrah ng Saudi Arabia tungkol sa mga pekeng Hajj campaign na nag-aalok ng kaakit-akit na presyo at visa. Ayon dito, posible lang ang Hajj kapag may opisyal na Hajj visa o permit, ang Nusuk platform ang opisyal na daan para sa mga pilgrim mula sa ibang bansa na mag-book ng Hajj package, at ang mga mamamayan at residente sa loob ng Kingdom ay nagbo-book sa Nusuk Masar at sa Nusuk app. Noong 2026, nagbabala ang Dubai Police tungkol sa mga pekeng Hajj campaign sa social media, at may naiulat na mga pekeng kopya ng Nusuk.",
+    signs: ["Presyong mas mababa nang malaki kaysa karaniwan, may “hotel sa tabi ng Haram”.", "“Limitado ang upuan” para madaliin kang magdeposito.",
+            "Paglilipat sa account ng tao o opisina, hindi booking sa opisyal na platform.", "Hajj visa na ipinapangako ng hindi opisyal na ahensya, o Hajj gamit ang ibang visa."],
+    todo: ["Mag-book ng Hajj sa Nusuk o sa opisyal na Hajj authority ng bansa mo lang.", "Tiyaking lisensyado ng opisyal na ahensya ang agency bago magbayad ng kahit ano.", "Huwag kailanman mag-Hajj nang walang opisyal na Hajj visa o permit, at huwag magpadala sa account mula sa ad."],
+    faq: [["Puwede ba akong mag-Hajj gamit ang visit o tourist visa?", "Hindi. Ayon sa Ministry of Hajj and Umrah, opisyal na Hajj visa o permit lang ang tinatanggap, at may parusa ang lumalabag."],
+          ["Paano ko malalaman kung ang booking site ay ang totoong Nusuk?", "I-type mismo ang address ng Nusuk sa browser o i-install ang app nito mula sa store, at huwag buksan ang mga link mula sa ad o WhatsApp."]]
+  }),
+  "utility-disconnection": g("utility-disconnection", {
+    title: "“Puputulin ang kuryente ngayon, magbayad na” — scam sa bill ng kuryente at tubig",
+    h1: "“Hindi bayad ang bill mo: puputulin ang kuryente mamayang gabi”",
+    desc: "May mensaheng nagsasabing puputulin ngayon ang kuryente o tubig mo kapag hindi ka nagbayad sa link? Ganito malalaman na scam ito at masusuri ang bill mo.",
+    intro: "Mga mensaheng nagpapanggap na galing sa kompanya ng kuryente o tubig: may utang na bill, puputulin ang serbisyo “mamayang gabi” o “sa loob ng dalawang oras”, at may link para magbayad o numerong tatawagan. Nagbabala ang Ministry of Electricity and Water ng Kuwait tungkol sa mga mapanlinlang na text noong Nobyembre 2025, at pinapayuhan ng Dubai Electricity and Water Authority ang mga customer na magbayad lang sa opisyal na channel at suriin ang nagpadala.",
+    signs: ["Bantang puputulin ang kuryente o tubig sa loob ng ilang oras.", "Link pambayad na hindi opisyal na website ng kompanya.",
+            "Personal na mobile number “para sa agarang kontak”.", "Pangkalahatang bati na walang pangalan o account number mo."],
+    todo: ["Buksan mismo ang app o opisyal na website ng kompanya ng kuryente at tubig at suriin ang bill mo.", "Magbayad lang sa opisyal na channel, hindi kailanman sa link sa mensahe.", "Huwag tawagan ang numero sa mensahe, at i-block ang nagpadala."],
+    faq: [["Nagpapadala ba ng mensahe tungkol sa bill ang mga kompanya ng kuryente?", "Oo, nagpapadala sila ng paalala, pero ang totoong mensahe ay hindi nagpapabayad sa kakaibang link at hindi nagbabantang puputulin ka sa loob ng ilang oras. Laging suriin sa opisyal na app."]]
   })
 };

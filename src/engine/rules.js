@@ -57,7 +57,7 @@
            /عنوان(ك)? (غير مكتمل|غير صحيح|ناقص|غير واضح)/, /(تعذر|لم نتمكن من|فشل) (توصيل|تسليم|التوصيل|التسليم)/,
            /(اعاده|اعد) (جدوله|ارسال) (التوصيل|الشحنه|الطرد)/, /(محجوز|محجوزه|موقوف|موقوفه|معلق|معلقه) (في|لدى) (الجمارك|المستودع|مكتب البريد)/,
            /(الجمارك|جمركي|تخليص جمركي)/,
-           /parcel|package|shipment|delivery (fee|attempt|failed|was unsuccessful)|customs (fee|duty|hold|clearance)|redeliver|held at (customs|the warehouse)|could not be delivered|reschedule (your )?delivery/] },
+           /parcel|\b(your|the|a) package (is|was|has|could|will|cannot|can't|on hold|delivery)|package (delivery|held|on hold|could not)|shipment|delivery (fee|attempt|failed|was unsuccessful)|customs (fee|duty|hold|clearance)|redeliver|held at (customs|the warehouse)|could not be delivered|reschedule (your )?delivery/] },
 
     { id: "prize", weight: 3, advice: "prize",
       reason: "يبشّرك بجائزة أو ربح لم تشارك فيه",
@@ -159,7 +159,7 @@
       reason: "تهديد بنشر صور أو مقاطع مقابل المال — ابتزاز، والدفع لا يوقفه",
       re: [/(صورك|صوره لك|فيديو لك|مقطع لك|مقاطعك|فيديوهاتك|محادثاتك|تسجيلك).{0,50}(سانشر|ساشر|بنشر|راح انشر|سوف انشر|سارسل|بارسل|راح ارسل|لاهلك|لعائلتك|لاصدقائك|لمعارفك|فضيحه)/,
            /(ادفع|حول|ارسل) .{0,30}(والا|او) (سانشر|سارسل|افضحك|بنشر|ستنتشر|سيتم نشر|بتنتشر)/, /(ستنتشر|سيتم نشر|سننشر|بنشر) (صورك|فيديوهاتك|مقاطعك|صورتك|محادثاتك)/,
-           /(i|we) (have|recorded|got) (your )?(video|photos|pictures|recording).{0,60}(send|share|post|leak|publish)/, /pay .{0,30}or (i|we) (will|'ll) (send|share|post|leak|publish)/,
+           /(i|we) (have|recorded|got|saved) (all )?(your )?((private|intimate|personal|naked|nude|secret) )?(videos?|photos|pictures|recordings?|chats|images).{0,80}(send|share|post|leak|publish|expose)/, /pay .{0,30}or (i|we) (will|'ll) (send|share|post|leak|publish)/,
            /pay .{0,30}(and )?(i|we) ?('ll| will) delete (everything|it all|them|the (video|videos|photos|pictures))/, /(your )?(video|videos|photos|pictures|images) (will go|goes|will be sent|will be shared|will be posted) to (all )?(your )?(contacts|family|friends|followers)/] },
 
     { id: "is-this-you", weight: 4, advice: "account",

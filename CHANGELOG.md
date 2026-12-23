@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+- **Five new guides, in all six languages** (100 new pages, each with a line drawing and share picture):
+  fake charity and online begging, instant loans with fees up front, online blackmail, fake Hajj and Umrah offers,
+  and electricity and water bill disconnection. Each is linked from matching results. Facts come from 2025–2026
+  warnings by the Royal Oman Police, UAE authorities, Saudi Arabia's Ministry of Hajj and Umrah, Kuwait's Ministry of
+  Electricity and Water and DEWA.
+- **Blackmail in English** with words between "your" and "photos" ("I have your private photos…") was only
+  suspicious; it is now caught as a scam.
+- **"Package"** no longer counts as a parcel when it means a Hajj, holiday or data package.
+
 ## 0.15.0 — 2026-12-23
 
 The biggest release so far: whole WhatsApp chats can be checked, guides are in six languages, photos of screens read

@@ -49,7 +49,7 @@ excerpt, with links removed and numbers, emails and names masked. After the firs
 
 | Test | Result |
 | --- | --- |
-| Tuned test set: 266 scam and 175 normal messages, including Egyptian, Levantine, Iraqi and Maghrebi dialects | Every scam caught, no false alarms |
+| Tuned test set: 269 scam and 178 normal messages, including Egyptian, Levantine, Iraqi and Maghrebi dialects | Every scam caught, no false alarms |
 | False alarms on normal messages with official links (Google, PayPal, Bank Muscat, Omantel…) | 0 of 27 |
 | **Sealed blind set** (real reported messages the rules are never tuned on) | **Not filled yet**: it is filled from your reports |
 
