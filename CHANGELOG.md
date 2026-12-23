@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **One address per language.** `?lang=en`, `?lang=ur`, `?lang=hi`, `?lang=tl`, `?lang=bn` and `?lang=ar` open Kashif in
+  that language and stay in the address bar; changing the language updates it. The page head lists all six for search
+  engines, the canonical address and description follow the language, and the sitemap includes them. Links shared
+  from Kashif (Share Kashif, Send to family, the family warning) open in the sender's language.
+- **Guides in six languages.** All 15 guides now also exist in Urdu, Hindi, Filipino and Bengali (90 pages), as drafts
+  for native review, each with a note linking to its review issue. The example messages stay in English, as most Gulf
+  scam texts reach these readers that way. Each page lists the other languages, opens Kashif in its own language, and
+  has its own share picture.
 - **Guide share pictures.** Each guide (30 pages, Arabic and English) has its own picture with its title and drawing,
   shown when the link is shared on WhatsApp, X and elsewhere. Made by `npm run build-og` (needs Chrome and ImageMagick);
   the pictures are committed, so building the site doesn't need either tool.
