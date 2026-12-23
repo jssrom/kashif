@@ -64,7 +64,7 @@
     "build-dist": "node scripts/build-dist.js"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "typescript": "5.9.3"
   }
 }
