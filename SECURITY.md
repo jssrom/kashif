@@ -13,6 +13,8 @@ The OCR runs in a Web Worker loaded from the same site.
   characters; `tests/fuzz.test.js` fails if any crafted input gets slow.
 - **Hiding tricks:** `tests/evasion.test.js` checks that invisible characters, emoji between words, look-alike
   letters and similar tricks do not hide a scam.
+- **Signed releases:** every release file is built by GitHub Actions from the tagged commit and signed with
+  Sigstore. Check one with `gh attestation verify <file> --repo jssrom/kashif` (see `docs/releasing.md`).
 - **Vendored files:** `vendor/CHECKSUMS.sha256` is checked on every push, and `scripts/verify-vendor.sh` compares each
   file byte for byte with the official npm release.
 - **Build pipeline:** every GitHub Action is pinned to a full commit SHA; each job gets only the permissions it needs;

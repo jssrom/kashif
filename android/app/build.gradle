@@ -14,9 +14,24 @@ android {
         versionName "0.14.1"
     }
 
+    // Release signing, only when the key is given (the release workflow sets these from the repository's
+    // secrets: see docs/releasing.md). Test builds (assembleDebug) need none of it.
+    def keystore = System.getenv("KASHIF_KEYSTORE")
+    signingConfigs {
+        if (keystore) {
+            release {
+                storeFile file(keystore)
+                storePassword System.getenv("KASHIF_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KASHIF_KEY_ALIAS")
+                keyPassword System.getenv("KASHIF_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            if (keystore) signingConfig signingConfigs.release
         }
     }
 

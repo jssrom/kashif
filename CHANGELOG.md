@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Automatic, signed releases.** Merging a version change (`node scripts/release.js X.Y.Z`) now releases it by
+  itself: tests, then the website zip, the engine as one file and the npm package, each signed with Sigstore
+  (GitHub artifact attestations, no private key to keep), the tag and the GitHub release with notes from this
+  changelog, and npm with provenance when `NPM_TOKEN` is set. A signed Android app is added when its key is set.
+  An older untagged release can be tagged from the Actions tab. See `docs/releasing.md`.
 - **The engine in parts.** `src/engine.js` (1,539 lines) is now an entry point of 380 lines plus six parts in
   `src/engine/`: text folding, scam patterns, links, advice, phone numbers and QR codes, and chats. The split was done
   by a script that moved code without retyping it; all 459 test messages give byte-for-byte the same results. Rules
