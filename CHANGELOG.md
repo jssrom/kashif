@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- **Five new guides, in all six languages** (100 new pages, each with a line drawing and share picture):
+- **Five new guides, in all six languages** (30 new pages, each with a line drawing and share picture):
   fake charity and online begging, instant loans with fees up front, online blackmail, fake Hajj and Umrah offers,
   and electricity and water bill disconnection. Each is linked from matching results. Facts come from 2025–2026
   warnings by the Royal Oman Police, UAE authorities, Saudi Arabia's Ministry of Hajj and Umrah, Kuwait's Ministry of
