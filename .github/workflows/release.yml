@@ -55,6 +55,7 @@ jobs:
             git merge-base --is-ancestor "$commit" origin/main || { echo "::error::$commit is not on main"; exit 1; }
             version="$IN_VERSION"; mode=tag-only
           else
+            # A full release always builds and tags the commit that started this run
             version=$(tr -d '[:space:]' < VERSION); commit="$GITHUB_SHA"; mode=full
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
@@ -76,7 +77,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.check.outputs.commit }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -120,7 +120,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.key.outputs.set == 'true'
         with:
-          ref: ${{ needs.check.outputs.commit }}
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: steps.key.outputs.set == 'true'
@@ -183,7 +182,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           V: ${{ needs.check.outputs.version }}
-          COMMIT: ${{ needs.check.outputs.commit }}
+          COMMIT: ${{ github.sha }}       # a full release is always the commit that started this run
           BUNDLE: ${{ steps.attest.outputs.bundle-path }}
         run: |
           cp "$BUNDLE" "out/kashif-$V.sigstore.json"
