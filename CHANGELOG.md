@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+- **Egyptian, Levantine, Maghrebi and Iraqi Arabic.** The rules now know how these dialects ask for the code
+  (ابعت/صيفط/دزلي/قلّي ياه, "the code that will reach you"), say "new number", "don't tell anyone", "your account
+  got locked", "guaranteed profit", "work from home", "loan with no guarantor", parcels and customs (الكولي، الديوانة،
+  الكمرك) and "on WhatsApp". On a new test set of 40 dialect scams (`tests/dialects.js`), 22 were caught before and
+  all 40 now are, with none of the 24 ordinary look-alikes flagged.
+- **Bank staff asking for the code** gets its own sign, in any dialect; a bank's own warning is not flagged.
+- **A Wi-Fi, game or discount code** asked of a friend is not a code request.
+- **A real verification code message** is recognised only when the number sits next to the word "code", and it no
+  longer cancels other signs (an amount or a year plus "don't share the code" could hide a charity scam).
+
 ## 0.15.0 — 2026-12-23
 
 The biggest release so far: whole WhatsApp chats can be checked, guides are in six languages, photos of screens read

@@ -1333,7 +1333,8 @@
      "order-link": "Asks you to complete an order or payment through a link — buy only through the shop's own site or app",
      "id-app-login": "Asks you to log in or approve something with your digital ID app through a link or message — government services never ask this way",
      "national-day": "Promises a National Day gift or reward for citizens — these offers are fake and copy the look of official sites",
-     "gov-asks-code": "Claims to be a government body and asks for a code, a password or a bank account number — government bodies don't ask for these in a message"
+     "gov-asks-code": "Claims to be a government body and asks for a code, a password or a bank account number — government bodies don't ask for these in a message",
+     "staff-asks-code": "Claims to be bank staff or customer service and asks for the code — real staff never ask for it"
     },
     "advice": {
      "safeacct-none": "There is no “safe account” to move your money to. Your bank will never ask you to transfer your money; call it on the number on the back of your card.",
@@ -1354,7 +1355,8 @@
      "order-link": "لنک کے ذریعے آرڈر یا ادائیگی مکمل کرنے کو کہتا ہے — صرف دکان کی اپنی ویب سائٹ یا ایپ سے خریدیں",
      "id-app-login": "لنک یا پیغام کے ذریعے ڈیجیٹل شناختی ایپ میں لاگ اِن یا منظوری مانگتا ہے — سرکاری خدمات اس طرح نہیں پوچھتیں",
      "national-day": "قومی دن پر شہریوں کے لیے تحفے یا انعام کا وعدہ کرتا ہے — یہ پیشکشیں جعلی ہیں اور سرکاری سائٹس کی نقل کرتی ہیں",
-     "gov-asks-code": "سرکاری ادارہ ہونے کا دعویٰ کر کے کوڈ، پاس ورڈ یا بینک اکاؤنٹ نمبر مانگتا ہے — سرکاری ادارے پیغام میں یہ نہیں مانگتے"
+     "gov-asks-code": "سرکاری ادارہ ہونے کا دعویٰ کر کے کوڈ، پاس ورڈ یا بینک اکاؤنٹ نمبر مانگتا ہے — سرکاری ادارے پیغام میں یہ نہیں مانگتے",
+     "staff-asks-code": "بینک ملازم یا کسٹمر سروس ہونے کا دعویٰ کر کے کوڈ مانگتا ہے — اصلی ملازم یہ کبھی نہیں مانگتے"
     },
     "advice": {
      "safeacct-none": "کوئی «محفوظ اکاؤنٹ» نہیں ہوتا۔ آپ کا بینک کبھی رقم منتقل کرنے کو نہیں کہے گا؛ کارڈ کے پیچھے لکھے نمبر پر بینک کو فون کریں۔",
@@ -1375,7 +1377,8 @@
      "order-link": "लिंक से ऑर्डर या भुगतान पूरा करने को कहता है — केवल दुकान की अपनी साइट या ऐप से खरीदें",
      "id-app-login": "लिंक या संदेश के ज़रिए डिजिटल आईडी ऐप में लॉग इन या मंज़ूरी माँगता है — सरकारी सेवाएँ इस तरह नहीं पूछतीं",
      "national-day": "राष्ट्रीय दिवस पर नागरिकों को उपहार या इनाम का वादा करता है — ये ऑफ़र नकली हैं और सरकारी साइटों की नकल करते हैं",
-     "gov-asks-code": "सरकारी संस्था होने का दावा करके कोड, पासवर्ड या बैंक खाता नंबर माँगता है — सरकारी संस्थाएँ संदेश में यह नहीं माँगतीं"
+     "gov-asks-code": "सरकारी संस्था होने का दावा करके कोड, पासवर्ड या बैंक खाता नंबर माँगता है — सरकारी संस्थाएँ संदेश में यह नहीं माँगतीं",
+     "staff-asks-code": "बैंक कर्मचारी या कस्टमर सर्विस होने का दावा करके कोड माँगता है — असली कर्मचारी इसे कभी नहीं माँगते"
     },
     "advice": {
      "safeacct-none": "कोई «सुरक्षित खाता» नहीं होता। आपका बैंक कभी पैसे ट्रांसफ़र करने को नहीं कहेगा; कार्ड के पीछे लिखे नंबर पर बैंक को फ़ोन करें।",
@@ -1396,7 +1399,8 @@
      "order-link": "Pinatatapos ang order o bayad sa pamamagitan ng link — bumili lang sa sariling site o app ng tindahan",
      "id-app-login": "Pinapa-login o pinaaaprubahan ka sa digital ID app mo sa link o mensahe — hindi ganito humingi ang mga serbisyo ng gobyerno",
      "national-day": "Nangangako ng regalo o gantimpala sa National Day para sa mamamayan — peke ang mga alok na ito at ginagaya ang itsura ng opisyal na site",
-     "gov-asks-code": "Nagpapanggap na ahensya ng gobyerno at humihingi ng code, password o numero ng bank account — hindi ito hinihingi ng gobyerno sa mensahe"
+     "gov-asks-code": "Nagpapanggap na ahensya ng gobyerno at humihingi ng code, password o numero ng bank account — hindi ito hinihingi ng gobyerno sa mensahe",
+     "staff-asks-code": "Nagpapanggap na staff ng bangko o customer service at humihingi ng code — hindi ito kailanman hinihingi ng totoong staff"
     },
     "advice": {
      "safeacct-none": "Walang “safe account” na lilipatan ng pera mo. Hindi ka kailanman pagpapadalahin ng bangko mo; tawagan ito sa numero sa likod ng card mo.",
@@ -1417,7 +1421,8 @@
      "order-link": "লিংকের মাধ্যমে অর্ডার বা পেমেন্ট শেষ করতে বলে — শুধু দোকানের নিজের সাইট বা অ্যাপ থেকে কিনুন",
      "id-app-login": "লিংক বা মেসেজের মাধ্যমে ডিজিটাল আইডি অ্যাপে লগইন বা অনুমোদন চায় — সরকারি সেবা এভাবে চায় না",
      "national-day": "জাতীয় দিবসে নাগরিকদের উপহার বা পুরস্কারের প্রতিশ্রুতি দেয় — এসব অফার নকল এবং সরকারি সাইটের মতো দেখায়",
-     "gov-asks-code": "সরকারি সংস্থা বলে দাবি করে কোড, পাসওয়ার্ড বা ব্যাংক অ্যাকাউন্ট নম্বর চায় — সরকারি সংস্থা মেসেজে এগুলো চায় না"
+     "gov-asks-code": "সরকারি সংস্থা বলে দাবি করে কোড, পাসওয়ার্ড বা ব্যাংক অ্যাকাউন্ট নম্বর চায় — সরকারি সংস্থা মেসেজে এগুলো চায় না",
+     "staff-asks-code": "ব্যাংক কর্মী বা কাস্টমার সার্ভিস বলে দাবি করে কোড চায় — আসল কর্মীরা কখনো এটা চায় না"
     },
     "advice": {
      "safeacct-none": "টাকা সরানোর মতো কোনো «নিরাপদ অ্যাকাউন্ট» নেই। আপনার ব্যাংক কখনো টাকা ট্রান্সফার করতে বলবে না; কার্ডের পেছনের নম্বরে ব্যাংকে ফোন করুন।",
