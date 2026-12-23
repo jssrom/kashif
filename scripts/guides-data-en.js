@@ -159,5 +159,64 @@ module.exports = {
     signs: ["Someone else asks you to approve a request in the app.", "A request to choose or read out a number shown to you.", "A promise of support, compensation or a refund.", "A sign-in notification you didn't start."],
     todo: ["Never approve a request you didn't start yourself.", "Decline the request in the app and change your password if needed.", "Official bodies never ask you to sign in or approve on someone's behalf."],
     faq: [["I approved the request. What now?", "Sign out of all devices in the app, change your password, and contact the app's provider and your bank at once."]]
+  },
+  "fake-charity": {
+    title: "A donation request to a personal account or unofficial link — fake charity and online begging",
+    h1: "“A family in need: donate anything to this account”",
+    desc: "A message asks for an urgent donation to a person's account or through an unofficial link? These are the signs of fake charity, and how to give safely.",
+    intro: "Moving donation appeals multiply in Ramadan and at Eid: a patient needing treatment, a family in need, a relief campaign, with a personal account number or a link. Every Ramadan, UAE authorities warn about fake fundraising that asks for transfers to unknown accounts, and in Ramadan 2026 they warned that AI is being used to make fake stories and moving recordings.",
+    example: "Urgent appeal: a family needs help with medical bills. Donate now to this personal account, any amount helps, before tonight: charity-help-now.top",
+    signs: ["The money goes to a person's account, not a licensed charity.", "A moving story with photos or recordings that can't be checked.",
+            "Urgency: “before tonight” or “the case is critical”.", "A link that isn't a known charity's website."],
+    todo: ["Give only through licensed charities, their apps and their official websites.", "Don't transfer to a stranger's account, however moving the story.", "Report the message: collecting donations without a licence is illegal in the Gulf."],
+    faq: [["How do I know a charity is real?", "Look it up yourself on the website of the government body for charities in your country, and give from its own website or app, not from a link in a message."],
+          ["A friend sent it to me. Is it safe?", "Friends forward these in good faith. What matters is where the money goes: if it's a personal account or an unofficial link, don't transfer."]]
+  },
+  "instant-loan": {
+    title: "An instant loan with no guarantor, for a fee up front — loan scams",
+    h1: "“Instant loan, no guarantor: just pay the processing fee”",
+    desc: "An ad or message offers an instant loan with no conditions and asks for a fee before paying it out? These are the signs of loan scams and blackmailing loan apps.",
+    intro: "In October 2026, the Royal Oman Police warned about a wave of “instant loan” ads targeting expatriates in their own languages. The scammer may first transfer a small amount to win trust, then ask for fee after fee (processing, insurance, verification) and the loan never arrives. Some fake loan apps also take your contacts and photos, then use them for blackmail.",
+    example: "Instant loan up to 5000 OMR, no guarantor, no salary transfer, approved in minutes. Just pay the 15 OMR processing fee here: fast-loan-om.top",
+    signs: ["A loan with no guarantor, no salary transfer and no papers, approved in minutes.", "A fee before the loan is paid: processing, insurance or verification.",
+            "An app from a link, not the app store, that wants your contacts and photos.", "Talking on WhatsApp instead of at a bank branch or in a bank's app."],
+    todo: ["Borrow only from a bank or lender licensed by your country's central bank.", "Never pay a fee up front to get a loan.", "Don't install a loan app from a link, and never give an app access to your contacts."],
+    faq: [["They sent me a small amount first. Are they serious?", "That is the trick itself: the small amount wins your trust before bigger fees are asked for. Stop and pay nothing."],
+          ["A loan app threatens to send my photos to my contacts. What do I do?", "Don't pay or negotiate. Keep the messages, remove the app's permissions, and report it to the police at once. See the blackmail guide."]]
+  },
+  "blackmail": {
+    title: "A threat to publish your photos or videos unless you pay — online blackmail",
+    h1: "“I have your photos: pay, or your family sees them”",
+    desc: "Someone threatens to share photos, videos or chats unless you pay? Don't pay and don't reply. Here is what to do now.",
+    intro: "In September 2026, the Royal Oman Police warned about online blackmail: the blackmailer gets private photos, videos or information through a fake account, a hacked account or old leaked data, then demands money or more pictures. The police advised not to reply to or negotiate with blackmailers, because replying encourages more demands, and to keep the evidence and report it.",
+    example: "I have your private photos and videos. Send 500 USD within 24 hours or I will share them with all your friends and family",
+    signs: ["A threat to send photos, videos or chats to your family or friends.", "A short deadline to pay: “within 24 hours”.",
+            "A new or unknown account, or a friend's account acting strangely.", "Payment asked in a way that can't be traced or reversed."],
+    todo: ["Don't pay or negotiate: paying doesn't stop a blackmailer, it encourages them.", "Keep the evidence (messages, account names and numbers), then block them.", "Report it to the police or your country's cybercrime unit; reports are handled confidentially."],
+    faq: [["Will they really publish the photos if I don't pay?", "Many blackmailers have nothing at all and are guessing. And one who has photos and gets paid comes back for more. Safety lies in reporting, not paying."],
+          ["I'm afraid of the shame if I report it", "The police handle blackmail reports confidentially, and the blackmailer is the one committing the crime. The sooner you report, the sooner they can be stopped."]]
+  },
+  "hajj-umrah-offer": {
+    title: "A cheap Hajj or Umrah offer with a deposit up front — fake pilgrimage campaigns",
+    h1: "“Special Hajj price, limited seats: transfer the deposit now”",
+    desc: "A cheap Hajj or Umrah ad asks you to transfer a deposit to an account or link? The Ministry of Hajj and Umrah warns: Hajj only with an official permit.",
+    intro: "Every season, Saudi Arabia's Ministry of Hajj and Umrah warns about fake Hajj campaigns offering tempting prices and visas. It says Hajj is only possible with an official Hajj visa or permit, that the Nusuk platform is the official channel for pilgrims from abroad to book Hajj packages, and that citizens and residents inside the Kingdom book through Nusuk Masar and the Nusuk app. In 2026, Dubai Police warned about fake Hajj campaigns on social media, and fake copies of Nusuk were reported.",
+    example: "Special Hajj package for 900 OMR including visa and hotel next to the Haram. Limited seats, book now by transferring the deposit: hajj-offer-1448.top",
+    signs: ["A price far below normal, with a “hotel next to the Haram”.", "“Limited seats” to rush you into paying a deposit.",
+            "A transfer to a person's or office's account, not a booking on the official platform.", "A Hajj visa promised by someone other than the official body, or Hajj on another visa."],
+    todo: ["Book Hajj only through Nusuk or your country's official Hajj authority.", "Check that the agency is licensed by the official body before paying anything.", "Never go for Hajj without an official Hajj visa or permit, and never transfer to an account from an ad."],
+    faq: [["Can I perform Hajj on a visit or tourist visa?", "No. The Ministry of Hajj and Umrah says only an official Hajj visa or permit is accepted, and anyone who breaks the rules faces penalties."],
+          ["How do I know a booking site is the real Nusuk?", "Type Nusuk's address yourself in the browser or install its app from the store, and don't open links from ads or WhatsApp messages."]]
+  },
+  "utility-disconnection": {
+    title: "“Your power will be cut today, pay now” — electricity and water bill scams",
+    h1: "“Your bill is unpaid: your power will be cut tonight”",
+    desc: "A message says your electricity or water will be cut today unless you pay through a link? Here's how to tell it's a scam and check your bill.",
+    intro: "Messages pretending to be from the electricity or water company: an overdue bill, the service cut “tonight” or “within two hours”, and a link to pay or a number to call. Kuwait's Ministry of Electricity and Water warned about fraudulent text messages in November 2025, and Dubai Electricity and Water Authority asks customers to pay only through its official channels and to check the sender.",
+    example: "Dear customer, your electricity bill is unpaid and your power will be disconnected today at 9 pm. Pay now to avoid disconnection: electric-bill-pay.top",
+    signs: ["A threat to cut your electricity or water within hours.", "A payment link that isn't the utility's official website.",
+            "A personal mobile number “for urgent contact”.", "A generic greeting without your name or account number."],
+    todo: ["Open the utility's app or official website yourself and check your bill.", "Pay only through official channels, never through a link in a message.", "Don't call the number in the message, and block the sender."],
+    faq: [["Do utilities send messages about bills?", "Yes, they send reminders, but a real one doesn't ask you to pay through a strange link or threaten to cut you off within hours. Always check in the official app."]]
   }
 };
