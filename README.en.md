@@ -57,6 +57,10 @@ The tuned set is what the rules are adjusted against, so it doesn't prove real-w
 blind test, run before tuning, caught 80% of scam messages Kashif had never seen. The real figure will come
 from the sealed blind set in `tests/blind.js`.
 
+**On real messages collected by others** (December 2026, [details](docs/measuring.md)): Kashif caught 43% of 6,166 real
+English scam texts it had never seen (26% before), and wrongly flagged 0.3% of 3,910 ordinary messages. So "no signs
+found" never means a message is safe.
+
 Kashif looks for known scam signs and cannot guarantee a message is safe. If in doubt, contact the
 organisation through its official number or app.
 

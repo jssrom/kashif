@@ -29,7 +29,7 @@ module.exports = [
   },
   {
     slug: "parcel-delivery-fee",
-    ids: ["parcel", "small-fee"],   // the result reasons this guide explains
+    ids: ["parcel", "small-fee", "parcel-fee", "parcel-address"],   // the result reasons this guide explains
     title: "رسالة رسوم توصيل الشحنة — احتيال البريد وشركات الشحن",
     h1: "رسالة «شحنتك متوقفة، ادفع رسوم التوصيل»",
     desc: "رسالة تقول إن طردك لم يُسلَّم وتطلب دفع مبلغ صغير عبر رابط؟ هكذا تعرف أنها احتيال.",
@@ -99,7 +99,7 @@ module.exports = [
   },
   {
     slug: "whatsapp-photo-link-code",
-    ids: ["photo-bait", "device-link"],   // the result reasons this guide explains
+    ids: ["photo-bait", "device-link", "app-support"],   // the result reasons this guide explains
     title: "رسالة «وجدت صورتك» ورمز ربط الجهاز — سرقة واتساب",
     h1: "«وجدت صورتك هنا» أو «أدخل رمز الربط»",
     desc: "رسالة تقول إنها وجدت صورتك مع رابط، أو تطلب إدخال رمز ربط جهاز؟ هكذا يُسرق حساب واتساب دون كلمة مرور.",
@@ -145,7 +145,7 @@ module.exports = [
   },
   {
     slug: "task-job-scam",
-    ids: ["like-earn", "job"],   // the result reasons this guide explains
+    ids: ["like-earn", "job", "easy-income"],   // the result reasons this guide explains
     title: "وظيفة من المنزل بالمهام والإعجابات — احتيال الوظائف",
     h1: "«وظيفة من المنزل: اربح يوميًا بتقييم المنتجات»",
     desc: "عرض عمل عبر واتساب أو تيليجرام بدخل يومي مقابل مهام بسيطة أو إعجابات؟ هكذا تعمل هذه الخدعة.",
@@ -168,7 +168,7 @@ module.exports = [
   },
   {
     slug: "investment-guaranteed-profit",
-    ids: ["invest", "crypto", "invest-group"],   // the result reasons this guide explains
+    ids: ["invest", "crypto", "invest-group", "wallet-bait"],   // the result reasons this guide explains
     title: "استثمار بأرباح مضمونة يوميًا — احتيال التداول والعملات الرقمية",
     h1: "«استثمر واربح 30% أسبوعيًا مضمونة»",
     desc: "عرض استثمار أو تداول أو عملات رقمية بأرباح مضمونة؟ هذه علامات الاحتيال وماذا تفعل.",
