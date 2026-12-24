@@ -21,10 +21,13 @@
     // Persian and Urdu letters (common in text typed on Urdu/Persian keyboards)
     "ی": "ي", "ې": "ي", "ے": "ي",                          // ی ې ے → ي
     "ک": "ك", "ګ": "ك", "ڪ": "ك",                          // ک ګ ڪ → ك
+    // Hindi: chandrabindu and anusvara are typed for each other
+    "\u0901": "\u0902",
     "ہ": "ه", "ھ": "ه", "ۀ": "ه", "ە": "ه", "ۃ": "ه" // ہ ھ ۀ ە ۃ → ه
   };
-  // Harakat, tatweel and invisible characters (zero-width, soft hyphen, joiners, direction marks, variation selectors)
-  var DROP = /[\u064B-\u065F\u0670\u0640\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0]/;
+  // Hindi and Bengali dots that many people leave out (nukta, chandrabindu),
+  // harakat, tatweel and invisible characters (zero-width, soft hyphen, joiners, direction marks, variation selectors)
+  var DROP = /[\u093C\u09BC\u0981\u064B-\u065F\u0670\u0640\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0]/;
   // Emoji and pictographs count as a space between words
   var PICTO = /\p{Extended_Pictographic}|[\u2190-\u21FF\u2300-\u23FF\u25A0-\u27BF\u2B00-\u2BFF]/u;
   // Cyrillic and Greek letters that look like Latin ones (for matching words only; links are checked separately)
@@ -43,6 +46,8 @@
     var code = c.charCodeAt(0);
     if (code >= 0x0660 && code <= 0x0669) return String(code - 0x0660);
     if (code >= 0x06F0 && code <= 0x06F9) return String(code - 0x06F0);
+    if (code >= 0x0966 && code <= 0x096F) return String(code - 0x0966);   // Hindi digits
+    if (code >= 0x09E6 && code <= 0x09EF) return String(code - 0x09E6);   // Bengali digits
     return c.toLowerCase();
   }
 

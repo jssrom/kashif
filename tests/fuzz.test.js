@@ -13,7 +13,8 @@ const rnd = (alpha, n) => Array.from({ length: n }, () => alpha[Math.floor(rand(
 const CASES = {
   "one letter repeated": rep("a"), "www repeated": rep("w"), "long host": rep("a-") + ".com",
   "long url": "https://" + rep("a.") + "com/" + rep("x"), "arabic letter run": rep("ا"), "arabic words": rep("تم ايقاف "),
-  "spaced letters": rep("ر "), "dots and hyphens": rep(".-"), "many links": rep("bit.ly/x "), "digits": rep("1"),
+  "spaced letters": rep("ر "), "dots and hyphens": rep(".-"), "many links": rep("bit.ly/x "), "digits": rep("1"), "digits and commas": rep("12,"), "amounts": rep("rs 500 "), "daily amounts": rep("123 daily "),
+  "urdu code word": rep("کوڈ "), "hindi code word": rep("कोड "), "bengali code word": rep("কোড "), "filipino words": rep("ang code mo "),
   "emoji": rep("🔴"), "latin+cyrillic": rep("aа"), "at signs": rep("@a "), "near-miss arabic": rep("خلال ساعه رسوم الشحن تم اختيارك "),
   "near-miss english": rep("if you did not order call "), "callback stress": "order " + rep("x ") + " if you did not order call +1",
   "random arabic": rnd(AR + " ", N), "random latin": rnd("abcdefghijklmnopqrstuvwxyz .-/:", N),

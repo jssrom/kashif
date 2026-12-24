@@ -20,7 +20,7 @@
 
     { id: "otp", weight: 4, advice: "otp",
       reason: "يطلب رمز التحقق أو كلمة المرور — لا توجد جهة موثوقة تطلبهما في رسالة",
-      re: [/(رمز|كود) (ال)?(تحقق|تفعيل|تاكيد|مرور|سري)/, /الرقم السري|الرمز السري|\botp\b|\bpin\b|\bcvv\b/,
+      re: [/(رمز|كود) (ال)?(تحقق|تفعيل|تاكيد|مرور|سري)/, /الرقم السري|الرمز السري|\botp\b|\bpin\b(?! (for|to|of) (the |our |your )?(garage|door|gate|building|wifi|locker|tv|tablet))|\bcvv\b/,
            /(^|[\s،,.!؟:"«(])(ارسل|ارسلي|ارسله|عطني|اعطني|ادخل|اكتب|شارك|زودنا|تزويدنا|ابعث|ابعثه|حول|ابعت|ابعتلي|ابعتهولي|بعتلي|ابعتيلي|صيفط|صيفطي|صيفطو|سيفط|دز|دزلي|دزيلي|عطيني|عطيهولي|قولهولي|قوليلي).{0,25}(الرمز|الكود|رمز|كود|كلمه المرور|كلمه السر)(?! ?(بتاع |ديال |تبع |مال |حق )?(ال)?(واي ?فاي|ويفي|wifi|wi-fi|راوتر|باب|بوابه|عماره|خصم|ببجي|لعبه|دعوه|برومو|كوبون|الخصم))/,
            /(الكود|الرمز|كود|رمز) (اللي|الي|يلي|لي) (جالك|جاك|اجاك|وصلك|وصلتك|جاتك|هيوصلك|حيوصلك|بيوصلك|رح يوصلك|راح يوصلك|يوصلك|طلعلك|هيجيلك|رح يجيك|راح يجيك|يجيك|غادي يوصلك|غادي يجيك|غيوصلك)/,
            /(وصلك|جالك|جاك|اجاك|هيوصلك|رح يوصلك|راح يوصلك|يوصلك|يجيك|رح يجيك|راح يجيك|غادي يجيك|غادي يوصلك|هيجيلك).{0,25}(كود|رمز).{0,40}(قلي|قولهولي|كلي|بعتلي|تبعتلي|تبعتهولي|تدزه|تدزلي|عطيهولي|عطيه لي|صيفطيه|صيفط|قولي|قوليلي|قللي|خبرني|ابعتلي|ابعتهولي|دزلي|دزه|عطيني|اعطيني|اكتبلي|صيفطو|صيفطه)/,
@@ -31,7 +31,7 @@
       reason: "يطلب بيانات بطاقتك البنكية",
       re: [/(رقم|بيانات|معلومات) (البطاقه|بطاقتك|الكرت|الكارت|كارتك|كرتك)/, /تاريخ (الانتهاء|انتهاء البطاقه)/,
            /(الارقام|الرقم|الاربع ارقام|التلات ارقام|الثلاث ارقام) (اللي|الي|يلي) (على|ورا|وراء|خلف|ع) (البطاقه|الكارت|الكرت|بطاقتك|كارتك)/,
-           /card (number|details)|expiry date|billing (info|details)/] },
+           /card (number(?! for the (library|gym|club|school))|details)|expiry date|billing (info|details)/] },
 
     { id: "suspended", weight: 3, advice: "bank",
       reason: "يخوّفك بإيقاف حسابك أو بطاقتك لتتصرف بسرعة",
@@ -104,7 +104,7 @@
     { id: "new-number", weight: 3, advice: "family",
       reason: "شخص يدّعي أنه قريبك برقم جديد — تأكد بالاتصال على رقمه القديم",
       re: [/(هذا|هذي|هاذا|هذاك|ده|دا|دي|هاد|هادا|هادي|هيدا|هيدي) (رقمي|نمرتي) (الجديد|الجديده|المؤقت|الثاني)/, /(رقمي|نمرتي) (المؤقت|الجديد|الجديده)/, /(غيرت|بدلت) رقمي/, /(احفظ|احفظي|احفظو) رقمي/,
-           /(جوالي|تلفوني|تليفوني|هاتفي|موبايلي|التليفون ديالي|التلفون ديالي) (ضاع|خرب|انسرق|اتسرق|طاح|وقع|تكسر|انكسر|اتكسر|تهرس|مقفل)/, /my (phone|mobile) (broke|is broken|was stolen|got stolen|died|is lost|fell)/,
+           /(جوالي|تلفوني|تليفوني|هاتفي|موبايلي|التليفون ديالي|التلفون ديالي) (ضاع|خرب|انسرق|اتسرق|طاح|وقع|تكسر|انكسر|اتكسر|تهرس|مقفل)/, /my (phone|mobile) (broke|is broken|was stolen|got stolen|is lost|fell)/,
            /(it'?s|this is) (my )?new number|changed my number|save my new number/] },
 
     { id: "money", weight: 2, advice: "family",
@@ -196,7 +196,7 @@
 
     { id: "utility", weight: 3, advice: "general",
       reason: "يهدد بقطع الكهرباء أو الماء أو الخدمة ويطلب الدفع عبر رابط",
-      re: [/(فاتوره|فواتير|فاتورتك) (الكهرباء|الماء|المياه|الكهربا).{0,40}(قطع|فصل|متاخره|غير مدفوعه|مستحقه)/, /(سيتم|راح يتم) (قطع|فصل) (الكهرباء|الماء|المياه|التيار|الخدمه|الانترنت)/,
+      re: [/(فاتوره|فواتير|فاتورتك) (الكهرباء|الماء|المياه|الكهربا).{0,40}((?:^|[^ء-ي])(?:ال|ل|ب|سي|ست|لل)?قطع|فصل|متاخره|غير مدفوعه|مستحقه)/, /(سيتم|راح يتم) (قطع|فصل) (الكهرباء|الماء|المياه|التيار|الخدمه|الانترنت)/,
            /(electricity|power|water|utility|gas) (bill|service|supply).{0,40}(disconnect|cut off|overdue|suspend)/, /will be disconnected/] },
 
     { id: "telecom-line", weight: 3, advice: "account",
@@ -252,12 +252,12 @@
 
     { id: "travel-deal", weight: 3, advice: "booking",
       reason: "عرض حج أو عمرة أو سفر بسعر مغرٍ مع تحويل مسبق — حذّرت منه شرطة دبي",
-      re: [/(حج|عمره|حجز حج|تاشيره (حج|عمره)|باقه (حج|عمره)|حمله (حج|عمره)).{0,50}(سعر|خصم|عرض|محدود|ريال|درهم|تحويل|حول|حولوا|مقاعد|سريعه|خلال يوم)/,
+      re: [/(?:^|[^ء-ي])(?:و|ب|ل)?(?:ال)?(حج|عمره|حجز حج|تاشيره (حج|عمره)|باقه (حج|عمره)|حمله (حج|عمره))(?![ء-ي]).{0,50}(سعر|خصم|عرض|محدود|ريال|درهم|تحويل|حول|حولوا|مقاعد|سريعه|خلال يوم)/,
            /(hajj|umrah) (package|visa|offer|deal|booking)|cheap (flights?|tickets?).{0,30}(transfer|whatsapp)/] },
 
     { id: "rental", weight: 3, advice: "booking",
       reason: "إعلان تأجير بسعر مغرٍ يطلب عربونًا قبل المعاينة أو العقد",
-      re: [/(شاليه|استراحه|مزرعه|شقه|فيلا|سكن|غرفه|مخيم|مخيمك|عزبه|خيمه|كشته).{0,50}(عربون|تحويل|احجز الان|بسعر رمزي|عرض خاص)/, /(عربون|مقدم) .{0,20}(لحجز|للحجز|لتثبيت الحجز)/,
+      re: [/(شاليه|استراحه|مزرعه|شقه|فيلا|سكن|غرفه|مخيم|مخيمك|عزبه|خيمه|كشته).{0,50}((ال)?عربون(?!.{0,25}(دفعت|حولت))|تحويل|احجز الان|بسعر رمزي|عرض خاص)/, /(عربون|مقدم) .{0,20}(لحجز|للحجز|لتثبيت الحجز)/,
            /(chalet|apartment|villa|holiday home|room|flat|camp|rest house|tent).{0,60}(deposit|advance payment|transfer first)/,
            /deposit to (confirm|secure|reserve) (the |your )?(booking|reservation|camp|chalet|spot)/] },
 
@@ -331,7 +331,7 @@
     { id: "emergency-relative", weight: 3, advice: "family",
       reason: "يدّعي أن قريبك في حادث أو مشكلة ويطلب مالًا عاجلًا",
       re: [/(حادث|بالمستشفى|في المستشفى|محجوز|بالشرطه|مسجون|موقوف|عالق).{0,40}(حول|ارسل|محتاج|مبلغ|فلوس|بيزات)/,
-           /(accident|hospital|jail|arrested|stuck|stranded).{0,40}(send|need|money|wire|transfer)/] },
+           /(\baccident\b|hospital|jail|arrested|stuck|stranded).{0,40}(send|need|money|wire|transfer)/] },
 
     { id: "overpayment", weight: 4, advice: "overpay",
       reason: "يدّعي أنه حوّل لك مبلغًا زائدًا بالخطأ ويطلب إرجاعه",
@@ -491,10 +491,231 @@
            /(العيد الوطني|اليوم الوطني|عيد الاتحاد).{0,40}(مكافاه|مكافات|منحه|جائزه|عيديه|مبلغ نقدي)/,
            /national day (reward|gift|bonus|grant|cash|prize)|(reward|gift|bonus|grant|cash|prize).{0,30}(for|on) national day/] },
 
+    // Fake support of an app you use: "WhatsApp security team", then your account or six digits
+    { id: "app-support", weight: 4, advice: "account",
+      reason: "يدّعي أنه فريق دعم أو أمان واتساب أو تطبيق آخر — هذه التطبيقات لا تراسلك لتطلب رمزًا أو تهدد بإغلاق حسابك",
+      re: [/(فريق|دعم|الدعم|امان|اداره|مركز|موظف) .{0,15}(واتساب|الواتساب|واتس اب|انستقرام|انستغرام|الانستقرام|سناب شات|سناب|تيليجرام|فيسبوك|تيك توك).{0,110}(حسابك|حسابكم|الرمز|الكود|ارقام|خانات|الارقام)/,
+           /\b(whatsapp|instagram|facebook|telegram|snapchat|tiktok) (support|security|team|help ?(desk|center|centre)|service|admin)\b.{0,110}\b(banned?|suspended|deleted|deactivated|blocked|reply|digits|verify your)\b/,
+           /(واٹس ?ایپ) (سپورٹ|ٹیم).{0,80}(اکاؤنٹ|کوڈ)/, /(व्हाट्सएप|व्हाट्सऐप) (सपोर्ट|टीम).{0,80}(अकाउंट|कोड)/, /হোয়াটসঅ্যাপ (সাপোর্ট|টিম).{0,80}(অ্যাকাউন্ট|কোড)/] },
+
+    // Easy daily money from a phone or from home, to someone who did not ask
+    { id: "easy-income", weight: 3, advice: "job",
+      reason: "يعد بدخل يومي سهل من الهاتف أو البيت — عروض العمل الحقيقية لا تعد بمبلغ يومي دون خبرة أو مقابلة",
+      re: [/(\d+ ?(ريال|ريالا|درهم|درهما|دينار|دينارا|جنيه|دولار)|دخل|راتب|ارباح) .{0,15}(يوميا|يومي|في اليوم|باليوم|كل يوم).{0,60}(من جوالك|من هاتفك|من موبايلك|من تلفونك|من البيت|من بيتك|من المنزل|عن بعد|بدون خبره|بلا خبره|خاص|راسلني|تواصل|واتساب)/,
+           /(دخل اضافي|من جوالك|من هاتفك|من موبايلك|عن بعد|للعمل من البيت|بدون خبره).{0,60}(\d+ ?(ريال|ريالا|درهم|درهما|دينار|دينارا|جنيه|دولار)) ?(يوميا|في اليوم|باليوم|كل يوم)/,
+           /((\d+ ?(aed|omr|sar|qar|kwd|bhd|usd|dhs|dollars?|dirhams?|riyals?|rials?|dinars?))|((aed|omr|sar|qar|usd|dhs|\$|£|€) ?\d+)) ?(daily|(a|per|every|each) day).{0,80}\b(from (your )?(phone|home|mobile)|no experience|reviewing|rating|liking|dm me|text me|message me|telegram|whatsapp)\b/,
+           /\b(side income|extra income|easy (money|income)|work from (your )?(phone|home))\b.{0,80}\d+.{0,20}\b(daily|(a|per|every|each) day)\b/,
+           /گھر بیٹھے.{0,40}(کما|آمدن|پیسے)|(روزانہ|یومیہ).{0,25}(کمائیں|کماؤ|کما سکتے|آمدن)/, /घर बैठे.{0,40}(कमा|पैसे)|(रोज|रोजाना|प्रतिदिन|हर दिन).{0,25}(कमाएं|कमाओ|कमाइए|कमा सकते|कमाई)/,
+           /ঘরে বসে.{0,40}(আয়|ইনকাম|উপার্জন)|(প্রতিদিন|দৈনিক).{0,25}(আয় কর|ইনকাম|উপার্জন)/, /\b(kumita|kikita|kita)\b.{0,40}\b(araw-?araw|kada araw|bawat araw|nasa bahay|sa bahay)\b|\b(araw-?araw|kada araw)\b.{0,20}\b(kikita|kumita)\b/] },
+
+    // A debt you do not know about, with court or police
+    { id: "debt-threat", weight: 4, advice: "gov",
+      reason: "يطالبك بدين ويهدد بالمحكمة أو الشرطة لتدفع فورًا — اسأل الجهة نفسها عبر رقمها الرسمي قبل أي دفع",
+      re: [/(مدين|مديونيه|المديونيه|ديون|متاخرات|مستحقات متاخره|دين) .{0,90}(الادعاء|للادعاء|المحكمه|للمحكمه|محكمه|للقضاء|اجراء قانوني|اجراءات قانونيه|الاجراءات القانونيه|امر قبض|للتنفيذ|منع سفر|منعك من السفر)/,
+           /\b(you owe|outstanding (debt|balance|amount)|unpaid (debt|balance|loan)|final notice|collections? agency|debt collect\w+)\b.{0,110}\b(legal action|court|arrest(ed)?|sue|warrant|police|lawsuit|travel ban)\b/,
+           /(قرض|واجب الادا|بقایا).{0,80}(قانونی کارروائی|عدالت|گرفتار)/, /(बकाया|कर्ज|लोन).{0,80}(कानूनी कार्रवाई|कोर्ट|गिरफ्तार)/, /(বকেয়া|ঋণ|লোন).{0,80}(আইনি ব্যবস্থা|আদালত|গ্রেপ্তার|গ্রেফতার)/, /\b(utang|balanse)\b.{0,80}\b(kakasuhan|korte|huhulihin|legal action|demanda)\b/] },
+
+    // "Your address is wrong, fill it in": the page then asks for a card
+    { id: "parcel-address", weight: 3, advice: "parcel",
+      reason: "يقول إن عنوانك خاطئ أو ناقص ويطلب إكماله — افتح تطبيق شركة الشحن بنفسك وتحقق من رقم الشحنة، لا من الرسالة",
+      re: [/\b(address|zip ?code|post ?code|postal code|house number|street number)\b.{0,50}\b(incorrect|wrong|incomplete|missing|unclear|invalid|not clear|does(n't| not) match|error)\b.{0,140}(https?:|\bfill\b|\bupdate\b|\bconfirm\b|\bcorrect it\b|\bonline\b|\blink\b|\bclick\b|\breply\b)/,
+           /\b(incorrect|wrong|incomplete|missing|unclear|invalid|no) (delivery |shipping |house |street )?(address|zip ?code|number|information|details)\b.{0,140}(https?:|\bfill\b|\bupdate\b|\bconfirm\b|\bonline\b|\blink\b|\bclick\b)/,
+           /(عنوانك|العنوان|عنوان التوصيل) .{0,12}(خطا|خاطي|ناقص|غير مكتمل|غير صحيح|غير واضح).{0,120}(http|رابط|حدث|تحديث|اكمل|ادخل|اضغط)/,
+           /(پتہ|ایڈریس).{0,30}(غلط|نامکمل).{0,100}(لنک|http|اپ ?ڈیٹ|درج)/, /(पता|एड्रेस).{0,30}(गलत|अधूरा|अधूरी).{0,100}(लिंक|http|अपडेट|भरें)/, /(ঠিকানা).{0,30}(ভুল|অসম্পূর্ণ).{0,100}(লিংক|http|আপডেট)/, /\b(address)\b.{0,30}\b(mali|kulang|hindi tama)\b.{0,100}(\blink\b|http|\bi-?update\b|\bbayaran\b)/] },
+
+    // A parcel that is only delivered after a "small fee"
+    { id: "parcel-fee", weight: 3, advice: "parcel",
+      reason: "يطلب رسومًا لتوصيل شحنة — ادفع فقط من تطبيق شركة الشحن أو موقعها الذي تكتبه بنفسك، لا من رابط الرسالة",
+      re: [/\b(parcel|package|shipment|delivery|item)\b.{0,90}\b(unpaid|outstanding|pending|shipping|small|redelivery|release|handling) (fee|charge|payment|postage|duty)s?\b|\b(pay|fee of|charge of|settle)\b.{0,40}\b(parcel|package|shipment|redelivery)\b/] },
+
+    // Tax or government money waiting for you behind a link
+    { id: "tax-refund", weight: 3, advice: "gov",
+      reason: "يعد باسترداد ضريبة أو مبلغ حكومي — ادخل موقع الجهة الرسمي بنفسك وتأكد، ولا تستخدم رابط الرسالة",
+      re: [/\b(tax|gst|vat|irs|hmrc|ato|council tax|income tax|stimulus|vehicle tax)\b.{0,60}\b(refund|rebate|remittance|return|repayment)\b|\b(refund|rebate|repayment)\b.{0,40}\b(tax|irs|hmrc|revenue)\b/,
+           /\beligible (to|for)\b.{0,40}\b(refund|rebate|grant|payment|compensation|relief)\b.{0,90}(https?:|www\.|\bclick\b|\blink\b|\bapply\b|\bcall\b)/,
+           /(استرداد|استرجاع) .{0,12}(ضريبه|الضريبه|ضريبي)/] },
+
+    // "Here is the login and password of an account full of USDT": you are meant to log in and pay a "fee" to withdraw
+    { id: "wallet-bait", weight: 5, advice: "wallet",
+      reason: "يعطيك حسابًا جاهزًا فيه عملات رقمية وكلمة مروره — طُعم معروف: تدخل الموقع فيطلب منك «رسومًا» للسحب ولا يوجد أي رصيد",
+      re: [/(password|passcode|pass ?word|كلمه المرور|الرقم السري) ?[:،,]? ?.{0,90}\b(usdt|btc|eth|bitcoin)\b|\b(usdt|btc|eth|bitcoin|usdtrust)\b.{0,140}(password|passcode|login (with|details)|كلمه المرور|رصيد)/] },
+
+    // A visa that nobody can guarantee
+    { id: "visa-offer", weight: 3, advice: "fee",
+      reason: "يعد بتأشيرة مضمونة أو بلا شروط — لا أحد يستطيع ضمان تأشيرة، والسفارات لا تبيعها عبر الرسائل",
+      re: [/(فيزا|تاشيره|فيز|تاشيرات) .{0,40}(مضمونه|مضمون|بدون شروط|بلا شروط|بدون مقابله|100 ?%)/, /(نضمن|ضمان) .{0,15}(الفيزا|فيزا|التاشيره|تاشيره)/,
+           /\bguaranteed\b.{0,30}\bvisa\b|\bvisa\b.{0,30}\b(guaranteed|without (ielts|interview|documents)|no (ielts|interview))\b/,
+           /(ویزا|ویزہ).{0,30}(گارنٹی|بغیر انٹرویو|100 ?%)|گارنٹی.{0,20}ویزا/, /वीजा.{0,30}(गारंटी|बिना इंटरव्यू|100 ?%)|गारंटी.{0,20}वीजा/, /ভিসা.{0,30}(গ্যারান্টি|নিশ্চিত|100 ?%)|(গ্যারান্টি|নিশ্চিত).{0,20}ভিসা/, /\b(garantisado|siguradong?)\b.{0,20}\bvisa\b|\bvisa\b.{0,20}\bgarantisado\b/] },
+
     { id: "generic-greeting", weight: 1, advice: "general",
       reason: "تحية عامة بلا اسمك — الجهات الحقيقية تعرف اسمك",
-      re: [/(عزيزي|عزيزتي) (العميل|العميله|المشترك|المستخدم)/, /عميلنا العزيز/, /dear (customer|user|client|member|sir\/madam)/] }
+      re: [/(عزيزي|عزيزتي) (العميل|العميله|المشترك|المستخدم)/, /عميلنا العزيز/, /dear (customer|user|client|member|sir\/madam)/, /(محترم|معزز) (صارف|کسٹمر|گاہک)/, /प्रिय (ग्राहक|उपभोक्ता|यूजर)/, /প্রিয় (গ্রাহক|ব্যবহারকারী)/, /\bmahal na (customer|kliyente|suki)\b/] }
   ];
+
+  // ------------------------------------------------------------------
+  // The same signs in Urdu, Hindi, Bengali and Filipino, and wordings missed in Arabic and English.
+  // Each list is added to the rule with that id, so the reason and the advice stay the same.
+  // \b does not work outside Latin letters; "(?:(?!نہ |مت ).)" means "with no 'not' in between".
+  // ------------------------------------------------------------------
+  /** @type {Record<string, RegExp[]>} */
+  var MORE = {
+    "code-by-mistake": [
+      /غلطی سے.{0,40}(کوڈ|او ?ٹی ?پی)|(کوڈ|او ?ٹی ?پی).{0,40}غلطی سے/,
+      /(गलती|भूल) से.{0,40}(कोड|ओ ?टी ?पी|otp)|(कोड|ओ ?टी ?पी|otp).{0,40}(गलती|भूल) से/,
+      /(ভুল করে|ভুলে|ভুলবশত).{0,40}(কোড|ওটিপি|otp)|(কোড|ওটিপি|otp).{0,40}(ভুল করে|ভুলে|ভুলবশত)/,
+      /\b(nagkamali|namali|mali|maling)\b.{0,50}\b(code|otp)\b|\b(code|otp)\b.{0,50}\b(nagkamali|namali|maling)\b/,
+      /(6|ست|سته) ?(ارقام|خانات).{0,40}(بالخطا|غلط|بالغلط)|(بالخطا|غلط|بالغلط).{0,40}(6|ست|سته) ?(ارقام|خانات)/],
+    "otp": [
+      /(او ?ٹی ?پی|کوڈ|پاس ?ورڈ|پن کوڈ|پن نمبر|خفیہ نمبر)(?:(?!نہ |مت ).){0,40}(بتائیں|بتائیے|بتا دیں|بتا دو|بتاؤ|بھیجیں|بھیجیے|بھیج دیں|بھیج دو|بھیجو|شیئر کریں|شیئر کر دیں|شیئر کرو|فراہم کریں|درج کریں|دے دیں|دے دو)/,
+      /(ओ ?टी ?पी|कोड|पासवर्ड|पिन नंबर|यूपीआई पिन|सीवीवी)(?:(?!न |ना |मत |नहीं ).){0,40}(बताएं|बताइए|बताइये|बताओ|बता दो|बता दें|बता दीजिए|भेजें|भेजिए|भेजो|भेज दो|भेज दें|भेज दीजिए|शेयर करें|शेयर करो|शेयर कर दें|साझा करें|दर्ज करें|दे दो|दे दीजिए)/,
+      /(ওটিপি|কোড|পাসওয়ার্ড|পিন নম্বর|পিন নাম্বার|পিন)(?:(?! না).){0,35}(বলুন|বলেন|বলো|পাঠান|পাঠাও|পাঠিয়ে দিন|পাঠিয়ে দাও|শেয়ার করুন|শেয়ার করো|জানান|জানাও|দিয়ে দিন|[^\d ] দিন(?!ের|ে| পর| বৈধ))/,
+      /\b(ibigay|ibigay mo|ipadala|isend|i-send|pakibigay|pakisend|pakisabi|sabihin|ibahagi|ishare|i-share|ilagay|bigay)\b.{0,30}\b(otp|code|pin|mpin|password)\b/,
+      /(ارسل|ارسلي|ارسله|ترسل|ترسله|اكد|اكدت|اعطني|عطني|اعطنا|زودنا).{0,30}(الارقام السته|الست ارقام|(6|ست|سته) ?(ارقام|خانات))/,
+      /(الارقام السته|الست ارقام|(6|ست|سته) ?(ارقام|خانات)).{0,40}(ارسل|ارسله|ارسلها|ترسله|ترسلها|عطني|اعطني)/,
+      /\b(reply|send|share|give|tell|text|forward|confirm)\b.{0,25}\b(6|six|4|four)[- ]?digits?\b|\b(6|six)[- ]digits? (code|number).{0,30}\b(reply|send|share|give|tell|forward)\b/],
+    "card": [
+      /کارڈ (نمبر|کا نمبر|کی تفصیلات|کی معلومات|کے پیچھے)|سی وی وی/,
+      /कार्ड (नंबर|का नंबर|की जानकारी|की डिटेल|डिटेल|के पीछे)|सीवीवी/,
+      /কার্ড নম্বর|কার্ড নাম্বার|কার্ডের (তথ্য|পেছনে|পিছনে|নম্বর|নাম্বার)|সিভিভি/,
+      /\b(numero|number|numbers)\b.{0,15}\b(sa likod ng|ng) (iyong )?(card|atm)|likod ng (iyong )?(card|atm)/],
+    "suspended": [
+      /آپ (کا|کی|کے).{0,30}(اکاؤنٹ|کھاتہ|کارڈ|سم|والیٹ|واٹس ?ایپ|ایزی ?پیسہ|جاز ?کیش).{0,30}(بند|بلاک|معطل|منجمد)/,
+      /आपक(ा|ी|े).{0,30}(खाता|खाते|अकाउंट|कार्ड|सिम|एटीएम|वॉलेट|व्हाट्सएप|नंबर).{0,30}(बंद|ब्लॉक|निलंबित|फ्रीज|सस्पेंड)|(खाता|अकाउंट|सिम|कार्ड) (बंद|ब्लॉक) (हो जाए|कर दिया जाए|होने वाल)/,
+      /আপনার.{0,30}(অ্যাকাউন্ট|একাউন্ট|কার্ড|সিম|বিকাশ|নগদ|রকেট|হোয়াটসঅ্যাপ).{0,30}(বন্ধ|ব্লক|স্থগিত|লক)/,
+      /\b(account|card|gcash|maya|sim|atm)\b.{0,25}\b(ma-?block|na-?block|mabablock|ma-?lock|na-?lock|masususpinde|nasuspinde|na-?suspend|ma-?suspend|isasara|ma-?deactivate|made-?deactivate)\b|\b(na-?block|ma-?block|na-?lock|na-?suspend|isasara) (na )?(po )?ang .{0,20}\b(account|card|gcash|maya|sim|atm)\b/],
+    "update-data": [
+      /(کے وائی سی|kyc|بائیو ?میٹرک).{0,40}(اپ ?ڈیٹ|تصدیق|مکمل|ختم)|(تفصیلات|معلومات|اکاؤنٹ) (کی )?(اپ ?ڈیٹ|تصدیق) (کریں|کرائیں|کروائیں)/,
+      /(केवाईसी|के वाई सी|kyc|पैन कार्ड|पैन|आधार).{0,40}(अपडेट|अधूर|लिंक करें|सत्यापि|सत्यापन|एक्सपायर|समाप्त)/,
+      /(কেওয়াইসি|kyc|এনআইডি|তথ্য).{0,30}(আপডেট|হালনাগাদ|যাচাই) (কর|না কর)/,
+      /\b(i-?update|i-?verify|paki-?update|paki-?verify)\b.{0,25}\b(account|kyc|impormasyon|detalye|gcash|details)\b/,
+      /\bkyc\b.{0,30}(expired|incomplete|pending|update)|update (your )?(kyc|pan)\b/],
+    "urgency": [
+      /(فوری طور|آج ہی|24 گھنٹ|ورنہ )/, /(तुरंत|आज ही|24 घंटे|वरना |नहीं तो )/, /(এখনই|আজই|24 ঘণ্টা|24 ঘন্টা|না হলে|নইলে|অন্যথায়)/, /\b(ngayon na|agad-?agad|sa loob ng 24|kung hindi ay|ngayon din)\b/],
+    "parcel": [/پارسل/, /पार्सल/, /পার্সেল/, /\b(padala|parcel) mo\b/],
+    "customs-hold": [
+      /(پارسل|گفٹ|تحفہ|سامان).{0,40}کسٹم|کسٹم.{0,40}(پارسل|گفٹ|تحفہ)/, /(पार्सल|गिफ्ट|तोहफा|उपहार|सामान).{0,40}कस्टम|कस्टम.{0,40}(पार्सल|गिफ्ट)/,
+      /(পার্সেল|গিফট|উপহার).{0,40}কাস্টম|কাস্টম.{0,40}(পার্সেল|গিফট|উপহার)/, /\b(regalo|padala|kahon|parcel (mo|niyo|ninyo))\b.{0,40}\bcustoms\b|\b(naka-?hold|naipit|na-?hold)\b.{0,40}\bcustoms\b/,
+      /(هديه|هديتك|هديتج|هدايا|صندوق|ذهب|الطرد).{0,60}(الجمارك|جمارك|الجمرك).{0,40}(تدفع|ادفع|دفع|تطلب|تبي|يطلبون|رسوم)|(هديه|هديتك|هدايا|صندوق|ذهب).{0,60}(تدفع|تدفعين|تدفعي|ادفعي|ادفع|دفع).{0,20}(الجمارك|جمارك|الجمرك)/,
+      /\b(gift|gifts|gold|jewel\w*|box)\b.{0,80}\bcustoms\b.{0,60}\b(pay|fee|charge|release|clear)|\b(gift|gold|box)\b.{0,80}\bpay\b.{0,25}\bcustoms\b/],
+    "prize": [
+      /(مبارک ہو|آپ نے|آپ کا نمبر|آپ کو).{0,60}(جیت|انعام|لاٹری|قرعہ|لکی ڈرا)/, /(बधाई|मुबारक|आपने|आपका नंबर|आपको).{0,60}(जीत|इनाम|लॉटरी|लकी ड्रॉ|लकी ड्रा|केबीसी)/,
+      /(অভিনন্দন|আপনি|আপনার নম্বর|আপনার নাম্বার).{0,60}(লটারি|জিতেছেন|পুরস্কার|লাকি ড্র|বিজয়ী)/, /\bnanalo (ka|po kayo|kayo) (ng|sa|po)\b|\bnapili ang (iyong )?(number|numero)|\b(makuha|kunin|i-?claim) (ang )?(iyong )?premyo\b/],
+    "fine": [
+      /(جرمانہ|گرفتاری|گرفتار|وارنٹ|مقدمہ|ایف آئی آر|چالان)/, /(गिरफ्तार|वारंट|जुर्माना|चालान|एफआईआर|मुकदमा)/, /(মামলা|জরিমানা|গ্রেপ্তার|গ্রেফতার|ওয়ারেন্ট)/, /\b(warrant|multa|huhulihin|makukulong|aarestuhin|kasong|demanda)\b/],
+    "official-video-call": [
+      /(ویڈیو کال).{0,60}(پولیس|افسر|تفتیش|ایف آئی اے|عدالت)|(پولیس|افسر|ایف آئی اے|عدالت).{0,60}ویڈیو کال/, /(वीडियो कॉल).{0,60}(पुलिस|सीबीआई|अधिकारी|जांच|कोर्ट)|(पुलिस|सीबीआई|अधिकारी|कोर्ट).{0,60}वीडियो कॉल|डिजिटल अरेस्ट/,
+      /ভিডিও কল.{0,60}(পুলিশ|অফিসার|তদন্ত|আদালত)|(পুলিশ|অফিসার|তদন্ত|আদালত).{0,60}ভিডিও কল/, /\b(nbi|pulis|pnp|imbestigador)\b.{0,60}\bvideo ?call\b|\bvideo ?call\b.{0,60}\b(nbi|pulis|pnp)\b|digital arrest/,
+      /(الشرطه|شرطه|المقدم|الرايد|النقيب|الملازم|الضابط|ضابط|المحقق|التحقيقات|المباحث|النيابه).{0,80}(افتح|شغل|افتحي|شغلي|خل) .{0,8}(الكاميرا|الكامره|كاميرا|كاميرتك)|(افتح|شغل|افتحي|شغلي) .{0,8}(الكاميرا|الكامره|كاميرتك).{0,80}(الشرطه|شرطه|الضابط|التحقيقات|هويتك)/,
+      /\b(officer|police|cyber ?crime|investigator|detective|customs|court)\b.{0,90}\b(turn on|open|switch on|keep) (your |the )?camera\b|\b(turn on|open|switch on) your camera\b.{0,90}\b(officer|police|identity|investigation)\b/],
+    "invest": [
+      /(پیسہ|پیسے|رقم|سرمایہ).{0,20}(ڈبل|دگن|دوگن|دو گنا)|(گارنٹی|یقینی|ضمانت).{0,20}منافع|منافع.{0,15}(گارنٹی|یقینی)/, /(पैसा|पैसे|रकम|निवेश).{0,20}(दोगुना|दुगना|दुगुना|डबल)|गारंटी.{0,20}(मुनाफा|रिटर्न|लाभ)|(मुनाफा|रिटर्न).{0,15}गारंटी/,
+      /(টাকা|বিনিয়োগ).{0,20}(দ্বিগুণ|ডাবল)|(নিশ্চিত|গ্যারান্টি).{0,15}(লাভ|মুনাফা)/, /\b(dodoble|dodoblehin|doblehin|madodoble|doble)\b.{0,20}\b(pera|puhunan|investment|kita)\b|\b(garantisado|garantisadong|siguradong|sigurado)\b.{0,15}\b(kita|tubo)\b|\b(kita|tubo) .{0,10}garantisado/],
+    "new-number": [
+      /(میرا|یہ) نیا (موبائل )?نمبر|میرا نمبر (بدل|تبدیل)/, /(मेरा|यह|ये) नया (मोबाइल )?नंबर|मेरा नंबर बदल/, /(আমার|এটা|এটি) নতুন (নম্বর|নাম্বার)|(নম্বর|নাম্বার) বদলে/, /\bbago(ng)? (kong |ko na |ko )?(number|numero)\b|\bnagpalit ako ng (number|numero|sim)\b/,
+      /my (phone|mobile) (died|is dead|fell|is lost|broke).{0,60}(this number|new number|text me|message me here)/],
+    "money": [
+      /(\d|ہزار|لاکھ|پیسے|روپے).{0,20}(بھیج دو|بھیج دیں|بھیج دینا|بھیجو|بھیجیں|ٹرانسفر کر(یں|و|دو| دو| دیں)|ادھار (دو|دے|دیں))(?![ء-يںڑ])/, /(\d|हजार|लाख|रुपये|रुपए|पैसे).{0,20}(भेज दो|भेज दें|भेज दीजिए|भेज देना|भेजो|भेजें|ट्रांसफर कर (दो|दें)|ट्रांसफर करो|उधार (दो|दे))/,
+      /(\d|হাজার|টাকা).{0,20}(পাঠাও|পাঠান|পাঠিয়ে দাও|পাঠিয়ে দিন|ধার (দাও|দিন|দাও))/, /\b(padalhan|pahiram|pautang|pautangin|mag-?send ka|magpadala ka|pa-?gcash)\b.{0,30}(\d{3,}|\bpera\b|\bgcash\b)/,
+      /(تسلفني|تسلفيني|سلفني|سلفيني|تقرضني|حول لي|حولي لي|تحول لي).{0,15}\d+|\b(lend|loan) me\b.{0,20}\d+/],
+    "emergency-relative": [
+      /(محفظتي|شنطتي|جوازي|فلوسي|بطاقتي).{0,40}(تسلفني|تسلفيني|سلفني|تقرضني|حول لي|حولي لي|تحول لي|ترسل لي|ارسل لي)|(ضاعت|انسرقت|انسرق|سرقت|سرقوا) .{0,12}(محفظتي|شنطتي|فلوسي).{0,60}(تسلفني|سلفني|حول|تحول|ارسل|محتاج)/,
+      /\b(lost|stole|stolen|robbed)\b.{0,40}\b(wallet|purse|bag|passport|cards?)\b.{0,60}\b(lend|borrow|send me|transfer|wire)\b|\b(wallet|purse|bag|passport)\b.{0,25}\b(lost|stolen|robbed)\b.{0,60}\b(lend|borrow|send me|transfer|wire)\b/],
+    "loan": [
+      /(قرض|قرضہ|قرضے|لون).{0,30}(منظور|فوری|بغیر (ضمانت|گارنٹی))/, /(लोन|ऋण|कर्ज).{0,30}(मंजूर|अप्रूव|स्वीकृत|तुरंत|बिना (गारंटी|दस्तावेज|कागज))/, /(লোন|ঋণ).{0,30}(অনুমোদ|তাৎক্ষণিক|জামানত ছাড়া|মঞ্জুর)/,
+      /\b(aprubado|approved)\b.{0,15}\bloan\b|\bloan\b.{0,20}\b(aprubado|approved na)\b|\bpautang\b.{0,30}\b(mabilis|walang (collateral|kolateral|requirements))\b/, /your loan (of .{0,25})?(is|has been) approved/],
+    "upfront-fee": [
+      /(پروسیسنگ|پراسیسنگ|رجسٹریشن|ایڈوانس) فیس|پہلے.{0,30}(فیس|روپے|پیسے).{0,20}(جمع|ادا|بھیج)/, /(प्रोसेसिंग|रजिस्ट्रेशन|पंजीकरण|एडवांस) (फीस|शुल्क)|पहले.{0,30}(फीस|शुल्क|रुपये|रुपए).{0,20}(जमा|भेज|भरें|अदा)/,
+      /(প্রসেসিং|রেজিস্ট্রেশন|নিবন্ধন|অগ্রিম) ফি|(আগে|প্রথমে).{0,30}(ফি|টাকা).{0,20}(জমা|পাঠান|পরিশোধ)/, /\b(bayaran|magbayad|bayad)\b.{0,15}\bmuna\b.{0,30}\b(fee|\d{3,})|\bprocessing fee na \d/,
+      /\b(pay|send|transfer)\b.{0,30}\b(insurance|tax|fee|deposit)\b.{0,15}\b(first|upfront|in advance)\b|\b(pay|send|transfer)\b.{0,30}\b(insurance|tax)\b.{0,20}\bto (receive|get|release|claim)\b/,
+      /(ادفع|حول|سدد).{0,30}(تامين|التامين|ضريبه|رسوم).{0,25}(تستلم|لتستلم|لاستلام|عشان تستلم|قبل)/],
+    "job": [/(نوکری|ملازمت).{0,30}(گھر بیٹھے|آن لائن|بغیر تجربہ)/, /(नौकरी|जॉब|काम).{0,30}(घर बैठे|ऑनलाइन|बिना अनुभव)/, /(চাকরি|কাজ).{0,30}(ঘরে বসে|অনলাইন|অভিজ্ঞতা ছাড়া)/, /\b(trabaho|raket|sideline)\b.{0,40}\b(online|sa bahay|walang experience)\b/],
+    "chat-redirect": [
+      /(واٹس ?ایپ|ٹیلی ?گرام) (پر|پہ) (رابطہ|میسج|پیغام|جوائن)/, /(व्हाट्सएप|व्हाट्सऐप|वॉट्सऐप|वाट्सएप|टेलीग्राम|whatsapp|telegram) (पर|में) (संपर्क|मैसेज|मेसेज|जुड़|ज्वाइन)/,
+      /(হোয়াটসঅ্যাপে|হোয়াটসঅ্যাপ|হোয়াটসএপে|টেলিগ্রামে|whatsapp এ|whatsapp-এ) (যোগাযোগ|মেসেজ|যোগ)/, /\b(mag-?message|mag-?chat|mag-?pm|i-?message|kontakin|makipag-?ugnayan|sumali)\b.{0,20}\b(whatsapp|telegram|viber)\b/],
+    "subsidy": [/(بینظیر|بے نظیر|احساس پروگرام|bisp|8171).{0,60}(روپے|رقم|امداد|رابطہ|کال)/, /(पीएम|प्रधानमंत्री|सरकारी) .{0,30}(योजना|सब्सिडी).{0,60}(लिंक|क्लिक|कॉल|रुपये)/, /\b(ayuda|dswd|4ps)\b.{0,60}\b(link|i-?click|claim|makuha|mag-?register)\b/, /(সরকারি|প্রধানমন্ত্রীর?) .{0,30}(অনুদান|ভাতা).{0,60}(লিংক|ক্লিক|কল|টাকা)/],
+    "utility": [/بجلی.{0,40}(کاٹ دی|کٹ جائے|منقطع)/, /बिजली.{0,40}(काट दी|काट दिया|कट जाए|कनेक्शन काट)/, /বিদ্যুৎ.{0,40}(বিচ্ছিন্ন|কেটে দেওয়া)/, /\b(puputulin|mapuputol|maputulan)\b.{0,30}\b(kuryente|tubig|linya|internet)\b/],
+    "inheritance": [
+      /(جندي|ضابط|طبيب|جنرال|عسكري).{0,50}(سوريا|اليمن|افغانستان|العراق|الامم المتحده|الجيش الامريكي|امريكي).{0,90}(صندوق|اموال|دولار|دولارات|ذهب)/,
+      /(ارمله|زوجه وزير|زوجه رييس|ابنه وزير|ابن وزير|محامي المرحوم).{0,90}(مليون|ملايين|حسابك)|(مليون|ملايين).{0,50}(الي حسابك|لحسابك|في حسابك|تاخذ|وخذ|وتاخذ|لك نسبه)/,
+      /\b(us army|army (doctor|nurse|general|officer)|soldier in|military (doctor|base)|peacekeep\w*|widow|late husband)\b.{0,110}\b(box|million|gold|funds|consignment|trunk)\b/,
+      /\bmillion\b.{0,70}\b(help me (move|transfer|receive)|you (will |can )?(keep|get|take) \d+|into your account)\b/],
+    "callback": [
+      /(خصم|تجديد|اشتراكك|الاشتراك|اشتراك).{0,70}(للالغاء|لالغاء|لايقاف|اذا لم تطلب|لم تقم).{0,25}(اتصل|كلمنا|تواصل)|(خصم|تجديد|اشتراكك).{0,60}(اتصل|كلمنا).{0,30}\d{5,}.{0,15}(للالغاء|لالغاء|لايقاف)/,
+      /\b(subscription|renewed|renewal|auto-?renew|membership|charged)\b.{0,90}\b(to cancel|cancel it|cancel now|if you did(n'?t| not)|not you\?)\b.{0,30}\bcall\b/],
+    "deposit-first": [
+      /(ايفون|جالكسي|سامسونج|بلايستيشن|بلايستيشن|ماك ?بوك|ايباد|ps ?[56]|iphone).{0,60}(عربون|العربون|مقدم)|(حول|ارسل|ادفع) (لي )?(العربون|عربون) .{0,10}(الحين|الان|اليوم|و)/,
+      /\b(iphone|ps ?[56]|playstation|macbook|ipad|samsung|galaxy|laptop)\b.{0,70}\b(pay|send|transfer|small|only|need) .{0,12}deposit\b/],
+    "device-link": [
+      /(امسح|امسحي|مسح|بمسح).{0,20}(رمز|الرمز|كود|الكود|الباركود|باركود|qr).{0,70}(حساب|تفعيل|توثيق|تاكيد) .{0,12}(واتساب|الواتساب|تيليجرام|واتس)/,
+      /\bscan\b.{0,25}\b(qr|code|barcode)\b.{0,60}\b(your )?(whatsapp|telegram)\b.{0,20}\b(account|active|verif\w+|expir\w+|banned)\b/,
+      /(स्कैन|scan).{0,40}(व्हाट्सएप|whatsapp).{0,20}(अकाउंट|खाता|वेरिफाई)/, /(اسکین).{0,40}(واٹس ?ایپ).{0,20}(اکاؤنٹ|تصدیق)|(واٹس ?ایپ) (اکاؤنٹ).{0,40}اسکین/, /(স্ক্যান).{0,40}(হোয়াটসঅ্যাপ)|(হোয়াটসঅ্যাপ) অ্যাকাউন্ট.{0,40}স্ক্যান/, /\bi-?scan\b.{0,30}\b(qr|code)\b.{0,50}\bwhatsapp\b/],
+    "photo-bait": [
+      /(رساله|رسالة) صوتيه.{0,60}(بنك|البنك|المصرف|https?:|اضغط|استمع)/, /\bvoice ?(mail|message)\b.{0,60}(\bbank\b|https?:|\bclick\b)/]
+  };
+  // ------------------------------------------------------------------
+  // Wordings learned from public collections of real scam texts (see docs/measuring.md): English as it is
+  // written in South Asia and the Gulf, Urdu and Hindi typed in Latin letters, Filipino mixed with English.
+  // ------------------------------------------------------------------
+  /** @type {Record<string, RegExp[]>} */
+  var REAL = {
+    "points-expiry": [/\b(reward |card |bonus |loyalty )?points?\b.{0,60}\b(expir\w*|convert|redeem|encash|cash)\b.{0,90}(https?:|www\.|\bclick\b|\blink\b|\bcall\b|\btoday\b)/],
+    "login-alert": [/\b(new|unknown|unrecogni[sz]ed|unusual|suspicious) (device|payee|log-?in|sign-?in|sign in|activity|transaction)\b.{0,130}(https?:|\bvisit\b|\bclick\b|\bverify\b|\bconfirm\b)/, /\b(placed|put) (a |an )?(temporary )?(hold|restriction|limit)s? on\b/],
+    "tx-confirm": [/\b(if (this|it|that) (was|is) ?(n[o']t|not) (you|done by you)|if you did ?(n[o']t|not) (make|request|authori[sz]e|recogni[sz]e|attempt|set)|was(n't| not) you|not you)\b.{0,60}(https?:|\bvisit\b|\bclick\b|\blink\b|\bcancel (at|via|here)\b)/],
+    "otp": [
+      /\b(code|otp|pin|mpin|password)\b(?:(?! na | mat | nahi | not ).){0,60}\b(bata ?dein|bata ?den|bata ?do|batayen|batao|bhejein|bhejen|bhejo|bhej ?dein|bhej ?do|forward karein|reply karein|share karein|share karo)\b/],
+    "code-by-mistake": [/\b(code|otp|digits)\b.{0,60}\b(by mistake|galti se)\b|\bgalti se\b.{0,40}\b(code|otp)\b/],
+    "suspended": [
+      /(تم|سيتم|سوف يتم|قم ب|لقد تم) ?(تم )?(حظر|ايقاف|اغلاق|تعليق|تجميد|الغاء) .{0,12}(بطاقه|بطاقات|الصراف|الصرافات|صراف|الصرافه|حسابك|الحساب البنكي)/,
+      /\b(your|ur)\b.{0,45}\b(will be|has been|have been|is|was|be|been|gets?|today) (temporarily |permanently |now |today )?(block(ed)?|suspend(ed)?|lock(ed)?|disabled|deactivated?|restricted|terminated|limited|frozen|closed)\b/,
+      /\bwe (will|have|are going to) (temporarily )?(suspend(ed)?|block(ed)?|lock(ed)?|restrict(ed)?|clos(e|ed)|limit(ed)?|disabled?) (your|the|ur)\b/,
+      /\b(a\/c|account|card|net ?banking|sim|wallet|upi)\b.{0,25}\b(will be|has been|is|be|get) (block(ed)?|suspend(ed)?|hold|deactivated?|disabled|clos(e|ed))\b/,
+      /\b(avoid|prevent) .{0,30}\b(suspension|block(ing|ed|age)?|deactivation|disconnection|account (closure|suspension)|termination)\b/,
+      /\b(aap|ap|apka|aapka|apki|aapki|your)\b.{0,40}\b(account|sim|card|number|jazz ?cash|easy ?paisa|wallet)\b.{0,30}\b(band|block)\b.{0,14}\b(ho|kar|hua|kiya|jaye|jaega|jayega)\b/, /\bna-?freeze\b/],
+    "update-data": [
+      /\b(kyc|e-?kyc|pan( ?card)?|aadha?a?r|documents?)\b.{0,35}\b(pending|expired?|suspend(ed)?|block(ed)?|hold|incomplete|not updated?|submit|verif\w+)\b|\b(update|submit|link|verify|complete)\b.{0,20}\b(kyc|pan( ?card| number)?|aadha?a?r)\b/,
+      /\b(update|verify|confirm|validate|restore|re-?activate|unlock|review|authenticate)\b.{0,18}\b(your|ur|the)\b.{0,18}\b(account|a\/c|identity|information|details|profile|billing|payment|wallet|records?|card|membership|bank)\b.{0,90}(https?:|www\.|\blink\b|\bclick\b|\bcall\b|\bvisit\b)/,
+      /(https?:|www\.|\bclick\b|\bvisit\b|\blog ?in\b).{0,70}\b(update|verify|confirm|validate|restore|re-?activate|unlock)\b.{0,12}\b(your|ur|the)\b.{0,18}\b(account|a\/c|identity|information|details|profile|billing|payment|wallet|card|membership|bank)\b/,
+      /\b(tasdeeq|biometric|bvs)\b.{0,60}\b(karwa\w*|krwa\w*|krain|karen|karein|baki|website|link)\b/,
+      /(تحديث|لتحديث|للتحديث|تنشيط|لتنشيط|تفعيل) .{0,20}(بطاقه|بطاقتك|البطاقه|الصراف|حسابك|الحساب).{0,60}(اتصل|فاتصل|الرقم|رابط|http)/],
+    "callback": [
+      /(حظر|اغلاق|ايقاف|تعليق|لا تملك التحديث).{0,120}(اتصل|فاتصل|الاتصال|اتصأل|اتصال).{0,15}(هذا الرقم|بهذا|هذه الرقم|هذا رقم|الرقم|بنا|هنا|الان|\d{7,})/,
+      /(تحديث|بطاقه|الصراف).{0,30}(اتصل|فاتصل) ?ب?(هذا الرقم|هذا رقم|بهذا الرقم)/],
+    "prize": [
+      /\b(you|u|your|ur|number|mobile|sim|no)\b.{0,30}\b(won|winner|win(s)?|been selected|selected for)\b.{0,70}(\d{3,}|\bprize|\bcrore|\blakh|\bcash|\bcar\b|\bclaim|\breward|\bgift|\bvoucher)/,
+      /\b(claim|collect|receive|get) (your|ur|the)\b.{0,25}\b(prize|reward|bonus|winnings?|gift|voucher|cash|free)\b|\b(1st|first|2nd|grand) prize\b.{0,40}\d/,
+      /\b(congratulations|congrats)\b.{0,80}(\d[\d,]{3,12}|\bprize|\bpremyo|\bcrore|\blakh|\bvoucher|\breward|\bgift|\blucky)/,
+      /\b(inaam|inam|lottery|lotery|lucky draw|qurand\w+|jeeto|jeto pakistan|kbc|crorepati|jeeta|jeeti|jeete)\b.{0,120}\b(lakh|lac|cash|bike|rabta|call|whatsapp|claim|hasil|wasool|nikla|nekla|gaadi|car)\b/,
+      /\b(nag-?claim ka|pinili|napili|napiling|nanalo|panalo ka|manalo)\b.{0,80}(₱|\bphp\b|\bpremyo\b|\braffle\b|\bpcso\b|\bcash\b|\d[\d,]{3,12})|\bcash prize ka\b/,
+      /(ईनाम|इनाम|लॉटरी).{0,40}(लाख|गाड़ी|गाड़ी|कॉल|call|व्हाट्सएप)/, /(حصلت|حصلتم|كسبت|ربحت) .{0,10}(علي )?(جايزه|مبلغ) .{0,40}(\d{3,}|الف|ريال|سوق|ماركت|سحب)/],
+    "subsidy": [/\b(bisp|benazir|benazeer|benazer|ehsaas|ahsas|ehsas|hasas|8171|kafalat|rashan)\b.{0,140}\b(raqam|rs|call|rabta|cnic|hasil|register|rajistar|send|rupay|rupee|rupees|fund|whatsapp|imdad|emdad)\b/,
+      /(प्रधान ?मंत्री|पीएम|pm|जनधन).{0,40}(योजना|लोन).{0,60}(आधार|ब्याज|call|कॉल|लिंक)/],
+    "loan": [
+      /\b(loan|credit limit|cash credit|personal credit)\b.{0,60}\b(approved|disburse\w*|instant\w*|pre-?approved|without (documents|cibil|collateral|guarantor)|no collateral|is ready|minutes)\b|\b(approved|instant|no collateral)\b.{0,30}\b(loan|cash loan)\b/,
+      /(आधार ?कार्ड|आधार).{0,20}(से )?लोन|लोन.{0,20}ब्याज/, /بغیر کسی ضمانت.{0,60}قرض|قرض.{0,40}بغیر/],
+    "upfront-fee": [
+      /\b(pay|send|deposit|transfer)\b.{0,12}(rs\.? ?|php ?|inr ?|pkr ?|usd ?|aed ?|omr ?|₱|₹|\$)?\d[\d,]{2,12}.{0,45}\b(to confirm|to claim|to activate|for (the |your )?(medical|processing|file|registration|training|verification|visa)|security deposit|deposit)\b/,
+      /\b(fee|charges?|tax|deposit)\b.{0,15}\d{3,}.{0,25}\b(bhej\w*|jama kar\w*|ada kar\w*)\b|\b\d{3,} (ka load|jama karwa(yen|ein| ?dein| ?do))\b/,
+      /\b(training materials|verification charge|starter kit|redelivery fee|release charge)\b/],
+    "overpayment": [/\bgalti se\b.{0,70}(\bload\b|\bpaise\b|\braqam\b|\brupay\b|\d{3,}).{0,70}\b(wapis|wapas|return)\b(?! kar (doon|dunga|dungi|du))/, /غلطی سے.{0,60}(\d{3,}|روپے|رقم).{0,60}واپس/,
+      /गलती से.{0,60}(\d{3,}|रुपये|पैसे).{0,60}(वापस|लौटा)/, /ভুল করে.{0,60}(\d{3,}|টাকা).{0,60}ফেরত/],
+    "invest": [
+      /\b(invest|turn|deposit)\b.{0,14}(rs\.? ?|php ?|usd ?|aed ?|omr ?|₱|₹|\$)?\d[\d,]{2,12}.{0,40}\b(get|earn|into|receive|make|return)\b.{0,14}\d|\bfixed daily returns?\b|\bdaily returns?\b.{0,30}\d/,
+      /\b(multi ?bagger|sure ?shot|intraday target|upper circuit)\b/, /\b(jama karo|invest kar\w*|lagayen|lagao|lagain)\b.{0,60}\b(munafa|profit|double)\b/, /روپے لگائیں.{0,60}منافع/, /\b(dodoble|lalago)\b.{0,20}\b(ipon|pera)\b|\b(maghulog|mag-?invest)\b.{0,60}\b(returns?|kita|tubo)\b/],
+    "easy-income": [
+      /\b(earn|make|salary|pay|get|kamao|kamaye\w*|kamain)\b.{0,14}(rs\.? ?|php ?|usd ?|aed ?|omr ?|rm ?|₱|₹|\$|£)?\d[\d,]{2,12}.{0,20}\b(daily|(per|a|each|every) day|\/ ?day|rozana|roz)\b/,
+      /(rs\.? ?|php ?|usd ?|aed ?|rm ?|₱|₹|\$|£)?\d[\d,]{2,12} ?-? ?.{0,14}\b(daily|(per|a|each) day|\/ ?day)\b.{0,90}\b(work from home|part[- ]?time|online|whatsapp|telegram|job|no experience|message your)\b|\b(work from home|part[- ]?time|online job|job)\b.{0,90}\d[\d,]{2,12}.{0,14}\b(daily|(per|a|each) day|\/ ?day)\b/],
+    "new-number": [/\b(hi|hey|hello) (mum|mom|mummy|mama|dad|daddy|papa)\b.{0,140}\b(new number|my phone|broke\w*|dropped|temporary|text me|message me|whatsapp)\b/, /\b(temporary|new) number\b.{0,60}\b(send|transfer|pay|lend)\b/],
+    "wrong-number": [
+      /\b(got|found|saw) your (number|contact|profile|cv|resume)\b.{0,120}\b(friends?|chat|whatsapp|telegram|know (you|each other)|add me|link|job)\b/,
+      /\b(my name is|i am|i'm)\b.{0,60}\b(nice to meet you|where are you from|can we be friends|want to be friends|get to know (you|each other)|looking for (a )?(serious|long[- ]?term|someone))\b|\blooking for (a )?serious relationship\b/],
+    "utility": [/\b(electricity|power|light|gas) (power |connection |supply |bill )?.{0,50}\b(will be|is going to be) (disconnected?|cut|off)\b|\bprevious month bill\b.{0,40}\bnot (updated?|paid)\b/],
+    "subscription": [/\b(netflix|prime video|spotify|icloud|apple id|paypal|disney\+?)\b.{0,90}\b(failed|declined|suspend\w*|expired?|on hold|update your|problem with|failed to pay)\b/],
+    "blackmail": [/\b(overdue|unpaid|not pay(ing)?)\b.{0,80}\b(contacts?|family|friends|photos?)\b.{0,30}\b(informed|shared|sent|published|told)\b/, /\bipapakalat\b|\bikakalat\b/],
+    "fine": [/\b(fia|fbr|nab)\b.{0,100}\b(case|fine|jurmana|band karwane|notice|cnic)\b/, /\b(jurmana|jurmane)\b/],
+    "parcel": [/\b(your|the|ur) (order|item|package|goods)\b.{0,50}\b(could not|unable|failed|returned|waiting|pending|on hold|held|missed)\b|\b(unable|failed|attempted|tried) to deliver\b|\breturn(ed)? to (the )?sender\b/],
+    "generic-greeting": [/عزي?ز ?ي? ?(ال)?عم?يل|عزيزي كوستومر/, /\bdear (cust\w*|consumer|cardholder|\w{2,8} user|sbi|card holder|costmer)\b/, /\bmuaziz (customer|sarif|sarfeen)\b/]
+  };
+  RULES.forEach(function (r) { r.re = r.re.concat(MORE[r.id] || [], REAL[r.id] || []); });
 
   // Patterns can be written with any Arabic spelling (ئ ة أ ى ک ی ...): they are
   // folded here exactly like the message, so both always match.
@@ -502,6 +723,9 @@
   RULES.forEach(function (r) {
     r.re = r.re.map(function (re) { return new RegExp(normalizeArabicLetters(re.source), re.flags); });
   });
+
+  // The "otp" patterns that ask for a code; the others only mention one ("OTP", "verification code")
+  K.OTP_ASKS = RULES.filter(function (r) { return r.id === "otp"; })[0].re.filter(function (re, i) { return i > 1 && !/^verification code/.test(re.source); });
 
   K.RULES = RULES; K.normalizeArabicLetters = normalizeArabicLetters;
 });
