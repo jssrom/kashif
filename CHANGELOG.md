@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Hindi interface text corrected**: clearer wording for scam verdicts, QR payment warnings, reasons and advice, and
+  consistent spelling of names and common words.
+
 ## 0.15.1 — 2026-12-23
 
 Five new scam guides in six languages, and Kashif now understands Egyptian, Levantine, Maghrebi and Iraqi Arabic.
