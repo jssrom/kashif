@@ -80,6 +80,9 @@
     // "never share the code" is a warning, not a request: join the negation to the verb with "_"
     // (same length, so highlight positions stay right; no regex lookbehind, which old Safari lacks)
     folded.text = folded.text.replace(/\b(don'?t|do not|never|not) (send|share|give|forward|provide|enter|confirm)\b/g, "$1_$2");
+    // The same in Filipino: "huwag itong ibigay" (do not give it)
+    folded.text = folded.text.replace(/\bhuwag( (na|mo|po|itong|ito|kang|ninyong|niyong|n'yong))* (ibigay|ipadala|ibahagi|i-?share|i-?send|sabihin)\b/g,
+      function (m) { return m.replace(/ /g, "_"); });
     var norm = folded.text;
     var joined = joinSpacedLetters(folded);   // "ر م ز" → "رمز"
     /** @type {Hit[]} */ var hits = [];
@@ -142,7 +145,7 @@
     var phones = findPhones(text);
     var CLAIMS = ["suspended", "card", "update-data", "gov-asks-code", "official-video-call", "parcel", "customs-hold",
       "fine", "fine-discount", "toll", "utility", "telecom-line", "safe-account", "login-alert", "points-expiry",
-      "prize", "callback", "refund", "id-app-approve", "id-app-login", "flight-refund", "insurance"];
+      "prize", "callback", "refund", "app-support", "debt-threat", "id-app-approve", "id-app-login", "flight-refund", "insurance"];
     // The message speaks AS a bank or official body (its first words, "dear customer", "this is the bank…").
     // Only mentioning one ("I sent it to your bank", «البريد الإلكتروني») is not a claim.
     var CLAIMS_TO_BE = /^\W{0,3}(ال)?(بنك|مصرف|شرطه|وزاره|جمارك|نيابه|بريد (?!ال?الكتروني))|(^|\s)(عميلنا|عزيزي العميل|عزيزتي العميله|عميل البنك)|(معك|معاك|انا من|نحن|احنا|من قبل|يتحدث معك|قسم|موظف|فريق) .{0,25}(بنك|البنك|المصرف|الشرطه|شرطه|وزاره|الوزاره|الجمارك|النيابه)|^\W{0,3}(the )?([a-z&]+ ){0,3}(bank|police|ministry|customs|post)\b ?([:\-–,.!]|of\b|alert|notice|dept|department)|dear (valued )?(customer|client|user|account holder|cardholder)|(this is|calling from|we are|i am from|i'?m from|on behalf of) (the )?.{0,25}\b(bank|police|ministry|customs)\b/;
@@ -190,12 +193,16 @@
                       "subscription", "telecom-line", "id-update", "account-delete", "storage-full", "tx-confirm", "survey-gift",
                       "subsidy", "card-offer", "is-this-you", "utility", "prize", "fine", "toll", "callback",
                       "photo-bait", "device-link", "evacuation", "card-pickup", "id-app-approve", "official-video-call", "dm-details",
-                      "safe-account", "mistaken-forward", "national-day"];
-    var softAsks = ["parcel", "refund", "login-alert", "greeting-link", "inheritance", "loan",
+                      "safe-account", "mistaken-forward", "national-day", "app-support", "debt-threat"];
+    var softAsks = ["parcel", "parcel-fee", "parcel-address", "refund", "tax-refund", "login-alert", "greeting-link", "inheritance", "loan",
                     "flight-refund", "insurance", "customs-hold", "event-tickets",
                     "order-link", "id-app-login", "deposit-first"];
+    // "Track your parcel at…" is ordinary; a problem you must fix through the link is not
+    var PARCEL_PROBLEM = /(fail|unable|could ?n[o']t|unsuccessful|missed|attempt|return|address|fee\b|charge|confirm|re-?schedul|update|hold|held|pay\b|paid|waiting|pending|verify|within|تعذر|فشل|عنوان|رسوم|ادفع|سدد|تحديث|تاكيد|محجوز|معلق|پته|فيس|पता|शुल्क|ঠিকানা|ফি |bayad|kulang|hindi)/;
     var hasDangerousAsk = hits.some(function (h) { return strongAsks.indexOf(h.id) >= 0; }) ||
-      (riskySigns.length > 0 && hits.some(function (h) { return softAsks.indexOf(h.id) >= 0; }));
+      // a parcel or refund message is ordinary when its link is the company's own; any other site is a reason to look twice
+      ((riskySigns.length > 0 || links.some(function (l) { return !l.official && !l.restricted && !l.chat; })) &&
+        hits.some(function (h) { return softAsks.indexOf(h.id) >= 0 && (h.id !== "parcel" || riskySigns.length > 0 || PARCEL_PROBLEM.test(norm)); }));
     if (links.length && hasDangerousAsk) {
       score += 2;
       hits.push({ id: "link-with-ask", weight: 2, advice: "general",
@@ -221,8 +228,11 @@
 
     // A normal one-time-code message: gives a code, tells you not to share it, no link. The number must sit next to
     // the word "code" (so "3000 dollars" or "Hajj 2027" is not taken for a code)
-    var looksLikeRealCode = /(رمز|كود|الرمز|الكود|code|otp|pin|passcode)\D{0,25}\b(\d{4,8}|\d{3}[- ]\d{3})\b|\b(\d{4,8}|\d{3}[- ]\d{3})\b\D{0,25}(رمز|كود|الرمز|الكود|code|otp|pin|passcode)/.test(norm) &&
-      /(لا تشارك|لا تعطي|لا تعط|لا تفصح|do not_share|don'?t_share|never_share|do not share|don'?t share|never share)/.test(norm) &&
+    // It is also ordinary when it only gives the code ("482913 is your code") and nothing in it asks for a code.
+    var asksForCode = K.OTP_ASKS.some(function (re) { return re.test(norm); });
+    var givesCode = /(رمز|كود|الرمز|الكود|الرقم السري( المؤقت)?|code|otp|pin|passcode|كوڈ|او ?ٹي ?پي|कोड|ओ ?टी ?पी|কোড|ওটিপি)\D{0,40}\b(\d{4,8}|\d{3}[- ]\d{3})\b|\b(otp|code|pin)\b.{0,90}\b(is|hai)\b ?:? ?\d{4,8}\b|\b(\d{4,8}|\d{3}[- ]\d{3})\b\D{0,40}(رمز|كود|الرمز|الكود|code|otp|pin|passcode|كوڈ|او ?ٹي ?پي|कोड|ओ ?टी ?पी|কোড|ওটিপি)/.test(norm);
+    var looksLikeRealCode = givesCode && !asksForCode &&
+      (/(لا تشارك|لا تعطي|لا تعط|لا تفصح|do not_share|don'?t_share|never_share|do not share|don'?t share|never share|huwag_|كسي (كو|سي|كي ساته).{0,15}(نه|مت) |شيير نه |(किसी|शेयर|साझा).{0,20}(न|ना|मत|नहीं) |(কাউকে|কারো|শেযার).{0,30} না)/.test(norm) || !hits.some(function (h) { return ["otp", "generic-greeting", "login-alert", "urgency"].indexOf(h.id) < 0; })) &&
       !hits.some(function (h) { return h.id === "code-by-mistake"; }) && !asksForSomething();
     if (looksLikeRealCode) {
       // Cancel only the "asks for a code" sign itself: other signs (a charity account, a fee) still count
@@ -253,7 +263,7 @@
 
     // Someone claiming to be bank staff or customer service who asks for the code (in any Arabic dialect):
     // real staff never ask for it
-    var staffClaim = /(خدمه العملاء|خدمه الزبائن|خدمه الزبناء|الخدمه ديال الزبناء|موظف (في |ب)?(البنك|المصرف)|(من|في|ب|ف) ?(البنك|المصرف) ?(،|,)? ?(راح|رح|هي|غادي)?|customer (service|care|support)|bank (staff|employee|officer)|from (your|the) bank)/;
+    var staffClaim = /(خدمه العملاء|خدمه الزبائن|خدمه الزبناء|الخدمه ديال الزبناء|موظف (في |ب)?(البنك|المصرف)|(من|في|ب|ف) ?(البنك|المصرف) ?(،|,)? ?(راح|رح|هي|غادي)?|customer (service|care|support)|bank (staff|employee|officer)|from (your|the) bank|بينك (سي|كا نمايند).{0,12}|बैंक (से|का अधिकारी)|ব্যাংক (থেকে|কর্মকর্তা)|\b(taga|mula sa|galing sa|taga-) ?-?(bangko|bank|gcash|maya)\b)/;
     if (staffClaim.test(norm) && ids.indexOf("otp") >= 0 && ids.indexOf("gov-asks-code") < 0) {
       score += 2;
       hits.push({ id: "staff-asks-code", weight: 2, advice: "otp",
@@ -261,7 +271,7 @@
     }
 
     // Moving the talk to WhatsApp or Telegram around a prize, job, investment or loan
-    var offers = ["prize", "job", "like-earn", "invest", "crypto", "invest-group", "shares", "loan", "upfront-fee", "recruitment-fee", "inheritance", "gold",
+    var offers = ["prize", "job", "easy-income", "visa-offer", "like-earn", "invest", "crypto", "invest-group", "shares", "loan", "upfront-fee", "recruitment-fee", "inheritance", "gold",
                   "event-tickets", "money-mule", "deposit-first"];
     if ((ids.indexOf("chat-redirect") >= 0 || links.some(function (l) { return l.chat; })) &&
         hits.some(function (h) { return offers.indexOf(h.id) >= 0; })) {
@@ -272,7 +282,7 @@
 
     // Awareness messages from banks ("staff will never ask for your PIN") are warnings too,
     // but only when nothing in the message asks you to send, enter or transfer anything
-    var awareness = /(will never|would never|never ask|لن (يطلب|يطلبوا|نطلب|تطلب|يتصل|نتصل|يستلم|يستلموا)|لا نطلب|لا يطلب|لا تطلب)/.test(norm) ||
+    var awareness = /(will never|would never|never ask|لن (يطلب|يطلبوا|نطلب|تطلب|يتصل|نتصل|يستلم|يستلموا)|لا نطلب|لا يطلب|لا تطلب|\bnahi (poochta|poochte|mangta|mangte)\b)/.test(norm) ||
       // An official body that warns people not to do something ("the central bank warns: don't transfer…")
       /(يحذر|تحذر|يهيب|تهيب)(?![ء-ي]).{0,80}(لا ت|من )|\bwarns?\b.{0,60}(never|don'?t|do not)/.test(norm);
     var imperativeAsk = /(^|[^a-z])(send|give|enter|type|transfer|reply with|forward)( (me|us))? (the |your |this )?(code|otp|pin|password|card|money|amount)/.test(norm.replace(/(never|don'?t|do not|not) (send|give|enter|share|type|transfer|forward)/g, "")) ||

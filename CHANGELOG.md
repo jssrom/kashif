@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+**Measured on real messages for the first time.** Kashif was run on public collections of real texts
+(`docs/measuring.md`). Half was used to learn from; the results below are from the other half, looked at only once.
+
+| Real messages Kashif had never seen | 0.15.1 | Now |
+|---|---|---|
+| English scam texts caught (6,166) | 26% | 43% |
+| Hindi, Urdu, Filipino and Bengali scam texts caught (140) | 4% | 22% |
+| Arabic spam and scam texts caught (106, many of them shop adverts) | 43% | 47% |
+| Ordinary messages wrongly flagged (3,910) | 0.3% | 0.3% |
+
+- **Urdu, Hindi, Bengali and Filipino:** the rules now read scams written wholly in these languages, and Urdu and Hindi
+  typed in Latin letters ("aap ka account band ho jayega").
+- **Eight new signs:** fake app support, easy daily income, debt threats, guaranteed visas, tax refunds, a wrong or
+  missing address, a delivery fee, and a ready account "full of" crypto.
+- **Missed wordings** in Arabic and English: a blocked ATM card with a number to call, a police officer asking for your
+  camera, "I lost my wallet, lend me", a gift held at customs, a renewal you must call to cancel, scanning a code to
+  "verify" WhatsApp.
+- **Fewer false alarms:** code messages that only give a code, courier tracking links, a chalet deposit you already paid,
+  "accidentally", and a PIN for the garage door.
+
 ## 0.15.1 — 2026-12-23
 
 Five new scam guides in six languages, and Kashif now understands Egyptian, Levantine, Maghrebi and Iraqi Arabic.

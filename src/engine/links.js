@@ -397,7 +397,7 @@
     if (userHost && !official)
       signs.push({ id: "link-userhost", weight: 2, params: { real: real },
         reason: "الرابط على «" + real + "»، موقع يستطيع أي شخص إنشاء صفحة فيه — لا تديره الجهة التي تذكرها الرسالة" });
-    return { link: link, host: host, real: real, signs: signs, official: official || null };
+    return { restricted: restricted, link: link, host: host, real: real, signs: signs, official: official || null };
   }
 
   K.SHORTENERS = SHORTENERS; K.RISKY_TLDS = RISKY_TLDS; K.BAIT_WORDS = BAIT_WORDS; K.HOSTCH = HOSTCH; K.URL_RE = URL_RE; K.TOKEN_RE = TOKEN_RE; K.LEAD_RE = LEAD_RE; K.SCHEME_RE = SCHEME_RE; K.BARE_RE = BARE_RE; K.MAX_TOKEN = MAX_TOKEN; K.TLDS = TLDS; K.SENTENCE_WORDS = SENTENCE_WORDS; K.realBareLink = realBareLink; K.cutGluedArabic = cutGluedArabic; K.SPACED_TLDS = SPACED_TLDS; K.LINK_INVISIBLE = LINK_INVISIBLE; K.linkView = linkView; K.findLinks = findLinks; K.extractLinks = extractLinks; K.legacyHostOf = legacyHostOf; K.hostOf = hostOf; K.SECOND_LEVEL = SECOND_LEVEL; K.realDomain = realDomain; K.BRANDS = BRANDS; K.OFFICIAL = OFFICIAL; K.OFFICIAL_OWNER = OFFICIAL_OWNER; K.CHAT_HOSTS = CHAT_HOSTS; K.NOT_LOOKALIKE = NOT_LOOKALIKE; K.editDistance = editDistance; K.unswap = unswap; K.lookalikeOf = lookalikeOf; K.RESTRICTED_RE = RESTRICTED_RE; K.OPEN_CC = OPEN_CC; K.WORDISH_RE = WORDISH_RE; K.LATIN_RE = LATIN_RE; K.GRCY_RE = GRCY_RE; K.GLUE_WORDS = GLUE_WORDS; K.gluedBrandOf = gluedBrandOf; K.brandIn = brandIn; K.USER_HOSTS = USER_HOSTS; K.USER_SUFFIXES = USER_SUFFIXES; K.OWN_SITES = OWN_SITES; K.userHostOf = userHostOf; K.analyseLink = analyseLink;
