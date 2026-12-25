@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Hindi interface text corrected**: clearer wording for scam verdicts, QR payment warnings, reasons and advice, and
+  consistent spelling of names and common words.
+
 **Measured on real messages for the first time.** Kashif was run on public collections of real texts
 (`docs/measuring.md`). Half was used to learn from; the results below are from the other half, looked at only once.
 
