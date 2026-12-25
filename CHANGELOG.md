@@ -1,19 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.16.0 — 2026-12-25
 
-- **Fixes from a bug report** (each has a test): links with "@" after the site name are checked; "are you Mr. …؟" is
-  recognised with the Arabic question mark, when it is the whole message; 150.5 is no longer read as a tiny fee; a code,
-  photo or file "sent by mistake" is not called an overpayment; repeated lines in long screenshots are kept; site names
-  inside other site names show in one piece; Cancel always stops the picture reader; "chai bot" is not a trading bot.
-  Microsoft Forms and Google Groups pages, which anyone can make, are no longer called official.
-- **Hindi interface text corrected**: clearer wording for scam verdicts, QR payment warnings, reasons and advice, and
-  consistent spelling of names and common words.
+Kashif learned from real scam messages, and now reads scams in Urdu, Hindi, Bengali and Filipino.
 
 **Measured on real messages for the first time.** Kashif was run on public collections of real texts
 (`docs/measuring.md`). Half was used to learn from; the results below are from the other half, looked at only once.
 
-| Real messages Kashif had never seen | 0.15.1 | Now |
+| Real messages Kashif had never seen | 0.15.1 | 0.16.0 |
 |---|---|---|
 | English scam texts caught (6,166) | 26% | 43% |
 | Hindi, Urdu, Filipino and Bengali scam texts caught (140) | 4% | 22% |
@@ -29,6 +23,13 @@
   "verify" WhatsApp.
 - **Fewer false alarms:** code messages that only give a code, courier tracking links, a chalet deposit you already paid,
   "accidentally", and a PIN for the garage door.
+- **Fixes from a bug report** (each has a test): links with "@" after the site name are checked; "are you Mr. …؟" is
+  recognised with the Arabic question mark, when it is the whole message; 150.5 is no longer read as a tiny fee; a code,
+  photo or file "sent by mistake" is not called an overpayment; repeated lines in long screenshots are kept; site names
+  inside other site names show in one piece; Cancel always stops the picture reader; "chai bot" is not a trading bot.
+  Microsoft Forms and Google Groups pages, which anyone can make, are no longer called official.
+- **Hindi interface text corrected**: clearer wording for scam verdicts, QR payment warnings, reasons and advice, and
+  consistent spelling of names and common words.
 
 ## 0.15.1 — 2026-12-23
 

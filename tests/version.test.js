@@ -12,6 +12,7 @@ test("VERSION, engine, npm package, service worker and Android app agree", () =>
   assert.strictEqual(JSON.parse(read("package.json")).version, v, "package.json");
   assert.ok(read("sw.js").includes(`const CACHE = "kashif-v${v}";`), "sw.js cache name");
   assert.ok(read("android/app/build.gradle").includes(`versionName "${v}"`), "android versionName");
+  assert.ok(read("ios/project.yml").includes(`MARKETING_VERSION: "${v}"`), "iPhone app version");
   assert.ok(read("CHANGELOG.md").split("\n").some((l) => l === "## " + v || l.startsWith("## " + v + " ")), "CHANGELOG entry");
 });
 
