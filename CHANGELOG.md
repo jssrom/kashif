@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Fixes from a bug report** (each has a test): links with "@" after the site name are checked; "are you Mr. …؟" is
+  recognised with the Arabic question mark, when it is the whole message; 150.5 is no longer read as a tiny fee; a code,
+  photo or file "sent by mistake" is not called an overpayment; repeated lines in long screenshots are kept; site names
+  inside other site names show in one piece; Cancel always stops the picture reader; "chai bot" is not a trading bot.
+  Microsoft Forms and Google Groups pages, which anyone can make, are no longer called official.
 - **Hindi interface text corrected**: clearer wording for scam verdicts, QR payment warnings, reasons and advice, and
   consistent spelling of names and common words.
 

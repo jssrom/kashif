@@ -1496,12 +1496,15 @@
 
   // Text for a reason or advice in a language, falling back to English, then the engine's Arabic.
   function reasonText(lang, r) {
+    if (!I18N[lang]) lang = "en";
     if (lang === "ar") {
-      var out = r.reason;
-      Object.keys(r.params || {}).forEach(function (k) {
-        var v = r.params[k]; if (v) out = out.split(v).join(iso(v));
-      });
-      return out;
+      // All the names in one pass, longest first, so a short name inside a longer one ("bank.com" in
+      // "bank.com.evil.top") does not break the longer one into pieces
+      var values = Object.keys(r.params || {}).map(function (k) { return String(r.params[k] == null ? "" : r.params[k]); })
+        .filter(Boolean).sort(function (a, b) { return b.length - a.length; });
+      if (!values.length) return r.reason;
+      var any = new RegExp(values.map(function (v) { return v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|"), "g");
+      return r.reason.replace(any, function (v) { return iso(v); });
     }
     var id = r.id === "qr-dest" && !(r.params && r.params.real) ? "qr-dest-none" : r.id;
     var t = (I18N[lang].reasons || {})[id] || I18N.en.reasons[id];
@@ -1515,11 +1518,12 @@
   }
 
   function adviceText(lang, a) {
+    if (!I18N[lang]) lang = "en";
     if (lang === "ar") return a.text;
     return (I18N[lang].advice || {})[a.id] || I18N.en.advice[a.id] || a.text;
   }
 
-  function examples(lang) { return I18N[lang].examples || I18N.en.examples; }
+  function examples(lang) { return (I18N[lang] || I18N.en).examples || I18N.en.examples; }
 
   var api = { I18N: I18N, LANGS: LANGS, reasonText: reasonText, adviceText: adviceText, examples: examples };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

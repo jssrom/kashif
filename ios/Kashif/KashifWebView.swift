@@ -72,7 +72,7 @@ final class LocalFiles: NSObject, WKURLSchemeHandler {
         var path = url.path.removingPercentEncoding ?? url.path
         if path.isEmpty || path.hasSuffix("/") { path += "index.html" }
         let file = root.appendingPathComponent(path).standardizedFileURL
-        guard file.path.hasPrefix(root.standardizedFileURL.path),
+        guard file.path.hasPrefix(root.standardizedFileURL.path + "/"),
               let data = try? Data(contentsOf: file) else {
             task.didReceive(HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: nil)!)
             task.didFinish()

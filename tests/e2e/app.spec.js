@@ -406,3 +406,34 @@ test("inside the Android app: the message comes from the app, and the family war
   await expect(p.locator("#msg")).toHaveValue(/send the PIN/);
   await ctx.close();
 });
+
+// A stand-in for the picture reader: slow to load, and it counts how often it was stopped
+const FAKE_READER = `self.Tesseract = { createWorker: () => new Promise((r) => setTimeout(() => r({
+  recognize: async () => ({ data: { text: "Your account will be suspended today, act now" } }),
+  terminate: async () => { self.stopped = (self.stopped || 0) + 1; } }), 1200)) };`;
+
+test.describe("with a stand-in picture reader", () => {
+// The service worker would serve the real reader from its cache
+test.use({ serviceWorkers: "block" });
+
+test("Cancel while the picture reader is loading stops it", async ({ page }) => {
+  await page.route("**/tesseract.min.js", (r) => r.fulfill({ contentType: "text/javascript", body: FAKE_READER }));
+  await open(page);
+  await page.locator("#img").setInputFiles(await picture(page, 400, 300, []));
+  await expect(page.locator("#ocrCancel")).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.locator("#ocrCancel").click();
+  await expect.poll(() => page.evaluate(() => self.stopped || 0), { timeout: 8000 }).toBeGreaterThan(0);
+  await expect(page.locator("#result")).toBeHidden();
+});
+
+test("the note about a picture that is too long stays after changing the language", async ({ page }) => {
+  await page.route("**/tesseract.min.js", (r) => r.fulfill({ contentType: "text/javascript", body: FAKE_READER.replace("1200", "10") }));
+  await open(page);
+  await page.locator("#img").setInputFiles(await picture(page, 100, 16000, []));
+  await expect(page.locator("#truncNote")).toBeVisible({ timeout: 60000 });
+  await page.locator("#lang").selectOption("en");
+  await expect(page.locator("#truncNote")).toContainText("only its first part was read");
+  await expect(page.locator("#truncNote")).toBeVisible();
+});
+});

@@ -24,7 +24,12 @@ final class ActionViewController: UIViewController {
     private func loadSharedText(_ done: @escaping (String) -> Void) {
         let providers = (extensionContext?.inputItems as? [NSExtensionItem] ?? []).flatMap { $0.attachments ?? [] }
         if let p = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) }) {
-            p.loadItem(forTypeIdentifier: UTType.plainText.identifier) { item, _ in done((item as? String) ?? "") }
+            p.loadItem(forTypeIdentifier: UTType.plainText.identifier) { item, _ in
+                // Most apps share a String; some share formatted text or raw data
+                let text = (item as? String) ?? (item as? NSAttributedString)?.string
+                    ?? (item as? Data).flatMap { String(data: $0, encoding: .utf8) }
+                done(text ?? "")
+            }
         } else if let p = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.url.identifier) }) {
             p.loadItem(forTypeIdentifier: UTType.url.identifier) { item, _ in done((item as? URL)?.absoluteString ?? "") }
         } else {

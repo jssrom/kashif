@@ -59,7 +59,22 @@
     }).filter(function (l) { return l !== null; }).join("\n");
   }
 
-  var api = { prepPixels: prepPixels, scaleFor: scaleFor, cleanOcr: cleanOcr };
+  // Joins the parts of a long screenshot. Parts overlap, so the last lines of one can come again as the
+  // first lines of the next: only that repeated block (up to 5 lines, in the same order) is dropped.
+  // A line that is really written twice stays.
+  function joinParts(texts) {
+    var out = [];
+    texts.forEach(function (txt) {
+      var lines = String(txt || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+      var skip = 0;
+      for (var k = Math.min(5, lines.length, out.length); k > 0 && !skip; k--)
+        if (out.slice(-k).join("\n") === lines.slice(0, k).join("\n")) skip = k;
+      out = out.concat(lines.slice(skip));
+    });
+    return out.join("\n");
+  }
+
+  var api = { prepPixels: prepPixels, scaleFor: scaleFor, cleanOcr: cleanOcr, joinParts: joinParts };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.KashifOcr = api;
 })(typeof self !== "undefined" ? self : this);

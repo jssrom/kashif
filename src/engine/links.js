@@ -130,7 +130,7 @@
       var raw = tok.replace(/[.,!?؟)\]»"']+$/, "");
       if (!SCHEME_RE.test(raw) && !(BARE_RE.test(raw) && realBareLink(raw))) continue;
       if (/^\d+(\.\d+)+$/.test(raw)) continue;          // plain decimals like 12.500
-      if (!SCHEME_RE.test(raw) && raw.indexOf("@") >= 0) continue;  // e-mail addresses
+      if (!SCHEME_RE.test(raw) && raw.split(/[\/\\?#]/)[0].indexOf("@") >= 0) continue;  // e-mail addresses ("@" after the site name is part of the link)
       var oStart = view.map[start], oEnd = view.map[start + raw.length - 1] + 1;
       // Found only after undoing a hiding trick: the original text differs from the link
       var obfuscated = orig.slice(oStart, oEnd).replace(/[\u0660-\u0669\u06F0-\u06F9]/g, "0") !==
@@ -284,14 +284,15 @@
 
   // Sites where anyone can publish a page. They are never "the official site" of a company,
   // and the whole sub-domain is the owner (bankmuscat-login.web.app).
-  var USER_HOSTS = ["sites.google.com", "docs.google.com", "drive.google.com", "forms.gle", "storage.googleapis.com",
+  var USER_HOSTS = ["sites.google.com", "groups.google.com", "forms.office.com", "docs.google.com", "drive.google.com", "forms.gle", "storage.googleapis.com",
     "firebasestorage.googleapis.com", "script.google.com", "1drv.ms", "onedrive.live.com", "dropbox.com", "linktr.ee", "paypal.me"];
   var USER_SUFFIXES = ["web.app", "firebaseapp.com", "github.io", "pages.dev", "workers.dev", "vercel.app", "netlify.app",
     "blogspot.com", "wixsite.com", "weebly.com", "notion.site", "glitch.me", "framer.website", "carrd.co", "000webhostapp.com"];
   var OWN_SITES = ["jssrom.github.io"];   // Kashif itself
   function userHostOf(host) {
     if (OWN_SITES.indexOf(host) >= 0) return null;
-    if (USER_HOSTS.indexOf(host) >= 0) return host;
+    for (var h = 0; h < USER_HOSTS.length; h++)
+      if (host === USER_HOSTS[h] || host.slice(-USER_HOSTS[h].length - 1) === "." + USER_HOSTS[h]) return USER_HOSTS[h];
     for (var i = 0; i < USER_SUFFIXES.length; i++) {
       var suf = USER_SUFFIXES[i];
       if (host === suf) return host;
