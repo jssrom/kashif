@@ -73,7 +73,7 @@
 
     { id: "small-fee", weight: 2, advice: "parcel",
       reason: "يطلب مبلغًا صغيرًا جدًا — الهدف الحقيقي أخذ بيانات بطاقتك",
-      re: [/(مبلغ|رسوم|رسم) (رمزي|بسيط|زهيد)/, /(ادفع|سدد|دفع) .{0,10}0[.,]\d+/,
+      re: [/(مبلغ|رسوم|رسم) (رمزي|بسيط|زهيد)/, /(ادفع|سدد|دفع) (.{0,9}[^\d.,])?0[.,]\d+/,
            /(small|nominal) fee|pay (only )?(\$|omr|aed|sar)? ?0[.,]\d+/] },
 
     { id: "refund", weight: 2, advice: "bank",
@@ -95,7 +95,7 @@
       reason: "يعد بأرباح مضمونة أو استثمار سريع",
       re: [/(ارباح|عائد|ربح|مكسب|مكسبك|ربحك) (مضمون|مضمونه|ثابت|يومي)/, /(ضاعف|مضاعفه) (اموالك|فلوسك|مبلغك|راس مالك)/,
            /guaranteed (profit|return)|double your (money|investment)|no risk|risk[- ]free (investment|profit)/,
-           /\d+ ?% (daily|per day|a day|every day|weekly|per week|monthly)|(trading|ai) bot/, /\d+ ?(%|٪) (يوميا|اسبوعيا|شهريا|يومي|في الاسبوع|بالاسبوع|كل اسبوع|كل جمعه|فالسيمانه|في الشهر|بالشهر|كل شهر|فالشهر)|بدون مخاطره|بلا مخاطره|عائد ثابت/] },
+           /\d+ ?% (daily|per day|a day|every day|weekly|per week|monthly)|\b(trading|ai) bot\b/, /\d+ ?(%|٪) (يوميا|اسبوعيا|شهريا|يومي|في الاسبوع|بالاسبوع|كل اسبوع|كل جمعه|فالسيمانه|في الشهر|بالشهر|كل شهر|فالشهر)|بدون مخاطره|بلا مخاطره|عائد ثابت/] },
 
     { id: "crypto", weight: 2, advice: "invest",
       reason: "يدعوك للاستثمار في العملات الرقمية أو التداول",
@@ -315,7 +315,7 @@
 
     { id: "wrong-number", weight: 3, advice: "wrong",
       reason: "رسالة \"رقم خطأ\" أو تعارف من غريب — بداية شائعة لاحتيال الاستثمار والعلاقات",
-      re: [/(عفوا|اسف|اسفه|المعذره|سامحني).{0,25}(رقم غلط|الرقم خطا|رقم خطا|الرقم الغلط|ارسلت لرقم خطا|مو انت)/, /(هل انت|انت) (الاستاذ|استاذ|السيد|الدكتور|الدكتوره) \S+\?/,
+      re: [/(عفوا|اسف|اسفه|المعذره|سامحني).{0,25}(رقم غلط|الرقم خطا|رقم خطا|الرقم الغلط|ارسلت لرقم خطا|مو انت)/, /^(.{0,25}[ ،,!.])?(هل )?(انت|انتي|معي) (الاستاذ|الاستاذه|استاذ|السيد|السيده|الدكتور|الدكتوره) (\S+ ){0,2}\S+ ?[?؟]\s*$/,
            /(sorry,? )?(wrong number|texted the wrong|sent (this|it) to the wrong)/, /^(hi|hello|hey),? (is this|are you) \w+\??$/, /are we still (on|meeting)|do you remember me|long time no see/] },
 
     { id: "invest-group", weight: 3, advice: "invest",
@@ -337,7 +337,7 @@
       reason: "يدّعي أنه حوّل لك مبلغًا زائدًا بالخطأ ويطلب إرجاعه",
       re: [/(حولت|ارسلت|دفعت) (لك |لكم )?(مبلغ|زياده|اكثر|زياده عن).{0,40}(بالخطا|بالغلط|غلط|رجعه|رجع|اعد|ارجع)/,
            /(حولت|ارسلت|دفعت|نزلت) (لك|لكم)? ?.{0,25}(غلط|بالغلط|بالخطا|خطا).{0,40}(رجع|ارجع|اعد|رد|رجعها|رجعه)/,
-           /(sent|paid|transferred) (you )?(too much|extra|more than).{0,40}(refund|return|send back)|overpaid/, /(sent|paid|transferred) you .{0,25}by (mistake|accident).{0,40}(return|send (it )?back|refund)/] },
+           /(sent|paid|transferred) (you )?(too much|extra|more than).{0,40}(refund|return|send back)|overpaid/, /(sent|paid|transferred) you (?!.{0,20}\b(code|otp|pin|digits|photo|picture|file|message|e-?mail|link|document|number)\b).{0,25}by (mistake|accident).{0,40}(return|send (it )?back|refund)/] },
 
     { id: "chat-redirect", weight: 2, advice: "chat",
       reason: "يطلب منك الانتقال إلى واتساب أو تيليجرام مع شخص مجهول — المحتالون يهربون من القنوات الرسمية",

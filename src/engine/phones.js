@@ -59,8 +59,8 @@
       if (digits.length < 8 || digits.length > 15) continue;
       var cc = callingCode(digits);
       if (!cc) continue;
-      var raw = m[0].replace(/^[^+\dw]+/i, "");
-      var at = m.index + m[0].indexOf(raw.charAt(0));
+      var raw = m[2] ? m[0] : m[0].replace(/^[^+\d]+/, "");
+      var at = m.index + m[0].length - raw.length;
       out.push({ raw: raw, digits: digits, cc: cc, region: regionOf(cc, digits), arab: ARAB_CODES.indexOf(cc) >= 0,
                  start: view.map[at], end: view.map[Math.min(at + raw.length, view.map.length - 1) - 1] + 1 });
     }

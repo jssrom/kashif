@@ -190,7 +190,7 @@ function guidePage(lang, g) {
   const others = alt.filter(([l]) => l !== lang).map(([l]) => [l, up + L[l].base + g.slug + "/"]);
   const related = guidesIn(lang).filter((x) => x.slug !== g.slug).slice(0, 4);
   return head({ lang, title: g.title, desc: g.desc, url, up, ld, alt }) + `
-<nav class="crumbs" aria-label="${T.crumbs}"><a href="${up}">${T.name}</a> › <a href="../">${T.hub}</a></nav>
+<nav class="crumbs" aria-label="${T.crumbs}"><a href="${up}?lang=${lang}">${T.name}</a> › <a href="../">${T.hub}</a></nav>
 <span class="scam-ico scam-${g.slug}" aria-hidden="true"></span>
 <h1>${esc(g.h1)}</h1>
 <p class="lead">${esc(g.intro)}</p>

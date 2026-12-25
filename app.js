@@ -130,6 +130,7 @@
   }
 
   // ---------- Result ----------
+  let cutText = null;   // the text of a picture too long to be read to its end (the note stays after a language change)
   function render(text, source, scroll = true) {
     last = { text, source };
     const r = Kashif.check(text, { source });
@@ -144,8 +145,10 @@
 
     // Very long messages are only checked up to a limit (protects the page from freezing)
     const tn = $("truncNote");
-    tn.hidden = !r.truncated;
-    if (r.truncated) tn.textContent = t("truncated").replace("{n}", String(Kashif.MAX_TOTAL)).replace("{t}", String(Kashif.MAX_TAIL));
+    const cut = source === "image" && cutText === text;
+    tn.hidden = !r.truncated && !cut;
+    if (cut) tn.textContent = t("imageCut");
+    else if (r.truncated) tn.textContent = t("truncated").replace("{n}", String(Kashif.MAX_TOTAL)).replace("{t}", String(Kashif.MAX_TAIL));
 
     // A clear warning when nothing was found: no signs does not mean safe
     const uw = $("uWarn");
@@ -246,7 +249,7 @@
       r.phones.forEach((p) => {
         const row = el("div", "phone" + (p.arab ? "" : " far"));
         const num = el("bdi", "", p.number); num.dir = "ltr";
-        row.append(lineIcon(PHONE_ICON), num, document.createTextNode(" — " + (names ? names.of(p.region) : p.region)));
+        row.append(lineIcon(PHONE_ICON), num, document.createTextNode(" — " + regionLabel(names, p.region)));
         box.appendChild(row);
       });
     }
@@ -327,6 +330,9 @@
     $("clickedSteps").hidden = false;
   }));
 
+  // The country's name, or its code if this browser cannot name it
+  function regionLabel(names, region) { try { return (names && names.of(region)) || region; } catch (e) { return region; } }
+
   // ---------- Reporting a message, with no GitHub account needed ----------
   // The report: the message with personal details hidden and its links made unclickable, plus the result
   function reportText() {
@@ -334,7 +340,8 @@
     // A chat keeps only the messages, numbered, so no names or dates leave the phone
     const chat = Kashif.parseChat(text);
     let body = Kashif.maskPersonal(chat ? chat.messages.map((m, i) => (i + 1) + ". " + m.text).join("\n") : text);
-    Kashif.extractLinks(body).forEach((l) => { body = body.split(l).join(l.replace(/^http/i, "hxxp").replace(/\./g, "[.]")); });
+    // Longest link first, so a short link inside a longer one does not stop the longer one from being changed
+    Kashif.extractLinks(body).sort((a, b) => b.length - a.length).forEach((l) => { body = body.split(l).join(l.replace(/^http/i, "hxxp").replace(/\./g, "[.]")); });
     const r = lastResult || Kashif.check(text);
     return "Kashif " + Kashif.version + " · " + I18N.en.levels[r.level][0] + "\n" +
       "Signs: " + (r.reasons.map((x) => x.id).join(", ") || "none") + "\n\n" + body.trim();
@@ -524,18 +531,6 @@
     return { count, complete, part, close: () => { if (bmp.close) bmp.close(); } };
   }
 
-  // Joins the parts of a long screenshot; a line read twice where two parts overlap is kept once
-  function joinParts(texts) {
-    const out = [];
-    texts.forEach((txt) => {
-      const lines = txt.split("\n").map((l) => l.trim()).filter(Boolean), tail = out.slice(-5);
-      let skip = 0;
-      while (skip < Math.min(5, lines.length) && tail.includes(lines[skip])) skip++;
-      out.push(...lines.slice(skip));
-    });
-    return out.join("\n");
-  }
-
   // Reading a screenshot shows its step (1 loading the reader, 2 reading, 3 checking), a bar and a Cancel button
   let ocrRun = null;
   function showProg(step, label, pct) {
@@ -592,17 +587,18 @@
       }
       if (run.cancelled) return;
       showProg(3, t("ocrCheck"), 100);
-      const read = KashifOcr.cleanOcr(joinParts(texts));
+      const read = KashifOcr.cleanOcr(KashifOcr.joinParts(texts));
       if (!read) { captionOnly(t("ocrNone")); return; }
       const text = [caption, read].filter(Boolean).join("\n");
       msg.value = text;
       setStatus(t("ocrDone"));
+      cutText = pic && !pic.complete ? text : null;
       render(text, "image");
-      if (pic && !pic.complete) { $("truncNote").textContent = t("imageCut"); $("truncNote").hidden = false; }
     } catch (err) { if (!run.cancelled) captionOnly(t("ocrFail")); }
     finally {
       if (pic) pic.close();
-      if (worker && !run.cancelled) worker.terminate().catch(() => {});
+      // Also after Cancel: the reader may have finished loading only after the button was pressed
+      if (worker) worker.terminate().catch(() => {});
       if (ocrRun === run) { ocrRun = null; hideProg(); }
       lock(false);
     }

@@ -10,8 +10,11 @@ const { execFileSync } = require("child_process");
 
 const root = path.join(__dirname, "..");
 const file = (f) => path.join(root, f);
-const read = (f) => fs.readFileSync(file(f), "utf8");
-const write = (f, s) => fs.writeFileSync(file(f), s);
+// Changes are collected and written together, so a missing pattern stops the release before any file is touched
+const pending = new Map();
+const read = (f) => (pending.has(f) ? pending.get(f) : fs.readFileSync(file(f), "utf8"));
+const write = (f, s) => pending.set(f, s);
+const saveAll = () => pending.forEach((s, f) => fs.writeFileSync(file(f), s));
 
 const v = process.argv[2];
 if (!/^\d+\.\d+\.\d+$/.test(v || "")) { console.error("Usage: node scripts/release.js X.Y.Z"); process.exit(1); }
@@ -45,6 +48,8 @@ const patterns = K.RULES.reduce((n, r) => n + r.re.length, 0);
 replaceOnce("README.md", /تضم \d+ نمطًا/, `تضم ${patterns} نمطًا`);
 replaceOnce("README.md", /\(\d+ رسالة احتيال و\d+ رسالة سليمة/, `(${scams} رسالة احتيال و${legit} رسالة سليمة`);
 replaceOnce("README.en.md", /Tuned test set: \d+ scam and \d+ normal messages/, `Tuned test set: ${scams} scam and ${legit} normal messages`);
+
+saveAll();
 
 // Plain line check (no regular expression built from input)
 const hasEntry = read("CHANGELOG.md").split("\n").some((l) => l === "## " + v || l.startsWith("## " + v + " "));
