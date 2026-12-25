@@ -38,6 +38,9 @@ const code = gradle.includes(`versionName "${v}"`) ? oldCode : oldCode + 1;
 replaceOnce("android/app/build.gradle", /versionCode \d+/, `versionCode ${code}`);
 replaceOnce("android/app/build.gradle", /versionName "[^"]*"/, `versionName "${v}"`);
 
+// iPhone app
+replaceOnce("ios/project.yml", /MARKETING_VERSION: "[^"]*"/, `MARKETING_VERSION: "${v}"`);
+
 // Real figures from the test corpus into the README
 const K = require(file("src/engine.js"));
 const C = require(file("tests/corpus.js"));
