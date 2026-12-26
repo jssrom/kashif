@@ -5,9 +5,13 @@ const K = require("../src/engine.js");
 const { I18N, LANGS } = require("../src/i18n.js");
 
 // Every id the engine can produce, read from the source so new rules are caught
-const src = fs.readFileSync(__dirname + "/../src/engine.js", "utf8");
+// (the engine is in several files: the signs are in rules.js and links.js, the advice in advice.js)
+const parts = __dirname + "/../src/engine/";
+const src = [__dirname + "/../src/engine.js", ...fs.readdirSync(parts).map((f) => parts + f)].map((f) => fs.readFileSync(f, "utf8")).join("\n");
 const reasonIds = [...new Set([...src.matchAll(/id: "([a-z0-9-]+)"/g)].map((m) => m[1]))];
-const adviceBlock = src.slice(src.indexOf("var ADVICE = {"), src.indexOf("// Main check"));
+const adviceSrc = fs.readFileSync(parts + "advice.js", "utf8");
+const adviceBlock = adviceSrc.slice(adviceSrc.indexOf("var ADVICE = {"));
+assert.ok(adviceBlock.length > 1000 && reasonIds.length > 80, "the signs and the advice were found in the source");
 const adviceIds = [...adviceBlock.matchAll(/\["([a-z0-9-]+)", "/g)].map((m) => m[1]);
 reasonIds.push("qr-dest-none");
 

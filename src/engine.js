@@ -366,6 +366,7 @@
     askAgainWithout(["urgency"], /(يصل|تصل|سيصل|ستصل|وصول|الوصول|التوصيل|التسليم|اخلاء|ستظهر|سيعاد|يرجع|يطلع|ايداعه|اضافه المبلغ|استلمها|استلامها)[^.\n]{0,45}خلال \S+ ?\S+/);
     askAgainWithout(["id-update", "update-data"], /(تم|جري|نتيجه|طلبك) (تجديد|تحديث|تعديل|استلام طلبك|قبول طلبك|تاكيد موعدك|لتجديد|لتحديث)[^.\n]{0,60}/);
     askAgainWithout(["card", "callback"], cardNumberCall, true);
+    if (!links.length && !phones.length) askAgainWithout(["otp"], /\b(otp|code|pin|mpin|password)\b[^.\n]{0,30}\b(na|mat|nahi) (kar\w*|bata\w*|share|de\w*|dijiye)\b|\bkisi (ko|ke)\b[^.\n]{0,30}\b(otp|code|pin)\b[^.\n]{0,20}\b(na|mat|nahi)\b|(ओटीपी|कोड|पिन)[^.।\n]{0,40}(न|ना|मत) (बताएं|साझा|शेयर|दें)|(ওটিপি|কোড|পিন)[^.।\n]{0,40}(দেবেন|দিবেন|বলবেন|শেয়ার করবেন) না|(او ٹی پی|کوڈ|پن)[^.۔\n]{0,40}(نہ|مت) (بتائیں|شیئر|دیں)/);
     askAgainWithout(["otp"], /(اتصل|اتصال|كلم|يبي|يقول)[^\n]{0,60}(ما عطيته|ما عطيتهم|ما عطاه|وسكر|وقفلت|سكرت)|(بعد|بسبب) ادخال الرقم السري|(^|[^ء-ي])(لا|لن|ما|عدم|بعدم|ولا) (احد )?(تشارك|تعط|يعط|تفصح|مشاركه|نطلب|يطلب|عطيت|تقم ابدا باعطاء)[^.\n]{0,60}/, !/(غيري|سوي|ارسل|ارسال|زود|تزويد|عطني|اعطني|iban|ايبان|تحويل|ادفع|رابط)/.test(norm) && links.length === 0 && phones.length === 0);
 
     // Signs that come only from an institution's number or an official link next to the word "code"
@@ -398,10 +399,13 @@
     // number behind your card. No other link, no person's number, no request. What it says may still be untrue, so one
     // sign stays, and the result keeps its warning.
     var OWN_CHANNEL = /(التطبيق|تطبيقنا|تطبيق (البنك|ابشر|نفاذ|توكلنا|سهل|هويتي|mystc)|منصه (ابشر|ايفاء|نفاذ|توكلنا)|(عبر|من خلال|في) (ابشر|سداد|ايفاء)|القنوات (البنكيه )?الرسميه|اقرب (فرع|صراف)|(ظهر|خلف|ورا|وراء) (البطاقه|بطاقتك)|الرقم الموحد)/;
+    // The same in Hindi, Urdu, Bengali and Filipino, in their letters or in Latin ones
+    var OWN_CHANNEL_WORLD = /\b(nearest branch|(official|mobile|banking) app|branch (me|mein|visit|se)|branch visit|app (me|mein|se|kholen|kholein|open|check)|sa app|sa branch)\b|(नजदीकी शाखा|शाखा में|ऐप (में|से|खोल))|(قریبی برانچ|برانچ (سے|میں)|ایپ (سے|میں))|(নিকটস্থ শাখা|শাখায়|অ্যাপ থেকে|অ্যাপে)/;
+    var arabicText = /[ء-ي]/.test(norm) && !/[ٹڈڑںھگچپ]/.test(text);
     var NOTICES = ["urgency", "fine", "login-alert", "id-update", "update-data", "generic-greeting", "parcel", "refund", "utility",
       "suspended", "id-app-login", "customs-hold", "phone-call-given"];
-    var ownNotice = score >= 3 && !asksForSomething() && (OWN_CHANNEL.test(norm) || links.length > 0) && !(links.length === 0 && /رابط|اضغط/.test(norm)) && !/ارسال|تزويد|صوره|تيليج|تليج|تلجرام|واتس|@/.test(norm) &&
-      phones.every(function (p) { return institutionNumber(p.raw); }) && /[ء-ي]/.test(norm) &&
+    var ownNotice = score >= 3 && !asksForSomething() && (arabicText ? OWN_CHANNEL.test(norm) || links.length > 0 : OWN_CHANNEL_WORLD.test(norm)) && !(links.length === 0 && /رابط|اضغط|\blink\b|\bclick\b|لنک|کلک|लिंक|क्लिक|লিংক|ক্লিক/.test(norm)) && !/ارسال|تزويد|صوره|تيليج|تليج|تلجرام|واتس|@/.test(norm) &&
+      phones.every(function (p) { return institutionNumber(p.raw); }) &&
       hits.every(function (h) { return NOTICES.indexOf(h.id) >= 0; });
     if (ownNotice) {
       hits = hits.sort(function (a, b) { return a.weight - b.weight; }).slice(0, 1);
@@ -413,10 +417,10 @@
     // A shop's advert with a shortened link: worth a note, not a warning. Not when it speaks of a bank, a prize, an account or a
     // job, asks for anything, or promises an unlikely discount.
     var shopAdvert = links.length > 0 && links.every(function (l) { return l.signs.some(function (x) { return x.id === "link-short"; }); }) &&
-      /(خصم|تخفيض|عروض|عرض خاص|توصيل مجاني|التوصيل مجان|اسعار اقل)/.test(norm) &&
-      !/(بنك|مصرف|جايز|جوايز|فزت|ربحت|مبروك|بطاقت|حساب|رمز|مخالف|غرام|فاتور|استثم|راتب|وظيف|قرض|نقاط|شحنت|طرد|هويه|ارسل|سجل|سدد|سداد|قسط|ادفع|مهله|اشتراك)/.test(norm) &&
+      /(خصم|تخفيض|عروض|عرض خاص|توصيل مجاني|التوصيل مجان|اسعار اقل)|\d ?(gb|mb|জিবি|এমবি|মিনিট|মি\.|minutes?)(?![a-z])|ডিসকাউন্ট|ছাড়|কালেকশন|শাখায়|flat \d+% (off|discount)/.test(norm) &&
+      !/(بنك|مصرف|جايز|جوايز|فزت|ربحت|مبروك|بطاقت|حساب|رمز|مخالف|غرام|فاتور|استثم|راتب|وظيف|قرض|نقاط|شحنت|طرد|هويه|ارسل|سجل|سدد|سداد|قسط|ادفع|مهله|اشتراك)|\b(bank|account|otp|pin|prize|won|winner|win|jit\w*|job|income|loan|invest\w*|card|kyc|verify|suspend\w*|parcel|package|claim|free gift)\b|ব্যাংক|অ্যাকাউন্ট|একাউন্ট|ওটিপি|পিন |পুরস্কার|জিত|লটারি|চাকরি|ইনকাম|লোন|বিনিয়োগ|বাজি|কার্ড/.test(norm) &&
       !/(^|\D)([89]\d|100) ?[%٪]|[%٪] ?([89]\d|100)(\D|$)/.test(norm) &&
-      hits.every(function (h) { return h.id === "urgency"; }) && linkSigns.every(function (x) { return x.id === "link-short" || x.id === "link-http"; });
+      hits.every(function (h) { return h.id === "urgency" || (h.id === "refund" && /ক্যাশব্যাক|cashback/.test(norm) && /[ক-হ]|\btk\b|৳|\dtk/.test(norm)) || h.id === "link-with-ask"; }) && linkSigns.every(function (x) { return x.id === "link-short" || x.id === "link-http"; });
     if (shopAdvert) {
       hits = [];
       linkSigns = linkSigns.filter(function (x) { return x.id === "link-short"; }).map(function (x) {
@@ -645,7 +649,7 @@
   K.checkPart = checkPart;
 
   var api = { check: check, normalize: normalize, extractLinks: extractLinks,
-              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, MAX_TOTAL: MAX_TOTAL, warningText: warningText, maskPersonal: maskPersonal, reportText: reportText, modelFeatures: K.modelFeatures, modelIsArabic: K.modelIsArabic, modelScore: K.modelScore, parseChat: parseChat, RULES: RULES, findPhones: findPhones, qrInfo: qrInfo, regionName: regionName, version: "0.18.0" };
+              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, MAX_TOTAL: MAX_TOTAL, warningText: warningText, maskPersonal: maskPersonal, reportText: reportText, modelFeatures: K.modelFeatures, modelIsArabic: K.modelIsArabic, modelScore: K.modelScore, parseChat: parseChat, RULES: RULES, findPhones: findPhones, qrInfo: qrInfo, regionName: regionName, version: "0.19.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Kashif = api;
 })(typeof self !== "undefined" ? self : this);
