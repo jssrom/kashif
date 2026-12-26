@@ -199,6 +199,8 @@
     sohar: ["soharinternational.com"], ahlibank: ["ahlibank.om"], alizz: ["alizzislamic.com", "alizzislamic.om"],
     rop: ["rop.gov.om"], emirates: ["emirates.com"], qatarairways: ["qatarairways.com"], omanair: ["omanair.com"],
     salamair: ["salamair.com"], talabat: ["talabat.com"], noon: ["noon.com"], careem: ["careem.com"], uber: ["uber.com"],
+    // Saudi sites, checked in December 2026: the operators' and the post's own pages; absher.sa as named by the platform itself
+    zain: ["zain.com"], stc: ["stc.com.sa"], absher: ["absher.sa"], saudipost: ["splonline.com.sa"],
     binance: ["binance.com"], visa: ["visa.com"], mastercard: ["mastercard.com"]
   };
   var OFFICIAL_OWNER = {};

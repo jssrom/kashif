@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+**Arabic scams, Gulf and Egyptian wording.** On messages not used for learning: real Arabic scams caught 71% (from 61%, 38 messages),
+those written by other authors 81% (from 71%, 294 messages). Details and limits: `docs/measuring.md`.
+
+- **Newly recognised:** "extra salary without leaving your job", a lawsuit in your name, a parcel that needs a new address, a code that
+  is about to arrive, a password or a photo of the card, guaranteed monthly profit, a job you pay to join, a relative or a boss
+  who needs money or gift cards, and transfers to a wallet, Vodafone Cash or InstaPay.
+- **Fewer false alarms:** Zain's Saudi site was called an imitation of Zain. The official sites of Zain, stc, Absher and Saudi Post
+  are now known, a notice that sends you to an official site is no longer "a link with a request for money", and a shop's loyalty
+  points used at the branch are not a bank scam.
+- The small model also learned from Arabic messages (`docs/model.md`). Hindi, Urdu, Filipino and Bengali scams are caught slightly
+  less often: 46 of 140, from 50.
+
 ## 0.17.0 — 2026-12-26
 
 **A small statistical model, on the device.** It adds one sign when the wording resembles scam messages that people reported

@@ -316,7 +316,9 @@
                     "order-link", "id-app-login", "deposit-first"];
     // "Track your parcel at…" is ordinary; a problem you must fix through the link is not
     var PARCEL_PROBLEM = /(fail|unable|could ?n[o']t|unsuccessful|missed|attempt|return|address|fee\b|charge|confirm|re-?schedul|update|hold|held|pay\b|paid|waiting|pending|verify|within|تعذر|فشل|عنوان|رسوم|ادفع|سدد|تحديث|تاكيد|محجوز|معلق|پته|فيس|पता|शुल्क|ঠিকানা|ফি |bayad|kulang|hindi)/;
-    var hasDangerousAsk = hits.some(function (h) { return strongAsks.indexOf(h.id) >= 0; }) ||
+    // A notice whose only links are the company's own site or a government one ("pay it at absher.sa") is not that mix
+    var unknownLink = riskySigns.length > 0 || links.some(function (l) { return l.chat || (!l.official && !l.restricted); });
+    var hasDangerousAsk = hits.some(function (h) { return strongAsks.indexOf(h.id) >= 0 && (unknownLink || h.id === "otp" || h.id === "card"); }) ||
       // a parcel or refund message is ordinary when its link is the company's own; any other site is a reason to look twice
       ((riskySigns.length > 0 || links.some(function (l) { return !l.official && !l.restricted && !l.chat; })) &&
         hits.some(function (h) { return softAsks.indexOf(h.id) >= 0 && (h.id !== "parcel" || riskySigns.length > 0 || PARCEL_PROBLEM.test(norm)); }));
@@ -357,7 +359,7 @@
     var asksForCode = K.OTP_ASKS.some(function (re) { return re.test(norm); });
     var givesCode = GIVES_CODE.test(norm);
     var looksLikeRealCode = givesCode && !asksForCode &&
-      (/(لا تشارك|لا تعطي|لا تعط|لا تفصح|do not_share|don'?t_share|never_share|do not share|don'?t share|never share|huwag_|كسي (كو|سي|كي ساته).{0,15}(نه|مت) |شيير نه |(किसी|शेयर|साझा).{0,20}(न|ना|मत|नहीं) |(কাউকে|কারো|শেযার).{0,30} না)/.test(norm) || !hits.some(function (h) { return ["otp", "generic-greeting", "login-alert", "urgency", "phone-call-given", "link-with-ask", "callback"].indexOf(h.id) < 0; })) &&
+      (/(لا تشارك|لا تعطي|لا تعط|لا تفصح|لن (نطلب|يطلب) .{0,20}(الرمز|الكود)|do not_share|don'?t_share|never_share|do not share|don'?t share|never share|huwag_|كسي (كو|سي|كي ساته).{0,15}(نه|مت) |شيير نه |(किसी|शेयर|साझा).{0,20}(न|ना|मत|नहीं) |(কাউকে|কারো|শেযার).{0,30} না)/.test(norm) || !hits.some(function (h) { return ["otp", "generic-greeting", "login-alert", "urgency", "phone-call-given", "link-with-ask", "callback"].indexOf(h.id) < 0; })) &&
       !hits.some(function (h) { return h.id === "code-by-mistake"; }) && !asksForSomething();
     if (looksLikeRealCode && !opts.rest) {
       // Cancel only the "asks for a code" sign itself: other signs (a charity account, a fee) still count
