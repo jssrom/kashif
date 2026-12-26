@@ -304,7 +304,74 @@
     return null;
   }
 
+  // Links that only pass you on to another site: google.com/url?q=…, l.facebook.com/l.php?u=…, bing.com/ck/a?u=…
+  // The name you see is well known; the site that opens is the one inside. Returns that inner address, or null.
+  /** @type {[RegExp, RegExp, string[]][]} */
+  var REDIRECT_PARAMS = [
+    [/^google\.[a-z.]{2,6}$/, /^\/(url|imgres|aclk|interstitial)$/, ["q", "url", "adurl", "imgrefurl"]],
+    [/^(l|lm)\.(facebook|instagram|messenger)\.com$/, /^\//, ["u"]], [/^(m\.)?facebook\.com$/, /^\/(l\.php|flx\/warn\/?)$/, ["u"]],
+    [/^bing\.com$/, /^\/(ck\/a|alink\/link)$/, ["u", "url"]], [/^(m\.)?youtube\.com$/, /^\/redirect$/, ["q"]],
+    [/^linkedin\.com$/, /^\/(redir\/redirect|safety\/go)$/, ["url"]], [/(^|\.)safelinks\.protection\.outlook\.com$/, /^\//, ["url"]],
+    [/^duckduckgo\.com$/, /^\/l\/?$/, ["uddg"]], [/^(m\.)?vk\.com$/, /^\/away(\.php)?$/, ["to"]], [/^t\.umblr\.com$/, /^\/redirect$/, ["z"]],
+    [/^slack-redir\.net$/, /^\/link$/, ["url"]], [/^(r\.search|search)\.yahoo\.com$/, /^\//, ["RU"]]
+  ];
+  // No atob() or URL in the iPhone share extension (JavaScriptCore alone), so both are done by hand here
+  function fromBase64(v) {
+    var abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", out = "", bits = 0, n = 0;
+    v = v.replace(/-/g, "+").replace(/_/g, "/");
+    for (var i = 0; i < v.length; i++) {
+      var d = abc.indexOf(v[i]); if (d < 0) break;
+      bits = (bits << 6 | d) & 0xFFFFFF; n += 6;
+      if (n >= 8) { n -= 8; out += String.fromCharCode(bits >> n & 255); }
+    }
+    return out;
+  }
+  function decode(v) { try { return decodeURIComponent(String(v).replace(/\+/g, " ")); } catch (e) { return String(v); } }
+  /** @param {any} v @returns {string | null} */
+  function asAddress(v) {
+    if (!v) return null;
+    var s = String(v).trim();
+    if (/^a1[A-Za-z0-9_\-]{8,}$/.test(s)) {       // Bing writes the address in base64 after "a1"
+      s = fromBase64(s.slice(2));
+    }
+    if (!/^https?:\/\//i.test(s)) { if (/^[a-z][a-z0-9+.\-]*:/i.test(s) || !BARE_RE.test(s)) return null; s = "https://" + s; }
+    return s;
+  }
+  function redirectTarget(link) {
+    var parts = /^(?:https?:\/\/)?[^/?#\\]+([^?#]*)(?:\?([^#]*))?/i.exec(link); if (!parts) return null;
+    var host = hostOf(link), path = parts[1] || "/", query = {}, m;
+    (parts[2] || "").split("&").forEach(function (kv) {
+      var at = kv.indexOf("="); if (at > 0 && !(kv.slice(0, at) in query)) query[kv.slice(0, at)] = decode(kv.slice(at + 1));
+    });
+    // AMP copies: google.com/amp/s/site/page, site-name.cdn.ampproject.org/c/s/site/page
+    if ((/^google\./.test(host) && (m = /^\/amp\/(?:s\/)?([^/].*)$/.exec(path))) ||
+        (/(^|\.)cdn\.ampproject\.org$/.test(host) && (m = /^\/[a-z]\/(?:s\/)?([^/].*)$/.exec(path)))) return asAddress(decode(m[1]));
+    // Google Translate pages: verify--bank-top.translate.goog is verify-bank.top
+    if ((m = /^([a-z0-9-]+)\.translate\.goog$/.exec(host))) return asAddress(m[1].replace(/--/g, "\u0000").replace(/-/g, ".").replace(/\u0000/g, "-"));
+    for (var i = 0; i < REDIRECT_PARAMS.length; i++) {
+      var r = REDIRECT_PARAMS[i];
+      if (!r[0].test(host) || !r[1].test(path)) continue;
+      for (var j = 0; j < r[2].length; j++) { var to = asAddress(query[r[2][j]]); if (to) return to; }
+      // Yahoo puts it in the path: /RU=https%3a%2f%2fsite/RK=…
+      if ((m = /\/RU=([^/]+)\//.exec(path))) return asAddress(decode(m[1]));
+    }
+    return null;
+  }
+
+  // The link, or the site it passes you on to (followed up to 3 times), analysed
   function analyseLink(link, opts) {
+    var via = null, at = link;
+    for (var n = 0; n < 3; n++) { var to = redirectTarget(at); if (!to) break; if (!via) via = hostOf(link); at = to; }
+    var a = analyseSite(at, opts);
+    if (!via) return a;
+    a.link = link; a.via = via;
+    if (!a.official) a.signs.push({ id: "link-redirect", weight: 1, params: { host: via, real: a.real },
+      reason: "الرابط يبدأ بـ «" + via + "» لكنه يحوّلك إلى موقع آخر: «" + a.real + "»" });
+    return a;
+  }
+
+  /** @returns {any} */
+  function analyseSite(link, opts) {
     var host = hostOf(link);
     var signs = [];
     var parts = host.split(".");
@@ -401,5 +468,5 @@
     return { restricted: restricted, link: link, host: host, real: real, signs: signs, official: official || null };
   }
 
-  K.SHORTENERS = SHORTENERS; K.RISKY_TLDS = RISKY_TLDS; K.BAIT_WORDS = BAIT_WORDS; K.HOSTCH = HOSTCH; K.URL_RE = URL_RE; K.TOKEN_RE = TOKEN_RE; K.LEAD_RE = LEAD_RE; K.SCHEME_RE = SCHEME_RE; K.BARE_RE = BARE_RE; K.MAX_TOKEN = MAX_TOKEN; K.TLDS = TLDS; K.SENTENCE_WORDS = SENTENCE_WORDS; K.realBareLink = realBareLink; K.cutGluedArabic = cutGluedArabic; K.SPACED_TLDS = SPACED_TLDS; K.LINK_INVISIBLE = LINK_INVISIBLE; K.linkView = linkView; K.findLinks = findLinks; K.extractLinks = extractLinks; K.legacyHostOf = legacyHostOf; K.hostOf = hostOf; K.SECOND_LEVEL = SECOND_LEVEL; K.realDomain = realDomain; K.BRANDS = BRANDS; K.OFFICIAL = OFFICIAL; K.OFFICIAL_OWNER = OFFICIAL_OWNER; K.CHAT_HOSTS = CHAT_HOSTS; K.NOT_LOOKALIKE = NOT_LOOKALIKE; K.editDistance = editDistance; K.unswap = unswap; K.lookalikeOf = lookalikeOf; K.RESTRICTED_RE = RESTRICTED_RE; K.OPEN_CC = OPEN_CC; K.WORDISH_RE = WORDISH_RE; K.LATIN_RE = LATIN_RE; K.GRCY_RE = GRCY_RE; K.GLUE_WORDS = GLUE_WORDS; K.gluedBrandOf = gluedBrandOf; K.brandIn = brandIn; K.USER_HOSTS = USER_HOSTS; K.USER_SUFFIXES = USER_SUFFIXES; K.OWN_SITES = OWN_SITES; K.userHostOf = userHostOf; K.analyseLink = analyseLink;
+  K.redirectTarget = redirectTarget; K.SHORTENERS = SHORTENERS; K.RISKY_TLDS = RISKY_TLDS; K.BAIT_WORDS = BAIT_WORDS; K.HOSTCH = HOSTCH; K.URL_RE = URL_RE; K.TOKEN_RE = TOKEN_RE; K.LEAD_RE = LEAD_RE; K.SCHEME_RE = SCHEME_RE; K.BARE_RE = BARE_RE; K.MAX_TOKEN = MAX_TOKEN; K.TLDS = TLDS; K.SENTENCE_WORDS = SENTENCE_WORDS; K.realBareLink = realBareLink; K.cutGluedArabic = cutGluedArabic; K.SPACED_TLDS = SPACED_TLDS; K.LINK_INVISIBLE = LINK_INVISIBLE; K.linkView = linkView; K.findLinks = findLinks; K.extractLinks = extractLinks; K.legacyHostOf = legacyHostOf; K.hostOf = hostOf; K.SECOND_LEVEL = SECOND_LEVEL; K.realDomain = realDomain; K.BRANDS = BRANDS; K.OFFICIAL = OFFICIAL; K.OFFICIAL_OWNER = OFFICIAL_OWNER; K.CHAT_HOSTS = CHAT_HOSTS; K.NOT_LOOKALIKE = NOT_LOOKALIKE; K.editDistance = editDistance; K.unswap = unswap; K.lookalikeOf = lookalikeOf; K.RESTRICTED_RE = RESTRICTED_RE; K.OPEN_CC = OPEN_CC; K.WORDISH_RE = WORDISH_RE; K.LATIN_RE = LATIN_RE; K.GRCY_RE = GRCY_RE; K.GLUE_WORDS = GLUE_WORDS; K.gluedBrandOf = gluedBrandOf; K.brandIn = brandIn; K.USER_HOSTS = USER_HOSTS; K.USER_SUFFIXES = USER_SUFFIXES; K.OWN_SITES = OWN_SITES; K.userHostOf = userHostOf; K.analyseLink = analyseLink;
 });

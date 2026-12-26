@@ -24,6 +24,8 @@ export interface LinkInfo {
   real: string;
   /** The organisation when the link is a known official site, else null */
   official: string | null;
+  /** The well-known site this link passes through first, e.g. "google.com" for google.com/url?q=… */
+  via?: string;
 }
 
 export interface PhoneInfo {
@@ -44,7 +46,9 @@ export interface QrInfo {
 export interface Span {
   start: number;
   end: number;
+  /** The sign that marked this part (the first one, when several overlap) */
   id?: string;
+  /** "link" when a link was marked */
   tag?: string;
 }
 
@@ -61,12 +65,23 @@ export interface Result {
   /** True when the message was longer than MAX_TOTAL and only its beginning and end were checked */
   truncated: boolean;
   /** Set when the text was a WhatsApp chat (3 or more messages) */
-  chat?: { messages: number; senders: number };
+  chat?: ChatInfo;
+}
+
+export interface ChatInfo {
+  messages: number;
+  senders: number;
+  /** The senders' names, as written in the chat (never put in a report or warning) */
+  names: string[];
+  /** The message that raised the signs, when there are any. `from` and `to`: that person's messages that were read together with it */
+  flagged?: { number: number; who: string; text: string; from: number; to: number };
 }
 
 export interface CheckOptions {
   /** "qr" when the text came from a QR code */
-  source?: "text" | "qr";
+  source?: "text" | "qr" | "image";
+  /** The reader's own name in a WhatsApp chat: their messages are left out of the check */
+  me?: string;
 }
 
 export interface LinkSign {
@@ -87,6 +102,8 @@ export interface LinkAnalysis {
 export interface ChatMessage {
   who: string;
   text: string;
+  /** For each line of the message: its position in `text`, and in the original text */
+  at: number[][];
 }
 
 export interface Rule {
@@ -132,8 +149,10 @@ export function lookalikeOf(name: string): string | null;
 export function warningText(message: string, siteUrl?: string, strings?: WarningStrings): string;
 /** The text with emails, greeted names and long numbers replaced by "•••" (amounts of money are kept) */
 export function maskPersonal(text: string): string;
+/** What to send when reporting a message: personal details hidden, links unclickable, the suspicious site's name kept */
+export function reportText(message: string, result?: Result): string;
 /** The messages of a WhatsApp chat (copied or exported), or null when the text is not one */
-export function parseChat(text: string): { messages: ChatMessage[]; senders: number } | null;
+export function parseChat(text: string): { messages: ChatMessage[]; senders: number; names: string[] } | null;
 /** Phone numbers found in a text */
 export function findPhones(text: string): FoundPhone[];
 /** What a QR code's contents do (payment, WhatsApp link, Wi-Fi, …) */

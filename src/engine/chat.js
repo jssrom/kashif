@@ -26,33 +26,46 @@
     var msgs = [], pos = 0;
     flat.split("\n").forEach(function (line) {
       var m = CHAT_LINE.exec(line.replace(/^\s+/, ""));
-      if (m) msgs.push({ who: m[1].trim(), start: pos + line.indexOf(m[0].trim().charAt(0)) + m[0].trim().length, text: "" });
+      if (m) msgs.push({ who: m[1].trim(), text: "", at: [] });
       if (msgs.length) {
         var last = msgs[msgs.length - 1];
         var body = m ? line.replace(/^\s+/, "").slice(m[0].length) : line;
-        last.text += (last.text ? "\n" : "") + src.substr(pos + (line.length - body.length), body.length).replace(/\r$/, "");
+        if (last.text) last.text += "\n";
+        // Where each line of this message is in the original, so a sign can be shown in its place
+        last.at.push([last.text.length, pos + (line.length - body.length)]);
+        last.text += src.substr(pos + (line.length - body.length), body.length).replace(/\r$/, "");
       }
       pos += line.length + 1;
     });
     // Empty lines and WhatsApp's own notes ("image omitted", "This message was deleted") are not messages
     msgs = msgs.filter(function (x) { return x.text.trim() && !CHAT_NOTE.test(x.text); });
     if (msgs.length < 3) return null;
-    var who = {}; msgs.forEach(function (x) { who[x.who] = 1; });
-    return { messages: msgs.map(function (x) { return { who: x.who, text: x.text }; }), senders: Object.keys(who).length };
+    var who = Object.create(null); msgs.forEach(function (x) { who[x.who] = 1; });
+    return { messages: msgs.map(function (x) { return { who: x.who, text: x.text, at: x.at }; }), senders: Object.keys(who).length, names: Object.keys(who) };
   }
   // How a long scam starts (a wrong number or a friendly hello from a stranger) and where it goes (money)
   var CHAT_OPENER = /^\W*(hi|hello|hey|good (morning|evening|afternoon)|how are you( doing)?|nice to meet you|مرحبا|السلام عليكم|هلا|اهلا|كيف حالك|صباح الخير|مساء الخير|تشرفنا)\W*$/i;
   var CHAT_MONEY = ["invest", "crypto", "invest-group", "shares", "like-earn", "job", "money", "deposit-first", "gift-card",
                     "recruitment-fee", "upfront-fee", "loan", "money-mule", "safe-account", "fund-recovery"];
-  function chatEscalation(chat) {
-    var opener = -1, money = -1, who = null;
-    chat.messages.slice(0, 80).forEach(function (m, i) {
-      var r = K.checkPart(m.text);
-      var ids = r.reasons.map(function (x) { return x.id; });
-      if (opener < 0 && (ids.indexOf("wrong-number") >= 0 || CHAT_OPENER.test(normalize(m.text).trim()))) { opener = i; who = m.who; }
-      else if (opener >= 0 && money < 0 && m.who === who && ids.some(function (id) { return CHAT_MONEY.indexOf(id) >= 0; })) money = i;
+  // Someone who asks "who is this?" does not know the sender
+  var CHAT_WHO = /(who('?s| is| are) (this|that|you)|do i know you|wrong number|من معي|من معاي|من انت|مين معي|مين معاي|منو معي|منو انت|من انتي|رقم غلط|الرقم غلط|غلطان|کون (ہے|ہیں|ہو)|कौन (है|हैं|हो|बोल)|আপনি কে|কে আপনি|sino (ka|po|to|ito))/;
+  CHAT_WHO = new RegExp(K.foldWithMap(CHAT_WHO.source, true).text);   // letters written as the folded text has them
+  // Messages checked one by one (the first 200)
+  function chatEscalation(chat, me) {
+    var first = Object.create(null), found = null, prev = null;
+    chat.messages.slice(0, 200).some(function (m, i) {
+      var text = normalize(m.text).trim();
+      if (CHAT_WHO.test(text) && prev && prev !== m.who) { if (first[prev]) first[prev].stranger = true; }
+      prev = m.who;
+      if (m.who === me) return false;
+      var ids = K.checkPart(m.text).reasons.map(function (x) { return x.id; });
+      var f = first[m.who], wrong = ids.indexOf("wrong-number") >= 0;
+      if (wrong || (!f && CHAT_OPENER.test(text))) { first[m.who] = { at: f ? f.at : i, stranger: wrong || !!(f && f.stranger) || /^[+\d][\d ()\-]{6,}$/.test(m.who) }; return false; }
+      // A greeting from family followed by "send me 20 rials" is ordinary: only a stranger's hello counts
+      if (f && f.stranger && ids.some(function (id) { return CHAT_MONEY.indexOf(id) >= 0; })) { found = { opener: f.at + 1, money: i + 1, who: m.who }; return true; }
+      return false;
     });
-    return opener >= 0 && money > opener ? { opener: opener + 1, money: money + 1 } : null;
+    return found;
   }
 
   K.CHAT_LINE = CHAT_LINE; K.CHAT_NOTE = CHAT_NOTE; K.parseChat = parseChat; K.CHAT_OPENER = CHAT_OPENER; K.CHAT_MONEY = CHAT_MONEY; K.chatEscalation = chatEscalation;

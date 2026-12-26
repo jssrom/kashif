@@ -662,6 +662,10 @@
     "login-alert": [/\b(new|unknown|unrecogni[sz]ed|unusual|suspicious) (device|payee|log-?in|sign-?in|sign in|activity|transaction)\b.{0,130}(https?:|\bvisit\b|\bclick\b|\bverify\b|\bconfirm\b)/, /\b(placed|put) (a |an )?(temporary )?(hold|restriction|limit)s? on\b/],
     "tx-confirm": [/\b(if (this|it|that) (was|is) ?(n[o']t|not) (you|done by you)|if you did ?(n[o']t|not) (make|request|authori[sz]e|recogni[sz]e|attempt|set)|was(n't| not) you|not you)\b.{0,60}(https?:|\bvisit\b|\bclick\b|\blink\b|\bcancel (at|via|here)\b)/],
     "otp": [
+      // "The numbers that reached you", with no word for "code"
+      /(زودنا|زودني|عطني|عطنا|اعطني|اعطنا|قول لي|قولي لي|قل لي|قولي|ارسل|ارسلي|ارسل لي|اقرا لي|خبرني|ابعت|ابعتلي|هات|دزلي|املي علي).{0,14}(الارقام|رقم (التاكيد|التحقق|التفعيل)) (اللي|الي|التي|الذي|يلي) .{0,8}(وصلك|وصلتك|وصلت لك|جاك|جتك|جاتك|اجاك|اجتك|يوصلك|توصلك|تصلك|يصلك|ستصلك|بتوصلك|بيوصلك|يجيك|تجيك)/,
+      /(قول لي|قولي|قل لي|عطني|اعطني|ارسل|زودنا|خبرني).{0,8}الرقم (اللي|الي|الذي|يلي) .{0,8}(وصلك|جاك|اجاك|يوصلك|يصلك|يجيك) .{0,10}(رساله|الرساله|sms|واتساب)/,
+      /\b(send|give|tell|read|share|forward)\b.{0,14}\b(the|those|that)\b.{0,8}\b(numbers?|digits)\b.{0,14}\b(you|u) (just |have |will |are about to )?(got|gotten|get|received?)\b/,
       /\b(code|otp|pin|mpin|password)\b(?:(?! na | mat | nahi | not ).){0,60}\b(bata ?dein|bata ?den|bata ?do|batayen|batao|bhejein|bhejen|bhejo|bhej ?dein|bhej ?do|forward karein|reply karein|share karein|share karo)\b/],
     "code-by-mistake": [/\b(code|otp|digits)\b.{0,60}\b(by mistake|galti se)\b|\bgalti se\b.{0,40}\b(code|otp)\b/],
     "suspended": [

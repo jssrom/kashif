@@ -87,18 +87,38 @@
 
   function normalize(text) { return foldWithMap(text, false).text; }
 
-  // Second view of the text with spaced-out Arabic letters joined: "ر م ز" → "رمز"
+  // Words scammers write with digits or symbols in place of letters: "0TP", "acc0unt", "ver1fy"
+  var LEET = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i" };
+  var LEET_WORDS = " otp code pin password passcode account suspended blocked locked verify verification confirm bank card cards " +
+    "credit debit prize winner reward gift claim login click link update urgent whatsapp paypal invest investment bitcoin crypto refund parcel delivery customs ";
+  function unleet(word) {
+    if (!/[a-z]/.test(word) || !/[013457@$!]/.test(word)) return null;
+    var w = word.replace(/[013457@$!]/g, function (c) { return LEET[c]; });
+    if (LEET_WORDS.indexOf(" " + w + " ") >= 0) return w;
+    w = word.replace(/1/g, "l").replace(/[03457@$!]/g, function (c) { return LEET[c]; });
+    return LEET_WORDS.indexOf(" " + w + " ") >= 0 ? w : null;
+  }
+
+  // Second view of the text with broken-up words put together: "ر م ز" and "الر.مز" → "رمز" and "الرمز",
+  // "O.T.P" and "c-o-d-e" → "otp" and "code", "0TP" → "otp". It is read next to the normal view, never instead of it.
   function joinSpacedLetters(folded) {
-    var t = folded.text, map = folded.map, out = [], m = [];
-    var re = /(^|\s)([\u0621-\u064A](?:[ .\-_*•·|][\u0621-\u064A]){2,})(?=[\s.،:,]|$)/g, last = 0, mt;
+    var t = folded.text, map = folded.map, out = [], m = [], last = 0, mt, changed = false;
+    var re = /(^|\s)([\u0621-\u064A](?:[ .\-_*•·|][\u0621-\u064A]){2,})(?=[\s.،:,]|$)|([\u0621-\u064A]+(?:[.\-_*•·|]{1,2}[\u0621-\u064A]+)+)|(^|[^a-z0-9])([a-z](?:[ .\-_*•·|][a-z]){2,})(?![a-z0-9])|([a-z0-9@$!]{3,20})/g;
+    function copy(to) { for (; last < to; last++) { out.push(t[last]); m.push(map[last]); } }
     while ((mt = re.exec(t))) {
-      var start = mt.index + mt[1].length;
-      for (var i = last; i < start; i++) { out.push(t[i]); m.push(map[i]); }
-      for (var j = start; j < start + mt[2].length; j++) if (/[\u0621-\u064A]/.test(t[j])) { out.push(t[j]); m.push(map[j]); }
-      last = start + mt[2].length;
+      if (mt[6]) {
+        var w = unleet(mt[6]); if (!w) continue;
+        copy(mt.index);
+        for (var i = 0; i < w.length; i++) { out.push(w[i]); m.push(map[mt.index + i]); }
+        last = mt.index + w.length; changed = true; continue;
+      }
+      var word = mt[2] || mt[3] || mt[5], start = mt.index + (mt[1] || mt[4] || "").length, end = start + word.length;
+      copy(start);
+      for (; last < end; last++) if (/[\u0621-\u064Aa-z]/.test(t[last])) { out.push(t[last]); m.push(map[last]); }
+      changed = true;
     }
-    if (last === 0) return null;
-    for (var k = last; k < t.length; k++) { out.push(t[k]); m.push(map[k]); }
+    if (!changed) return null;
+    copy(t.length);
     return { text: out.join(""), map: m };
   }
 
