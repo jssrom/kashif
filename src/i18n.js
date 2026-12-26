@@ -1480,6 +1480,23 @@
   };
   Object.keys(ADD15).forEach(function (lang) { Object.assign(I18N[lang].reasons, ADD15[lang]); });
 
+  // v0.19: invitations to casinos and betting (Arabic comes from the engine): [the sign, the advice]
+  var ADD19 = {
+    en: ["An invitation to a casino or betting through a link or chat from a stranger — the site may take your deposit and account details and never pay you",
+         "Don't deposit money or register your wallet or card on a betting site whose link came in a message."],
+    ur: ["کسی اجنبی کے لنک یا چیٹ سے جوئے یا کیسینو کی دعوت — یہ سائٹ آپ کی جمع رقم اور اکاؤنٹ کی معلومات لے سکتی ہے اور کچھ ادا نہ کرے",
+         "پیغام میں آئے لنک والی جوئے کی سائٹ پر پیسے جمع نہ کریں اور اپنا والٹ یا کارڈ درج نہ کریں۔"],
+    hi: ["किसी अनजान के लिंक या चैट से कैसीनो या सट्टे का न्योता — यह साइट आपका जमा पैसा और खाते की जानकारी ले सकती है और कुछ भी न चुकाए",
+         "मैसेज में आए लिंक वाली सट्टे की साइट पर पैसे जमा न करें और अपना वॉलेट या कार्ड न जोड़ें।"],
+    tl: ["Imbitasyon sa casino o pustahan mula sa link o chat ng hindi mo kilala — puwedeng kunin ng site ang deposito at detalye ng account mo at hindi ka bayaran",
+         "Huwag magdeposito o magrehistro ng wallet o card mo sa pasugalang ang link ay dumating sa mensahe."],
+    bn: ["অচেনা কারও লিংক বা চ্যাট থেকে ক্যাসিনো বা বাজির আমন্ত্রণ — সাইটটি আপনার জমা টাকা ও অ্যাকাউন্টের তথ্য নিয়ে কিছুই না দিতে পারে",
+         "মেসেজে আসা লিংকের বাজির সাইটে টাকা জমা দেবেন না, নিজের ওয়ালেট বা কার্ডও যোগ করবেন না।"]
+  };
+  Object.keys(ADD19).forEach(function (lang) {
+    I18N[lang].reasons["gambling"] = ADD19[lang][0]; I18N[lang].advice["gambling-nopay"] = ADD19[lang][1];
+  });
+
   // v0.17: links that pass you on to another site, and the statistical model's sign (Arabic comes from the engine)
   var ADD17 = {
     en: { "link-redirect": "The link starts with «{host}» but it sends you on to another site: «{real}»", "model": "The wording resembles real scam messages that people reported (a statistical estimate made on your device)" },

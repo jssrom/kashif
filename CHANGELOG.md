@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+**Filipino, Urdu, Hindi and Bengali as people write them,** in their own letters, in Latin letters and mixed. On messages not used for
+learning: Filipino scam texts that people received are caught 73% of the time (from 44%). All scams, most of them of unstated origin or
+made by a generator: Bengali 80% (from 60%), Urdu 89% (from 74%), Hindi 81% (from 74%). Details and limits: `docs/measuring.md`.
+
+- **New sign:** an invitation to a casino or betting through a link from a stranger, with its own advice, in all six languages.
+- **Newly recognised:** a relative in hospital or in jail who needs money, money "sent by mistake", a job with a visa or training fee,
+  certain monthly profit, an account "with a problem" and a number to call, a SIM or the power about to be cut.
+- **Fewer false alarms:** Bengali data-pack adverts with a shortened link, "do not tell anyone the code" in these languages, and bank
+  notices that send you only to a branch or the bank's own app.
+- The translation test reads every file of the engine again: since the engine was split it no longer noticed a missing translation.
+
 ## 0.18.0 — 2026-12-26
 
 **Arabic scams, Gulf and Egyptian wording.** On messages not used for learning: real Arabic scams caught 76% (from 61%, 38 messages),
