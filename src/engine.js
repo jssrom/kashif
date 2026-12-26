@@ -76,6 +76,9 @@
       }
     });
     if (!best) best = checkFull("", options);
+    // The long scam is one person's: the result shows that person's message, not someone else's signs
+    var esc = chatEscalation(chat, me);
+    if (esc && (!bestRun.length || msgs[bestRun[0]].who !== esc.who || bestRun[bestRun.length - 1] < esc.money - 1)) { bestRun = [esc.money - 1]; best = checkFull(msgs[esc.money - 1].text, options); }
     // The place of each marked part in the original text
     var starts = [], len = 0;
     bestRun.forEach(function (k) { starts.push([len, k]); len += msgs[k].text.length + 1; });
@@ -94,13 +97,11 @@
     if (links.length) best.links = best.links.concat(links.filter(function (l) { return !best.links.some(function (x) { return x.host === l.host && x.real === l.real; }); }));
     if (phones.length) best.phones = best.phones.concat(phones.filter(function (p) { return !best.phones.some(function (x) { return x.number === p.number; }); }));
     best.chat = { messages: msgs.length, senders: chat.senders, names: chat.names };
-    var esc = chatEscalation(chat, me);
     if (esc) {
       best.reasons.unshift({ id: "chat-escalation", weight: 4, params: { from: esc.opener, to: esc.money },
         reason: "المحادثة بدأت برقم خطأ أو تحية من غريب (الرسالة " + esc.opener + ") ثم انتقلت إلى المال أو الاستثمار (الرسالة " + esc.money + ") — هذا مسار شائع لاحتيال طويل" });
       best.reasons.sort(function (a, b) { return b.weight - a.weight; });
       best.score += 4;
-      if (bestRun.indexOf(esc.money - 1) < 0) bestRun = [esc.money - 1];
       best.level = levelOf(best.score);
       if (best.level !== "unclear" && best.advice.length < 3) best.advice = adviceFor(["invest", "chat", "general"], true);
     }
@@ -166,7 +167,8 @@
       // "25% off fines? The police denied it": the question is the rumour, not an offer
       if (p[0] === "\u0002") {
         p = p.slice(1);
-        if (kept.join(" ").length < 160 && /نفت|تنفي|ينفي|نفي |اشاعه|شايعه|غير صحيح|لا تصدق|\bfake\b|\bhoax\b|not true/.test(normalize(pieces.slice(i).join(" ")))) kept = [];
+        if (kept.join(" ").length < 160 && /خصم|مخالف|جايز|دعم|منحه|مكافا|discount|\bfines?\b|grant|prize|bonus|free /.test(normalize(kept.join(" "))) &&
+            /نفت|تنفي|ينفي|نفي |اشاعه|شايعه|غير صحيح|\bhoax\b|not true|\bdenied\b/.test(normalize(pieces.slice(i).join(" ")))) kept = [];
       }
       if (!normalize(p).trim()) return;
       var comma = /^[،,;؛]/.test(p), n = normalize(p.replace(/^[،,;؛]\s*/, ""));
@@ -486,6 +488,8 @@
         if (!out.some(function (x) { return x.id === a[0]; })) out.push({ id: a[0], text: a[1] });
       });
     });
+    // The first line is shown as "First step", so it must be something to do, not a fact about scams
+    if (out.length > 1 && ["prize-nofee", "job-nopay", "fee-upfront", "bank-nolink"].indexOf(out[0].id) >= 0) out.splice(1, 0, out.shift());
     out = out.slice(0, afterClick ? 5 : 6);
     if (afterClick) out.push({ id: AFTER_CLICK[0], text: AFTER_CLICK[1] });
     return out;

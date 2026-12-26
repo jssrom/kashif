@@ -54,14 +54,21 @@ abstract class KashifActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> picked;
     private String message = "";
+    private Uri image;
 
     /** The message to check when the page opens; empty when the app was opened from its icon. */
     protected abstract String messageToCheck();
+
+    /** The shared picture to read when the page opens, or null. */
+    protected Uri imageToCheck() {
+        return null;
+    }
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         message = messageToCheck();
+        image = imageToCheck();
         try {
             web = new WebView(this);
         } catch (RuntimeException e) {          // the phone's WebView is missing or being updated
@@ -103,6 +110,14 @@ abstract class KashifActivity extends Activity {
             }
         }
 
+        /** True when a picture was shared: the page then asks for /shared-image, which is given once. */
+        @JavascriptInterface
+        public boolean hasImage() {
+            synchronized (KashifActivity.this) {
+                return image != null;
+            }
+        }
+
         /** The copied text, when the person taps "Paste". */
         @JavascriptInterface
         public String clipboard() {
@@ -122,6 +137,7 @@ abstract class KashifActivity extends Activity {
             String path = url.getPath() == null ? "/" : url.getPath();
             if (path.endsWith("/")) path += "index.html";
             if (path.contains("..")) return notFound();
+            if (path.equals("/shared-image")) return sharedImage();
             InputStream file = open("web" + path);
             // The Android build tools unpack .gz files and drop that ending; the text reader accepts both forms
             if (file == null && path.endsWith(".gz")) file = open("web" + path.substring(0, path.length() - 3));
@@ -130,6 +146,23 @@ abstract class KashifActivity extends Activity {
             String type = TYPES.get(ending);
             boolean text = type != null && (type.startsWith("text/") || type.contains("json"));
             return new WebResourceResponse(type == null ? "application/octet-stream" : type, text ? "utf-8" : null, file);
+        }
+
+        /** The shared picture, once. It is read here and given to the page; it is not stored. */
+        private WebResourceResponse sharedImage() {
+            Uri picture;
+            synchronized (KashifActivity.this) {
+                picture = image;
+                image = null;
+            }
+            try {
+                InputStream data = picture == null ? null : getContentResolver().openInputStream(picture);
+                if (data == null) return notFound();
+                String type = getContentResolver().getType(picture);
+                return new WebResourceResponse(type != null && type.startsWith("image/") ? type : "image/*", null, data);
+            } catch (IOException | SecurityException e) {
+                return notFound();
+            }
         }
 
         private InputStream open(String name) {
@@ -150,9 +183,9 @@ abstract class KashifActivity extends Activity {
             Uri url = request.getUrl();
             if (HOST.equals(url.getHost())) return false;
             String scheme = url.getScheme() == null ? "" : url.getScheme();
-            if (request.hasGesture() && (scheme.equals("https") || scheme.equals("mailto") || scheme.equals("tel"))) {
+            if (request.hasGesture() && (scheme.equals("https") || scheme.equals("mailto") || scheme.equals("tel") || scheme.equals("sms"))) {
                 try {
-                    startActivity(new Intent(scheme.equals("tel") ? Intent.ACTION_DIAL : Intent.ACTION_VIEW, url));
+                    startActivity(new Intent(scheme.equals("tel") ? Intent.ACTION_DIAL : scheme.equals("sms") ? Intent.ACTION_SENDTO : Intent.ACTION_VIEW, url));
                 } catch (ActivityNotFoundException e) {
                     Toast.makeText(KashifActivity.this, R.string.no_browser, Toast.LENGTH_LONG).show();
                 }

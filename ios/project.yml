@@ -52,9 +52,9 @@ targets:
     platform: iOS
     sources:
       - path: CheckExtension
-      - path: Kashif/web/src/engine.js
-        buildPhase: resources
-      - path: Kashif/web/src/i18n.js
+      # The whole engine folder, so a new part can never be left out (ActionViewController.swift loads the files)
+      - path: Kashif/web/src
+        type: folder
         buildPhase: resources
     info:
       path: CheckExtension/Info.plist
@@ -68,12 +68,33 @@ targets:
             NSExtensionActivationRule:
               NSExtensionActivationSupportsText: true
               NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 1
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.jssrom.kashif.check
+  # Runs the real thing on a simulator: the share extension's checker, its picture reading, and the app's page
+  KashifTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: KashifTests
+      - path: CheckExtension/CheckModel.swift
+      - path: CheckExtension/PictureReader.swift
+      - path: Kashif/web/src
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: Kashif
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.jssrom.kashif.tests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   Kashif:
     build:
       targets:
         Kashif: all
         CheckExtension: all
+        KashifTests: [test]
+    test:
+      targets: [KashifTests]

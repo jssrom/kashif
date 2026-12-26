@@ -29,9 +29,39 @@ jobs:
         with:
           name: kashif-android
           path: android/app/build/outputs/apk/debug/app-debug.apk
+  # Runs the real app on an emulator: a message is shared to it and its verdict is read back (android/app/src/androidTest)
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: "8.7"
+      - name: Start an emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"; image="system-images;android-34;google_apis;x86_64"
+          yes | "$tools/sdkmanager" --licenses > /dev/null || true
+          "$tools/sdkmanager" "emulator" "platform-tools" "$image" > /dev/null
+          echo no | "$tools/avdmanager" create avd -n kashif -k "$image" --device pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd kashif -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+      - name: Share messages to the app and read its verdicts
+        run: gradle -p android connectedDebugAndroidTest --no-daemon
+
   release:
     # Only this job may write to the repository, and it runs no build code
-    needs: build
+    needs: [build, run]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

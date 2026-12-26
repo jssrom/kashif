@@ -6,9 +6,12 @@ it works with no network and loads nothing from the internet. Links to other sit
 - **The app** shows Kashif's page through a private `kashif-app://` address (`KashifWebView.swift`).
   `kashif://check?text=…` opens it with a message to check (for the iPhone Shortcut).
 - **"Check with Kashif" in the share menu** (`CheckExtension`): select a message in any app, tap Share,
-  and the verdict appears at once. It runs `src/engine.js` in JavaScriptCore on the phone.
+  and the verdict appears at once. It runs Kashif's engine (`src/`) in JavaScriptCore on the phone.
+  A shared screenshot is read with the iPhone's own reader (Vision), also on the phone. Older iOS versions do not read
+  Arabic there; the extension then says so and points to the app, whose reader does.
 
-GitHub Actions builds it on every change (`.github/workflows/ios.yml`) without signing.
+GitHub Actions builds it on every change (`.github/workflows/ios.yml`) without signing, and runs `KashifTests` on a simulator:
+a scam is shared to the extension and to the app's page, and the verdict is read back.
 
 ## Publishing on the App Store (owner's steps)
 1. Join the **Apple Developer Program** (99 USD a year) at developer.apple.com with your Apple ID.

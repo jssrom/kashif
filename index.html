@@ -73,6 +73,13 @@ h1 .sub{display:block;color:var(--green)}
 .lead{margin:0;color:var(--band-muted);font-size:1rem;max-width:32em}
 .privacy{display:inline-flex;gap:8px;align-items:center;margin-top:20px;font-size:0.824rem;color:var(--band-ink);background:#15151b;border:1px solid #2a2a33;border-radius:999px;padding:7px 14px}
 .privacy svg{color:var(--green);flex:none}
+.easy-btn{display:flex;gap:8px;align-items:center;min-height:44px;margin-top:10px;padding:7px 14px;border-radius:999px;border:1px solid #30303a;background:#1b1b22;color:var(--band-ink);font-size:0.882rem;font-weight:600;cursor:pointer}
+.easy-btn[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+/* The easy view: bigger text, one-sentence result, and only what is needed to act */
+html.easy{font-size:135%}
+.easy .hero-art,.easy .lead,.easy #vSub,.easy #vTop,.easy .vsig,.easy #hlBox,.easy #whyBox,.easy .share2,.easy #shareNudge,.easy #reportBox,.easy #wrongBtn,.easy #fast,.easy #alerts,.easy .how,.easy #ocrLangRow{display:none!important}
+html:not(.easy) .easy-only{display:none!important}
+.easy .tools{grid-template-columns:1fr}.easy .tool{flex-direction:row;min-height:60px;font-size:1rem}.easy .actions{position:static}
 .hero-art{display:block;width:min(100%,320px);height:auto;margin:22px 0 4px}
 html[dir=rtl] .hero-art{transform:scaleX(-1)}
 /* Return visits: a smaller header, so the message box is on the first screen */
@@ -110,6 +117,7 @@ header.compact .privacy{margin-top:10px}
       </svg>
       <p class="lead" data-i18n="lead">الصق الرسالة أو ارفع صورتها أو صوّر رمز QR، وستعرف خلال ثانية هل تحمل علامات احتيال، ولماذا، وماذا تفعل.</p>
       <span class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="privacy">الفحص يتم على جهازك، ولا تُرسل رسالتك لأي مكان</span></span>
+      <button type="button" class="easy-btn" id="easyBtn" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 8.5 5 14 19M5 14.5h7M15 19l3.2-8.5L21.5 19M16.2 16h4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="easyBtn">خط كبير ونتيجة مختصرة</span></button>
     </div>
   </div>
 </header>
@@ -128,6 +136,8 @@ textarea::placeholder{color:var(--muted)}
 .tool svg{color:var(--muted)}
 .tool:hover{background:var(--soft)}
 .tool input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.ocr-lang{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:10px 4px 0;font-size:var(--fs-sm);color:var(--muted)}
+.ocr-lang select{min-height:44px;max-width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-chip);background:var(--card);color:var(--ink);font-size:var(--fs-sm)}
 .status{margin:12px 4px 0;font-size:0.882rem;color:var(--muted)}
 .status:empty{display:none}
 .prog{margin:12px 4px 0}
@@ -148,6 +158,7 @@ textarea::placeholder{color:var(--muted)}
       <label class="tool" id="qrBtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2v2h-2zM18 14h2v2h-2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i18n="qr">رمز QR</span><input type="file" id="qrImg" accept="image/*"></label>
     </div>
     </div>
+    <label class="ocr-lang" id="ocrLangRow"><span data-i18n="ocrLangLabel">لغة النص في الصورة</span> <select id="ocrLang"></select></label>
     <p class="status" id="status" role="status" aria-live="polite"></p>
     <div class="prog" id="ocrProg" hidden>
       <div class="prog-top"><span id="ocrStep"></span><button type="button" class="prog-cancel" id="ocrCancel" data-i18n="ocrCancel">إلغاء</button></div>
@@ -167,6 +178,11 @@ textarea::placeholder{color:var(--muted)}
 .vtop li::before{content:"";position:absolute;inset-inline-start:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--tone)}
 .vact{margin:0;padding:10px 12px;border-radius:var(--r-chip);background:var(--card);font-size:var(--fs-md);line-height:1.6}
 .vact b{color:var(--tone)}
+.easy-line{margin:0;font-size:var(--fs-lg);font-weight:600;line-height:1.6}
+#vFlag b{display:block}#vFlagText{margin:4px 0 0;padding-inline-start:10px;border-inline-start:3px solid var(--tone);overflow-wrap:anywhere;white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip-btn{min-height:44px;max-width:100%;padding:6px 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--soft);color:var(--ink);font-size:var(--fs-sm);cursor:pointer;overflow-wrap:anywhere}
+.chip-btn[aria-pressed=true]{border-color:var(--ink);font-weight:700}
 .vsig{margin:0;font-size:var(--fs-xs);color:var(--muted)}
 #whyHead[hidden]+.why+.guide{margin-top:0}#whyHead[hidden]+.why+.guide[hidden]+.links{margin-top:0}
 .verdict .ic{flex:none;width:52px;height:52px;display:grid;place-items:center}
@@ -274,13 +290,17 @@ mark{border-radius:4px;padding:1px 2px;color:inherit}
         <div class="ic" id="vIcon" aria-hidden="true"></div>
         <div><h2 id="vTitle"></h2><p id="vSub"></p></div>
       </div>
+      <p class="easy-only easy-line" id="easyLine"></p>
+      <div class="vnote" id="vFlag" hidden><b id="vFlagWho"></b><blockquote id="vFlagText" dir="auto"></blockquote></div>
       <p class="vnote" id="vChat" hidden></p>
+      <div class="vnote" id="chatMe" role="group" aria-labelledby="chatMeQ" hidden><span id="chatMeQ" data-i18n="chatMe">أي اسم هو اسمك؟ لن نحسب رسائلك.</span><div class="chips" id="chatMeNames"></div></div>
       <p class="vnote" id="vPhone" hidden></p>
       <ul class="vtop" id="vTop" hidden></ul>
       <p class="vact" id="vAct" hidden><b data-i18n="firstStep">أول خطوة:</b> <span id="vActText"></span></p>
+      <button type="button" class="sbtn easy-only" id="speakBtn" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="speak">اسمع النتيجة</span></button>
       <p class="vsig"><span data-i18n="checkedWith">فُحصت بكاشف</span> · <bdi id="vSite" dir="ltr">jssrom.github.io/kashif</bdi></p>
     </div>
-    <div class="card sec clicked" id="clickedBox" hidden>
+    <div class="card sec clicked" id="clickedBox">
       <button type="button" class="clicked-open" id="clickedOpen" aria-expanded="false" aria-controls="clickedBody">
         <span data-i18n="clickedQ">ضغطت الرابط أو رددت عليها؟</span><span class="chev" aria-hidden="true"></span></button>
       <div id="clickedBody" hidden>

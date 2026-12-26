@@ -261,10 +261,15 @@ test("after a scam: steps for what happened, with official numbers to call", asy
   await expect(page.locator("#clickedList")).toContainText(/recall the transfer/i);
   await expect(page.locator('#hotlines a[href="tel:80077444"]')).toHaveCount(1);
   await expect(page.locator('#hotlines a[href="sms:330330"]')).toHaveCount(1);
-  // not shown when no scam signs were found
+  // changing the language keeps the open steps open, in the new language
+  await page.locator("#lang").selectOption("ar");
+  await expect(page.locator("#clickedSteps")).toBeVisible();
+  await expect(page.locator("#clickedList")).toContainText("بنك");
+  // also there, closed, when no signs were found: Kashif can miss a scam
   await page.locator("#msg").fill(NORMAL);
   await page.locator("#checkBtn").click();
-  await expect(page.locator("#clickedBox")).toBeHidden();
+  await expect(page.locator("#clickedBox")).toBeVisible();
+  await expect(page.locator("#clickedBody")).toBeHidden();
 });
 
 test("share Kashif and send to family open WhatsApp with the site address, never the message", async ({ page }) => {
@@ -315,11 +320,12 @@ test("a whole WhatsApp chat is checked as a conversation", async ({ page }) => {
   await page.locator("#lang").selectOption("en");
   await page.locator("#msg").fill("[20/12/2026, 10:15:32] Sara: Hi, is this David?\n[20/12/2026, 10:16:01] Me: No, wrong number\n[22/12/2026, 21:30:05] Sara: You can invest in crypto too, start with 500 USDT, guaranteed profit");
   await page.locator("#checkBtn").click();
-  await expect(page.locator("#vChat")).toContainText(/3 messages from 2 people/);
+  await expect(page.locator("#vChat")).toContainText(/Messages: 3, people: 2/);
   await expect(page.locator("#vTop")).toContainText(/wrong number or a hello from a stranger/);
   await page.locator("#reportOpen").click();
   const report = await page.locator("#reportText").inputValue();
-  expect(report).toContain("2. No, wrong number");
+  expect(report).toContain("3. You can invest in crypto");
+  expect(report).not.toContain("No, wrong number");       // the reader's own message is not part of the report
   for (const hidden of ["Sara", "20/12", "10:15"]) expect(report).not.toContain(hidden);
 });
 
@@ -407,6 +413,97 @@ test("inside the Android app: the message comes from the app, and the family war
   await ctx.close();
 });
 
+test("editing or emptying the box hides the old result", async ({ page }) => {
+  await open(page);
+  await page.locator("#msg").fill(SCAM);
+  await page.locator("#checkBtn").click();
+  await expect(page.locator("#result")).toBeVisible();
+  await page.locator("#msg").fill(SCAM + " thanks");
+  await expect(page.locator("#result")).toBeHidden();
+  await page.locator("#checkBtn").click();
+  await page.locator("#msg").fill("");
+  await page.locator("#checkBtn").click();
+  await expect(page.locator("#result")).toBeHidden();
+});
+
+test("a message in the address with a bare % is not lost", async ({ page }) => {
+  await page.goto("/#text=خصم 50% على كل شي، ارسل الرمز");
+  await expect(page.locator("#result")).toBeVisible();
+  await expect(page.locator("#msg")).toHaveValue("خصم 50% على كل شي، ارسل الرمز");
+});
+
+test("in a chat, the scam message and its sender are shown, and the reader can say which name is theirs", async ({ page }) => {
+  await open(page);
+  await page.locator("#lang").selectOption("en");
+  await page.locator("#msg").fill("1/12/2026, 10:15 - Sara: hello\n1/12/2026, 10:16 - Omar: ok\n1/12/2026, 10:17 - Sara: send me the code you received");
+  await page.locator("#checkBtn").click();
+  await expect(page.locator("#vFlag")).toContainText("Message 3");
+  await expect(page.locator("#vFlag")).toContainText("Sara");
+  await page.locator("#chatMeNames button", { hasText: "Sara" }).click();
+  await expect(page.locator("#vTitle")).toHaveText("No clear scam signs found");
+  await expect(page.locator("#uWarn")).toBeVisible();
+});
+
+test("the easy view: bigger text, one sentence, remembered, and the warning stays", async ({ page }) => {
+  await open(page);
+  await page.locator("#lang").selectOption("en");
+  const size = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  const before = await size();
+  await page.locator("#easyBtn").click();
+  expect(await size()).toBeGreaterThan(before * 1.2);
+  await page.locator("#msg").fill(NORMAL);
+  await page.locator("#checkBtn").click();
+  await expect(page.locator("#easyLine")).toContainText("doesn't mean it's safe");
+  await expect(page.locator("#uWarn")).toBeVisible();
+  await expect(page.locator("#why")).toBeHidden();
+  await page.reload();
+  await expect(page.locator("#easyBtn")).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#easyBtn").click();
+  await expect(page.locator("#easyLine")).toBeHidden();
+});
+
+test("the result is read aloud only with a voice on the device, and never the message", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.said = [];
+    let voices = [{ lang: "en-US", localService: false, name: "cloud" }];
+    const s = { getVoices: () => voices, speak: (u) => window.said.push(u.text + "|" + u.voice.name), cancel() {}, speaking: false, addEventListener(_, f) { s.f = f; } };
+    Object.defineProperty(window, "speechSynthesis", { value: s });
+    window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+    window.addVoice = () => { voices = voices.concat({ lang: "en-GB", localService: true, name: "phone" }); s.f(); };
+  });
+  await open(page);
+  await page.locator("#lang").selectOption("en");
+  await page.locator("#easyBtn").click();
+  await page.locator("#msg").fill(SCAM);
+  await page.locator("#checkBtn").click();
+  await expect(page.locator("#speakBtn")).toBeHidden();
+  await page.evaluate(() => window.addVoice());
+  await page.locator("#speakBtn").click();
+  const said = await page.evaluate(() => window.said);
+  expect(said).toHaveLength(1);
+  expect(said[0]).toMatch(/Most likely a scam.*\|phone$/);
+  expect(said[0]).not.toContain("secure-bank-login");
+});
+
+test("a picture shared to the Android app is read from the app itself", async ({ browser }) => {
+  const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..", "..");
+  const types = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", png: "image/png" };
+  const ctx = await browser.newContext({ locale: "en-US", serviceWorkers: "block" });
+  let asked = 0;
+  await ctx.route("https://appassets.androidplatform.net/**", (r) => {
+    const name = new URL(r.request().url()).pathname, f = path.join(root, name);
+    if (name === "/shared-image") { asked++; return r.fulfill({ body: fs.readFileSync(path.join(__dirname, "fixtures", "dark-screenshot.png")), contentType: "image/png" }); }
+    if (name.endsWith("tesseract.min.js")) return r.fulfill({ contentType: "text/javascript", body: FAKE_READER.replace("1200", "10") });
+    return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: types[f.split(".").pop()] || "application/octet-stream" }) : r.fulfill({ status: 404 });
+  });
+  await ctx.addInitScript(() => { window.KashifApp = { message: () => "", clipboard: () => "", hasImage: () => true }; });
+  const p = await ctx.newPage(); await p.goto("https://appassets.androidplatform.net/index.html");
+  await expect(p.locator("#msg")).toHaveValue(/will be suspended today/, { timeout: 20000 });
+  await expect(p.locator("#result")).toBeVisible();
+  expect(asked).toBe(1);
+  await ctx.close();
+});
+
 // A stand-in for the picture reader: slow to load, and it counts how often it was stopped
 const FAKE_READER = `self.Tesseract = { createWorker: () => new Promise((r) => setTimeout(() => r({
   recognize: async () => ({ data: { text: "Your account will be suspended today, act now" } }),
@@ -425,6 +522,19 @@ test("Cancel while the picture reader is loading stops it", async ({ page }) => 
   await page.locator("#ocrCancel").click();
   await expect.poll(() => page.evaluate(() => self.stopped || 0), { timeout: 8000 }).toBeGreaterThan(0);
   await expect(page.locator("#result")).toBeHidden();
+});
+
+test("the picture's language can be chosen, is remembered, and reads the last picture again", async ({ page }) => {
+  await page.route("**/tesseract.min.js", (r) => r.fulfill({ contentType: "text/javascript",
+    body: FAKE_READER.replace("1200", "10").replace("createWorker: () =>", "createWorker: (l) => (self.asked = (self.asked || []).concat(l), 0) ||") }));
+  await open(page);
+  await page.locator("#img").setInputFiles(await picture(page, 400, 300, []));
+  await expect(page.locator("#result")).toBeVisible({ timeout: 20000 });
+  await page.locator("#ocrLang").selectOption("ur");
+  await expect.poll(() => page.evaluate(() => self.asked)).toEqual(["eng+ara", "urd+eng"]);
+  await expect(page.locator("#result")).toBeVisible({ timeout: 20000 });
+  await page.reload();
+  await expect(page.locator("#ocrLang")).toHaveValue("ur");
 });
 
 test("the note about a picture that is too long stays after changing the language", async ({ page }) => {

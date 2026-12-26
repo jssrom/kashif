@@ -63,7 +63,7 @@ test("every guide has its line drawing, used on the guide page and in the result
 test("return visits store a yes/no flag only, never a message", () => {
   const app = read("app.js");
   const sets = [...app.matchAll(/localStorage\.setItem\(([^)]*)\)/g)].map((m) => m[1]);
-  for (const s of sets) assert.match(s, /^"kashif-(lang", lang|lang", p|seen", "1"|tip", "1")$/, `unexpected stored value: ${s}`);
+  for (const s of sets) assert.match(s, /^"kashif-(lang", lang|lang", p|seen", "1"|tip", "1"|easy", "1"|ocr", ocrLang)$/, `unexpected stored value: ${s}`);
 });
 
 test("screenshot reading shows its steps and can be cancelled, in every language", () => {

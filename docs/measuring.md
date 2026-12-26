@@ -5,7 +5,7 @@ about real life. This page records a measurement on messages other people collec
 
 ## Collections used
 
-Used for measuring and for learning common wordings. None of their messages are copied into this repository.
+Used for measuring and for learning common wordings, and some of them for training the small model ([model.md](model.md)). None of their messages are copied into this repository.
 
 | Collection | What it holds |
 |---|---|
@@ -25,16 +25,21 @@ Used for measuring and for learning common wordings. None of their messages are 
 
 ## Result (December 2026, second half only)
 
-| | 0.15.1 | Now |
-|---|---|---|
-| Real scam texts, English | 1,589 of 6,166 (26%) | 2,650 of 6,166 (43%) |
-| Real scam texts, Hindi, Urdu, Filipino, Bengali | 6 of 140 (4%) | 31 of 140 (22%) |
-| Real spam and scam texts, Arabic | 46 of 106 (43%) | 50 of 106 (47%) |
-| Written by other authors, scams | 145 of 251 (58%) | 201 of 251 (80%) |
-| Real ordinary messages wrongly flagged | 10 of 3,910 (0.3%) | 11 of 3,910 (0.3%) |
-| Written by other authors, ordinary, wrongly flagged | 12 of 263 (4.6%) | 5 of 263 (1.9%) |
+| | 0.15.1 | 0.16.0 | Now |
+|---|---|---|---|
+| Real scam texts, English | 1,589 of 6,166 (26%) | 2,650 of 6,166 (43%) | 3,890 of 6,166 (63%) |
+| Real scam texts, Hindi, Urdu, Filipino, Bengali | 6 of 140 (4%) | 31 of 140 (22%) | 50 of 140 (36%) |
+| Real spam and scam texts, Arabic | 46 of 106 (43%) | 50 of 106 (47%) | 51 of 106 (48%) |
+| Written by other authors, scams | 145 of 251 (58%) | 201 of 251 (80%) | 215 of 251 (86%) |
+| Real ordinary messages wrongly flagged | 10 of 3,910 (0.3%) | 11 of 3,910 (0.3%) | 14 of 3,910 (0.4%) |
+| Written by other authors, ordinary, wrongly flagged | 12 of 263 (4.6%) | 5 of 263 (1.9%) | 10 of 263 (3.8%) |
 
 ## Limits
+
+- Scammers send the same text many times with small changes, so some messages in the second half resemble ones in the first.
+  The gain from the small model may be smaller on scams of a new kind.
+- On 30 new Gulf scams and 40 ordinary messages written for this check, the model by itself found no extra scams: 0.16.0 and this
+  version with the model both caught 23. It made more of them "most likely a scam" (15, from 11).
 
 - The collections contain mislabelled items: adverts, real bank notices and fragments counted as scams. 100% is not reachable.
 - "Hello, how are you?" from a stranger is in the scam collections too. Kashif cannot judge such a message from its text.

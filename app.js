@@ -36,7 +36,7 @@
   const PHONE_ICON = "M6.5 3.5h3l1.5 4.5-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4.5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z";
 
   let lang = "ar";
-  let last = null; // { text, source }
+  let last = null; // { text, source, me }: me is the reader's own name in a checked chat
   let lastResult = null;   // the result on screen, for the report
 
   // ---------- Language ----------
@@ -85,7 +85,8 @@
     $("guidesLink").href = guideBase();
     if (typeof setupFast === "function") setupFast();
     if (typeof setupAlerts === "function") setupAlerts();
-    if (last) render(last.text, last.source, false);
+    fillOcrLangs();
+    if (last) render(last.text, last.source, false, last.me);
   }
 
   const sel = $("lang");
@@ -93,6 +94,8 @@
   sel.addEventListener("change", () => {
     lang = LANGS[LANGS.indexOf(sel.value)] || lang;
     try { localStorage.setItem("kashif-lang", lang); } catch (e) {}
+    // The iPhone app keeps no website data, so it remembers the language itself
+    try { window.webkit.messageHandlers.kashifLang.postMessage(lang); } catch (e) {}
     // Each language has its own address (?lang=en), so it can be shared and found in that language
     try { history.replaceState(null, "", location.pathname + "?lang=" + lang); } catch (e) {}
     applyLang();
@@ -126,14 +129,18 @@
     if (cut > 0) row.appendChild(el("span", "fake", l.host.slice(0, cut)));
     row.appendChild(el("span", cut > 0 ? "real" : "", l.real));
     if (cut > 0) row.appendChild(el("small", "", t("realLabel") + ": " + l.real));
+    if (l.via) row.appendChild(el("small", "", t("viaLabel").replace("{host}", "\u2066" + l.via + "\u2069")));
     return row;
   }
 
   // ---------- Result ----------
   let cutText = null;   // the text of a picture too long to be read to its end (the note stays after a language change)
-  function render(text, source, scroll = true) {
-    last = { text, source };
-    const r = Kashif.check(text, { source });
+  function render(text, source, scroll = true, me = null) {
+    // The same message shown again (another language, "that's me" in a chat): help that was open stays open
+    const openCase = last && last.text === text && !scroll && !$("clickedBody").hidden ? (document.querySelector('.copt[aria-pressed="true"]') || { dataset: { case: "" } }).dataset.case : null;
+    last = { text, source, me };
+    hush();
+    const r = Kashif.check(text, me ? { source, me } : { source });
     const [title, sub] = I18N[lang].levels[r.level];
     $("verdict").className = "verdict " + r.level;
     result.className = "result lvl-" + r.level;
@@ -271,6 +278,23 @@
     const vChat = $("vChat");
     vChat.hidden = !r.chat;
     if (r.chat) vChat.textContent = t("chatNote").replace("{n}", r.chat.messages).replace("{k}", r.chat.senders);
+    // Which message raised it, and who sent it
+    const flag = r.chat && r.chat.flagged;
+    $("vFlag").hidden = !flag;
+    if (flag) {
+      $("vFlagWho").textContent = t("chatFlag").replace("{n}", flag.number).replace("{who}", "\u2068" + flag.who + "\u2069");
+      $("vFlagText").textContent = flag.text.length > 220 ? flag.text.slice(0, 220) + "…" : flag.text;
+    }
+    // The reader's own messages are not the sender's: they can say which name is theirs
+    const names = r.chat ? r.chat.names : [], meBox = $("chatMe"), meList = $("chatMeNames");
+    meBox.hidden = names.length < 2 || names.length > 8;
+    meList.replaceChildren();
+    if (!meBox.hidden) names.forEach((n) => {
+      const b = el("button", "chip-btn", n); b.type = "button"; b.dir = "auto";
+      b.setAttribute("aria-pressed", String(n === me));
+      b.addEventListener("click", () => { render(text, source, false, n === me ? null : n); const x = document.querySelector('#chatMeNames [aria-pressed="true"]') || meList.firstChild; if (x) x.focus(); });
+      meList.appendChild(b);
+    });
     const vPhone = $("vPhone"), phoneOnly = r.phones && r.phones.length === 1 && text.replace(/[\s+\-().\d]/g, "").length <= 3;
     vPhone.hidden = !phoneOnly;
     if (phoneOnly) {
@@ -282,11 +306,16 @@
     $("reportOpen").setAttribute("aria-expanded", "false"); $("reportBody").hidden = true; $("reportStatus").textContent = "";
     lastResult = r;
 
-    // "Already tapped or replied?": steps for what happened, for a scam or suspicious result
-    $("clickedBox").hidden = r.level === "unclear";
-    $("clickedOpen").setAttribute("aria-expanded", "false");
-    $("clickedBody").hidden = true; $("clickedSteps").hidden = true;
+    // The easy view: the result in one sentence
+    $("easyLine").textContent = t("easySay")[r.level];
+    updateSpeak();
+
+    // "Already tapped or replied?": steps for what happened. Shown for every result: Kashif can miss a scam,
+    // and the person it was missed for needs this help most
+    $("clickedOpen").setAttribute("aria-expanded", String(openCase !== null));
+    $("clickedBody").hidden = openCase === null; $("clickedSteps").hidden = true;
     document.querySelectorAll(".copt").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    if (openCase) showCase(openCase);
 
     // Once, on a phone: point to the faster way (sharing the message straight to Kashif)
     let tipShown = true;
@@ -300,7 +329,38 @@
   }
 
   // Hide the previous result, so it is never taken for the result of a new picture that could not be read
-  function clearResult() { result.hidden = true; last = null; }
+  function clearResult() { result.hidden = true; last = null; hush(); }
+
+  // ---------- The easy view: bigger text and a short result, for people who find the full page hard ----------
+  let easy = false;
+  function setEasy(on, save) {
+    easy = on;
+    document.documentElement.classList.toggle("easy", on);
+    $("easyBtn").setAttribute("aria-pressed", String(on));
+    if (save) try { if (on) localStorage.setItem("kashif-easy", "1"); else localStorage.removeItem("kashif-easy"); } catch (e) {}
+    if (!on) hush();
+  }
+  $("easyBtn").addEventListener("click", () => setEasy(!easy, true));
+
+  // Reading the RESULT aloud (never the message), and only with a voice that is on this device: some browsers
+  // also offer voices that work by sending the text to a server, and those are not used
+  const speech = window.speechSynthesis;
+  function localVoice() {
+    if (!speech || !window.SpeechSynthesisUtterance) return null;
+    const codes = lang === "tl" ? ["fil", "tl"] : [lang];
+    return speech.getVoices().find((v) => v.localService === true && codes.includes(String(v.lang).toLowerCase().split(/[-_]/)[0])) || null;
+  }
+  function hush() { try { if (speech) speech.cancel(); } catch (e) {} }
+  function updateSpeak() { $("speakBtn").hidden = !localVoice(); }
+  if (speech && speech.addEventListener) speech.addEventListener("voiceschanged", updateSpeak);
+  $("speakBtn").addEventListener("click", () => {
+    const v = localVoice(); if (!v || !lastResult) return;
+    if (speech.speaking) { hush(); return; }
+    const u = new SpeechSynthesisUtterance([I18N[lang].levels[lastResult.level][0], t("easySay")[lastResult.level],
+      $("vAct").hidden ? "" : t("firstStep") + " " + $("vActText").textContent].filter(Boolean).join(". "));
+    u.voice = v; u.lang = v.lang; u.rate = 0.9;
+    speech.speak(u);
+  });
 
   // ---------- After a scam: what to do now ----------
   $("clickedOpen").addEventListener("click", () => {
@@ -321,14 +381,15 @@
     });
     return li2;
   }
-  document.querySelectorAll(".copt").forEach((b) => b.addEventListener("click", () => {
-    document.querySelectorAll(".copt").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  function showCase(name) {
+    document.querySelectorAll(".copt").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.case === name)));
     const list = $("clickedList"); list.replaceChildren();
-    (t("cases")[b.dataset.case] || []).forEach((s) => list.appendChild(li(s)));
+    (t("cases")[name] || []).forEach((s) => list.appendChild(li(s)));
     const hot = $("hotlines"); hot.replaceChildren();
     (t("hotlines") || []).forEach((s) => hot.appendChild(withLinks(s)));
     $("clickedSteps").hidden = false;
-  }));
+  }
+  document.querySelectorAll(".copt").forEach((b) => b.addEventListener("click", () => showCase(b.dataset.case)));
 
   // The country's name, or its code if this browser cannot name it
   function regionLabel(names, region) { try { return (names && names.of(region)) || region; } catch (e) { return region; } }
@@ -337,14 +398,9 @@
   // The report: the message with personal details hidden and its links made unclickable, plus the result
   function reportText() {
     const text = last ? last.text : "";
-    // A chat keeps only the messages, numbered, so no names or dates leave the phone
-    const chat = Kashif.parseChat(text);
-    let body = Kashif.maskPersonal(chat ? chat.messages.map((m, i) => (i + 1) + ". " + m.text).join("\n") : text);
-    // Longest link first, so a short link inside a longer one does not stop the longer one from being changed
-    Kashif.extractLinks(body).sort((a, b) => b.length - a.length).forEach((l) => { body = body.split(l).join(l.replace(/^http/i, "hxxp").replace(/\./g, "[.]")); });
     const r = lastResult || Kashif.check(text);
     return "Kashif " + Kashif.version + " · " + I18N.en.levels[r.level][0] + "\n" +
-      "Signs: " + (r.reasons.map((x) => x.id).join(", ") || "none") + "\n\n" + body.trim();
+      "Signs: " + (r.reasons.map((x) => x.id).join(", ") || "none") + "\n\n" + Kashif.reportText(text, r);
   }
   function updateReportLinks() {
     const s = $("reportText").value;
@@ -426,7 +482,7 @@
 
   function runCheck() {
     const text = msg.value.trim();
-    if (!text) { setStatus(t("empty")); msg.focus(); return; }
+    if (!text) { clearResult(); setStatus(t("empty")); msg.focus(); return; }
     setStatus("");
     render(text, "text");
   }
@@ -435,8 +491,8 @@
 
   // Check another message: clear everything and go back to the box
   $("againBtn").addEventListener("click", () => {
-    msg.value = ""; setStatus("");
-    $("result").hidden = true; last = null;
+    msg.value = ""; setStatus(""); lastImage = null;
+    clearResult();
     msg.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     msg.focus({ preventScroll: true });
   });
@@ -462,7 +518,8 @@
     visualViewport.addEventListener("resize", kb);
     visualViewport.addEventListener("scroll", kb);
   }
-  msg.addEventListener("input", () => setStatus(""));
+  // An edited message has no result yet: the old one is hidden, so it is never taken for the new text's result
+  msg.addEventListener("input", () => { setStatus(""); if (last && msg.value.trim() !== last.text.trim()) clearResult(); });
   msg.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) runCheck(); });
 
   $("pasteBtn").addEventListener("click", async () => {
@@ -506,7 +563,7 @@
   // ---------- Screenshot reading (on the device, Tesseract.js) ----------
   // One scan at a time: a second picture while one is being read is ignored
   let busy = false;
-  function lock(on) { busy = on; ["img", "qrImg"].forEach((id) => { const x = $(id); if (x) x.disabled = on; }); }
+  function lock(on) { busy = on; ["img", "qrImg", "ocrLang"].forEach((id) => { const x = $(id); if (x) x.disabled = on; }); }
 
   // Prepare a screenshot for reading: small pictures enlarged and big photos shrunk (src/ocr-prep.js),
   // a long (scrolling) screenshot cut into parts instead of being shrunk, and each part turned grey with
@@ -548,10 +605,27 @@
     hideProg(); setStatus(t("ocrCancelled"));
   });
 
+  // The picture's language: the page's own, unless the reader picks another (an English page, an Urdu message)
+  const OCR_LANGS = { ar: "ara+eng", ur: "urd+eng", hi: "hin+eng", bn: "ben+eng", tl: "eng", en: "eng" };
+  let ocrLang = "auto", lastImage = null;
+  try { const v = localStorage.getItem("kashif-ocr"); if (v && LANGS.includes(v)) ocrLang = LANGS[LANGS.indexOf(v)]; } catch (e) {}
+  function fillOcrLangs() {
+    const s = $("ocrLang"); s.replaceChildren();
+    [["auto", t("ocrAuto").replace("{lang}", I18N[lang].name)]].concat(LANGS.map((l) => [l, I18N[l].name])).forEach(([v, label]) => { const o = document.createElement("option"); o.value = v; o.textContent = label; s.appendChild(o); });
+    s.value = ocrLang;
+  }
+  $("ocrLang").addEventListener("change", () => {
+    ocrLang = LANGS[LANGS.indexOf($("ocrLang").value)] || "auto";
+    try { if (ocrLang === "auto") localStorage.removeItem("kashif-ocr"); else localStorage.setItem("kashif-ocr", ocrLang); } catch (e) {}
+    // The last picture is read again in the new language
+    if (lastImage && !busy) readImage(lastImage.file, lastImage.caption);
+  });
+
   // caption: text that was shared together with the picture; it is checked with the text in the picture
   async function readImage(file, caption = "") {
     if (busy) return;
     lock(true);
+    lastImage = { file, caption };
     clearResult();
     // The picture could not be read, but its caption can still be checked
     const captionOnly = (status) => {
@@ -566,7 +640,7 @@
       await loadScript("vendor/tesseract/tesseract.min.js", "Tesseract");
       await loadScript("src/ocr-prep.js", "KashifOcr");
       if (run.cancelled) return;
-      const langs = { ar: "ara+eng", ur: "urd+eng", hi: "hin+eng", bn: "ben+eng", tl: "eng", en: "eng+ara" }[lang] || "eng+ara";
+      const langs = ocrLang !== "auto" ? OCR_LANGS[ocrLang] : lang === "en" ? "eng+ara" : OCR_LANGS[lang] || "eng+ara";
       try { pic = await openForOcr(file); } catch (e) { /* older browsers: read the file as it is */ }
       const count = pic ? pic.count : 1;
       let done = 0;
@@ -660,16 +734,33 @@
 
   // ---------- Opened with a message: shortcut (#text=), Android share (#shared), icon shortcuts ----------
   lang = pickLang();
+  let wantEasy = false; try { wantEasy = localStorage.getItem("kashif-easy") === "1"; } catch (e) {}
+  setEasy(wantEasy, false);
   applyLang();
+
+  // The message in an address, also when it was not written the standard way: "50% off" has a bare % that
+  // decodeURIComponent() refuses, and the message must not disappear for that
+  function readParam(s) {
+    s = s.replace(/\+/g, " ");
+    try { return decodeURIComponent(s); } catch (e) {}
+    return s.replace(/(?:%[0-9a-f]{2})+/gi, (m) => { try { return decodeURIComponent(m); } catch (e) { return m; } });
+  }
 
   async function openedWith() {
     const h = location.hash || "";
     let text = "";
     try {
       // Android app: the message is handed over directly, never through an address
-      if (IN_APP && self.KashifApp) text = self.KashifApp.message();
+      if (IN_APP && self.KashifApp) {
+        text = self.KashifApp.message();
+        // A picture shared to the app: the app itself serves it to this page, once
+        if (self.KashifApp.hasImage && self.KashifApp.hasImage()) {
+          const res = await fetch("shared-image");
+          if (res.ok) { readImage(await res.blob(), text.trim()); return; }
+        }
+      }
       if (text) { /* from the app */ }
-      else if (h.startsWith("#text=")) text = decodeURIComponent(h.slice(6).replace(/\+/g, " "));
+      else if (h.startsWith("#text=")) text = readParam(h.slice(6));
       else if (h === "#shared" && "caches" in window) {
         const c = await caches.open("kashif-share");
         const img = await c.match("shared-image");

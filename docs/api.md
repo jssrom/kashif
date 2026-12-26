@@ -1,7 +1,7 @@
 # Kashif engine API
 
 The engine has no dependencies and never uses the network. `src/engine.js` is its entry point; its parts are in
-`src/engine/` (`text.js`, `rules.js`, `links.js`, `advice.js`, `phones.js`, `chat.js`), loaded in that order.
+`src/engine/` (`text.js`, `rules.js`, `links.js`, `advice.js`, `phones.js`, `chat.js`, `model.js`), loaded in that order.
 
 ## From npm
 
@@ -60,7 +60,8 @@ filler text; `truncated` says when anything past that was not checked.
 | `links` | `{ host, real, official }[]` | Every link found. `real` is the site the browser would really open; `official` is the official site's name when the link goes to one, else `null`. |
 | `phones` | `{ number, region, arab }[]` | Phone numbers in international form, with their country code (`region`, e.g. `"OM"`). |
 | `qr` | object \| `null` | With `source: "qr"`: what a code that isn't a web link does, e.g. `{ type: "upi", address, amount, currency }`, `{ type: "wifi", … }`, `{ type: "device", app: "WhatsApp" }`. |
-| `spans` | `{ start, end }[]` | Character ranges in the original message that raised concern, for highlighting. |
+| `spans` | `{ start, end, id?, tag? }[]` | Character ranges in the original message that raised concern, for highlighting. `id` is the sign that marked it; `tag` is `"link"` for a link. |
+| `chat` | `{ messages, senders, names, flagged? }` | Only for a WhatsApp chat. It is checked message by message; `flagged` is the message that raised the signs: `{ number, who, text, from, to }`. Pass `{ me: "name" }` to leave the reader's own messages out. |
 | `truncated` | boolean | `true` when part of a very long message was not checked. |
 
 A `Reason` is `{ id, weight, reason, params }`:

@@ -28,3 +28,9 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build | tail -40
           test "${PIPESTATUS[0]}" -eq 0
+      - name: Run the app and the share extension's checker on a simulator
+        working-directory: ios
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          xcodebuild -project Kashif.xcodeproj -scheme Kashif -destination "id=$id" CODE_SIGNING_ALLOWED=NO test | tail -60
+          test "${PIPESTATUS[0]}" -eq 0
