@@ -43,7 +43,7 @@ The Arabic row above mixes scams with shop adverts, which that collection also c
 This second measurement has more Arabic messages and counts adverts apart. Everything was learned from one half; the other half
 is shown here.
 
-| Arabic, second half only | 0.17.0 | Now |
+| Arabic, second half only | 0.17.0 | 0.18.0 |
 |---|---|---|
 | Scams people really received | 23 of 38 (61%) | 29 of 38 (76%) |
 | Scams written by other authors | 208 of 294 (71%) | 241 of 294 (82%) |
