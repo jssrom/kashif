@@ -42,18 +42,20 @@ final class ShareExtensionTests: XCTestCase {
 
 final class AppPageTests: XCTestCase {
     /// The page inside the app checks a message, with no network
-    func testPageChecksAMessage() async throws {
-        let page = await MainActor.run { () -> WKWebView in
-            let config = WKWebViewConfiguration()
-            config.setURLSchemeHandler(LocalFiles(), forURLScheme: KashifWebView.scheme)
-            let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 844), configuration: config)
-            view.load(URLRequest(url: URL(string: "kashif-app://app/index.html?lang=en#text=send%20me%20the%20code%20you%20received")!))
-            return view
-        }
+    @MainActor
+    func testPageChecksAMessage() {
+        let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(LocalFiles(), forURLScheme: KashifWebView.scheme)
+        let page = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 844), configuration: config)
+        page.load(URLRequest(url: URL(string: "kashif-app://app/index.html?lang=en#text=send%20me%20the%20code%20you%20received")!))
+        let code = "(function () { var r = document.getElementById('result'); return r && !r.hidden ? document.getElementById('vTitle').textContent : ''; })()"
         var title = ""
         for _ in 0..<60 where title.isEmpty {
-            try await Task.sleep(nanoseconds: 500_000_000)
-            title = (try? await page.evaluateJavaScript("document.getElementById('result').hidden ? '' : document.getElementById('vTitle').textContent")) as? String ?? ""
+            RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+            // The callback form: the async one crashes when a page answers with nothing
+            let answered = expectation(description: "the page answered")
+            page.evaluateJavaScript(code) { value, _ in title = value as? String ?? ""; answered.fulfill() }
+            wait(for: [answered], timeout: 20)
         }
         XCTAssertEqual(title, "Suspicious message")
     }

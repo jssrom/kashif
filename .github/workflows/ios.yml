@@ -32,5 +32,5 @@ jobs:
         working-directory: ios
         run: |
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
-          xcodebuild -project Kashif.xcodeproj -scheme Kashif -destination "id=$id" CODE_SIGNING_ALLOWED=NO test | tail -60
+          xcodebuild -project Kashif.xcodeproj -scheme Kashif -destination "id=$id" CODE_SIGNING_ALLOWED=NO test | grep -vE "^\s*$" | tail -120
           test "${PIPESTATUS[0]}" -eq 0
