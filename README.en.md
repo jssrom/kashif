@@ -27,7 +27,7 @@ message is sent to any server.
 - **Phone numbers:** shows which country a number belongs to, and flags foreign numbers in messages claiming
   to be a local bank or ministry.
 
-88 scam families, built from warnings by Royal Oman Police, Dubai and Abu Dhabi Police, Gulf banks, telecom
+89 scam families, built from warnings by Royal Oman Police, Dubai and Abu Dhabi Police, Gulf banks, telecom
 regulators and the US FTC. It understands Modern Standard Arabic, Gulf and other Arabic dialects, and
 English. The interface is in **Arabic, English, Urdu, Hindi, Filipino and Bengali**.
 

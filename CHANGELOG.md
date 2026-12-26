@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.19.0 — 2026-12-26
 
 **Filipino, Urdu, Hindi and Bengali as people write them,** in their own letters, in Latin letters and mixed. On messages not used for
 learning: Filipino scam texts that people received are caught 73% of the time (from 44%). All scams, most of them of unstated origin or

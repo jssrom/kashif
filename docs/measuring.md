@@ -70,7 +70,7 @@ is shown here.
 Messages in each language's own letters and in Latin letters. Similar messages were kept in the same half. The wordings were
 learned from one half; the other half is shown here, measured once.
 
-| Second half only | 0.18.0 | Now |
+| Second half only | 0.18.0 | 0.19.0 |
 |---|---|---|
 | Filipino, scam texts people received | 149 of 335 (44%) | 244 of 335 (73%) |
 | Filipino, all scams | 386 of 709 (54%) | 540 of 709 (76%) |
@@ -84,7 +84,7 @@ learned from one half; the other half is shown here, measured once.
 | Bengali adverts flagged | 365 of 1,508 (24%) | 164 of 1,508 (11%) |
 | Filipino adverts flagged | 109 of 394 (28%) | 109 of 394 (28%) |
 
-- **Only the Filipino texts are mostly real.** In the second half there are 41 real scams in Hindi (17 caught, no change), 26 in Urdu
+- **Only Filipino has many real scam texts (335 of 709).** In the second half there are 41 real scams in Hindi (17 caught, no change), 26 in Urdu
   (19 caught, from 16) and 4 in Bengali (none caught). The rest were made by a generator or their origin is not stated.
 - Samples of all the messages were looked at while the collections were being cleaned, so the second half is not fully unseen.
 - Many of the Filipino and Bengali texts are invitations to casinos and betting. They are called suspicious because a stranger sends
