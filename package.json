@@ -1,6 +1,6 @@
 {
   "name": "kashif-scam-check",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Checks SMS and WhatsApp messages for scam signs, on the device: deceptive links, requests for codes or card details, pressure, fake parcels, prizes and fines. Arabic-first, no network, no dependencies.",
   "keywords": [
     "scam",

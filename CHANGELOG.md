@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.17.0 — 2026-12-26
 
 **A small statistical model, on the device.** It adds one sign when the wording resembles scam messages that people reported
 (`docs/model.md`). On real messages Kashif had never seen: English scams caught 63% (from 43%), Hindi, Urdu, Filipino and
