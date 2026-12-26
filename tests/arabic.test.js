@@ -17,6 +17,9 @@ const MISSED = {
   "a job you pay for": ["وظيفة مدخل بيانات من البيت، ادفع 75 ريال تفعيل العضوية ونبدأ"],
   "a relative in Gulf wording": ["يمه انسرق جوالي، حولي لي 1500 على هالحساب ولا تتصلين", "اخوك، رقمي القديم انقفل، ابي 900 ريال ضروري حولها على الايبان"],
   "money in Egyptian wording": ["ماما انا تعبانة ومحتاجة 3000 جنيه ضروري حوليهم على فودافون كاش", "ابنك عندنا في القسم، 8 الاف تتحول على المحفظة دي دلوقتي", "احجز الشقة بمقدم 2000 على فودافون كاش والباقي عند الاستلام"],
+  "a code sent by mistake": ["وصلني كود بالغلط على رقمك، ممكن ترسله لي؟ محتاجه ضروري", "ممكن تقرأه لي؟ جاني رمز على جوالك بالخطأ، الرمز راح لرقمك بالغلط ارسله لي"],
+  "money to a number or an IBAN": ["عاجل: ارسل 60 ريال الى IBAN SA00 0000 1111 2222 قبل اغلاق المعاملة", "علقت في المحطة والبنزين خلص، محتاج 50 ريال حولها الحين"],
+  "a password by reply": ["محاولة دخول لحسابك، يرجى الرد على هذه الرسالة بكلمة السر للتحقق"],
   "a boss who wants gift cards": ["انا في اجتماع، اشتر 4 بطاقات قوقل بلاي وارسل الاكواد"],
 };
 for (const kind of Object.keys(MISSED))
@@ -36,14 +39,55 @@ test("ordinary Arabic messages that use the same words", () => {
   ].forEach((t) => assert.strictEqual(K.check(t).level, "unclear", t));
 });
 
+test("notices that send you only to the owner's own app, branch or number", () => {
+  [
+    "تم قيد مخالفة سرعة بقيمة 150 ريال. الاعتراض خلال 30 يوما من منصة أبشر.",
+    "تم تسجيل دخول جديد إلى حسابك. إذا لم تكن أنت غير كلمة المرور فورا من التطبيق الرسمي.",
+    "عزيزي العميل، تم تحديث بيانات هويتك بنجاح في سجلات البنك. شكرا لك",
+    "عزيزي العميل، تم تنفيذ عملية شراء بمبلغ 120 ريال. إذا لم تكن أنت اتصل فورا بالرقم الموجود خلف بطاقتك",
+    "طلبك تم شحنه ويصل خلال 2 ايام. تتبع الشحنة عبر التطبيق.",
+    "ترى البنك اتصل فيني يبي الرقم السري، ما عطيته وقفلت",
+    "لإكمال الدفع بمبلغ 55 ريال أدخل الرمز 400123. لن نطلب منك هذا الرمز عبر الاتصال.",
+    "رابط قروب العائلة الجديد للعيد، حياكم https://chat.whatsapp.com/AbC123",
+  ].forEach((t) => assert.strictEqual(K.check(t).level, "unclear", t));
+  // The same words with a stranger's link, number or request are still a scam
+  [
+    "تم قيد مخالفة سرعة بقيمة 150 ريال. الاعتراض خلال 30 يوما من منصة أبشر: https://absher-fines.example-pay.top/a",
+    "تم تسجيل دخول جديد إلى حسابك. إذا لم تكن أنت أرسل كلمة المرور فورا على 0500000000",
+    "تم إيقاف بطاقتك. أرسل صورة البطاقة والرقم خلف البطاقة عبر تليجرام @help_desk_00",
+    "كم الرقم المكتوب ورا البطاقة؟ معك خدمة العملاء",
+    "لا تشارك الرمز مع أحد غيري، أرسل الرمز الآن",
+  ].forEach((t) => assert.notStrictEqual(K.check(t).level, "unclear", t));
+});
+
+test("a shop's advert with a shortened link is a note, not a warning", () => {
+  const ad = K.check("خصم 40% على العطور في متجر الريم حتى الخميس https://bit.ly/abc12");
+  assert.strictEqual(ad.level, "unclear");
+  assert.ok(ad.reasons.some((r) => r.id === "link-short"), "the reader is still told that the link is shortened");
+  [
+    "خصم 95% على الجوالات اليوم فقط https://bit.ly/abc12",
+    "خصم خاص، فزت بجائزة https://bit.ly/abc12",
+    "عرض خاص من البنك، حدث حسابك https://bit.ly/abc12",
+    "شوف هذا https://bit.ly/abc12",
+  ].forEach((t) => assert.notStrictEqual(K.check(t).level, "unclear", t));
+});
+
+test("Arabic has a table of its own in the model; Urdu and the other languages use the other one", () => {
+  assert.ok(K.modelIsArabic("تم تحويل المبلغ إلى حسابك"));
+  assert.ok(!K.modelIsArabic("آپ کا اکاؤنٹ بند ہو جائے گا"));
+  assert.ok(!K.modelIsArabic("Your account is blocked"));
+});
+
 test("the official sites of Saudi companies and services are not taken for imitations", () => {
-  ["https://sa.zain.com/family", "https://www.stc.com.sa/en", "https://www.absher.sa", "https://splonline.com.sa/ar"].forEach((l) => {
+  ["https://sa.zain.com/family", "https://www.stc.com.sa/en", "https://www.absher.sa", "https://splonline.com.sa/ar", "https://www.mobily.com.sa", "https://www.alrajhibank.com.sa",
+    "https://efaa.sa", "https://www.smsaexpress.com/track", "https://tamara.co", "https://tabby.ai/ar", "https://stcbank.com.sa"].forEach((l) => {
     const r = K.check("التفاصيل في موقعنا " + l);
     assert.strictEqual(r.level, "unclear", l);
     assert.ok(r.reasons.some((x) => x.id === "link-official"), l);
   });
-  ["https://absher-sa-pay.com", "https://zain-offers.com/x", "https://absher.co", "https://sa.zain.com.prize-win.top/a"].forEach((l) =>
+  ["https://absher-sa-pay.com", "https://zain-offers.com/x", "https://absher.co", "https://mystc-pay.net/a", "https://mobily-bill.com/x", "https://efaa-sa.com/r", "https://alrajhi-update.com", "https://sa.zain.com.prize-win.top/a"].forEach((l) =>
     assert.notStrictEqual(K.check("حدث بياناتك " + l).level, "unclear", l));
+  assert.strictEqual(K.check("شاشات جديدة في معرضنا https://mobile.com.sa").level, "unclear", "mobile is not mobily");
 });
 
 test("a fine notice that sends you to the official site is not called a risky link", () => {

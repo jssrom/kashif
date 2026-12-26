@@ -6,7 +6,8 @@ people have reported.
 
 ## What it is
 
-- A logistic regression over hashed words and word pairs: 8,192 numbers of one byte each, 11 KB in the file.
+- Two logistic regressions over hashed words and word pairs: 4,096 one-byte numbers for Arabic and 8,192 for the other
+  languages, 16 KB in the file. They are apart so that learning more of one does not change the other.
 - It runs on the device, in the same script as the rules. No library, no download, no network.
 - **It holds no messages.** A word pair seen in fewer than 3 training messages is left out.
 
@@ -45,5 +46,7 @@ Collections whose licence is missing or does not allow this were used only to me
 ```bash
 node scripts/model/features.js rows.json messages.jsonl   # one {"t": message, "y": 1 or 0, "lang": "English"} per line, "w" for its own weight
 python3 -I scripts/model/build.py rows.json               # writes the numbers into src/engine/model.js
+# The Arabic table is trained apart, with the same commands and "ar" at the end:
+node scripts/model/features.js rows-ar.json messages.jsonl ar && python3 -I scripts/model/build.py rows-ar.json ar
 npm test && npm run measure
 ```

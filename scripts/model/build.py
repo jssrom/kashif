@@ -3,8 +3,9 @@
 
   node scripts/model/features.js rows.json messages.jsonl    # turns messages into feature numbers, with the engine's own code
   python3 -I scripts/model/build.py rows.json                # trains and writes the weights
+The Arabic table is trained apart: add "ar" at the end of both commands.
 
-It is a logistic regression over hashed words and word pairs: 8192 numbers, one byte each. No message is stored, and a
+It is a logistic regression over hashed words and word pairs: 8192 numbers, one byte each (4096 for Arabic). No message is stored, and a
 word pair seen in fewer than 3 training messages is left out, so a name or number from one message cannot leave a trace.
 Sources, licences and results: docs/model.md. Needs: numpy, scipy, scikit-learn."""
 import base64, json, re, sys
@@ -14,7 +15,9 @@ import numpy as np
 import scipy.sparse as sp
 from sklearn.linear_model import LogisticRegression
 
-BINS, CLIP, C = 8192, 12.0, 3.0
+AR = "ar" in sys.argv[2:]          # the Arabic table; without it, the table for the other languages
+BINS, CLIP, C = 4096 if AR else 8192, 12.0, 3.0
+NAME = "AR_" if AR else ""
 rows = json.load(open(sys.argv[1]))
 seen = Counter(i for r in rows for i in r["f"])
 ptr, idx, val = [0], [], []
@@ -27,7 +30,7 @@ m = LogisticRegression(C=C, max_iter=500, solver="liblinear").fit(X, y, sample_w
 q = np.clip(np.round(m.coef_[0] / CLIP * 127), -127, 127).astype(np.int8)
 path = Path(__file__).resolve().parents[2] / "src/engine/model.js"
 s = path.read_text(encoding="utf8")
-s = re.sub(r"var BIAS = [^;]*;", f"var BIAS = {m.intercept_[0]:.3f};", s)
-s = re.sub(r'var WEIGHTS = "[^"]*";', 'var WEIGHTS = "' + base64.b64encode(q.tobytes()).decode() + '";', s)
+s = re.sub(rf"\b{NAME}BIAS = [^;]*;", f"{NAME}BIAS = {m.intercept_[0]:.3f};", s)
+s = re.sub(rf'var {NAME}WEIGHTS = "[^"]*";', f'var {NAME}WEIGHTS = "' + base64.b64encode(q.tobytes()).decode() + '";', s)
 path.write_text(s, encoding="utf8")
 print(f"{len(rows)} messages, {int((q != 0).sum())} weights in use, {len(q)} bytes")
