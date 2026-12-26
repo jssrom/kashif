@@ -12,6 +12,7 @@ android {
         targetSdk 34
         versionCode 9
         versionName "0.16.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Release signing, only when the key is given (the release workflow sets these from the repository's
@@ -39,6 +40,13 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+// Only for the tests that run the app on an emulator (src/androidTest); nothing here goes into the app
+dependencies {
+    androidTestImplementation "androidx.test:runner:1.6.2"
+    androidTestImplementation "androidx.test:core:1.6.1"
+    androidTestImplementation "androidx.test.ext:junit:1.2.1"
 }
 
 // The checker's own files (the website) go inside the app, so it works with no internet permission

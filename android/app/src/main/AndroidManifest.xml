@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Kashif for Android: no permissions at all. It never reads your messages by itself;
-     it only receives text that you choose to select or share. With no internet permission,
+     it only receives text or a picture that you choose to select or share. With no internet permission,
      nothing it receives can leave the phone. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -39,6 +39,12 @@
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!-- A screenshot of a message, shared from WhatsApp or the gallery -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
     </application>

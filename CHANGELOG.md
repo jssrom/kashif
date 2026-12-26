@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+**A small statistical model, on the device.** It adds one sign when the wording resembles scam messages that people reported
+(`docs/model.md`). On real messages Kashif had never seen: English scams caught 63% (from 43%), Hindi, Urdu, Filipino and
+Bengali 36% (from 22%), Arabic 48% (from 47%); ordinary messages wrongly flagged 0.4% (from 0.3%).
+
+- **Chats are checked message by message.** The result shows the suspicious message and who sent it, and you can say which name
+  is yours so your own messages are left out. Before, signs from unrelated messages were added up, and 48% of long ordinary
+  chats (120 messages) were called suspicious.
+- **Links that pass you on** through Google, Facebook, Bing, Google Translate and others are judged by the site they lead to.
+- **Easy view:** bigger text and a one-sentence result, with a button that reads the result aloud when the phone has a voice of
+  its own. The message itself is never read out or sent.
+- **Pictures:** choose the language of the text in a picture, apart from the page's language. Screenshots can be shared straight
+  to the Android and iPhone apps.
+- **Real warnings and codes:** a bank's warning that gives its number or official site is no longer called a scam. A warning line
+  added to a scam no longer hides it: such a line used to hide 35 of 209 test scams, and now hides none.
+- **Words written to slip past:** "O.T.P", "0TP", «الر.مز», and "the numbers you received" are recognised.
+- **Advice:** the step for this kind of scam comes first ("don't pay" for blackmail). "Already tapped or replied?" is there for every
+  result, also when no signs were found, and stays open when you change the language.
+- **Reports** keep the scam site's name whole, make every link unclickable, hide full names, and of a chat hold only the suspicious messages.
+- **Fixes:** the old result no longer stays after you edit the message; a shared text with a bare "%" is no longer lost; the
+  parts marked in the message say which sign marked them (`spans[].id`); three blackmail wordings were missed.
+- **iPhone app:** "Check with Kashif" in the share menu works again (it had stopped when the engine was split into files), the chosen
+  language is remembered, and the text-message link to 330330 opens, also on Android.
+- **Tests:** GitHub now runs both apps, not only builds them: a scam is shared to each, and its verdict is read back.
+
 ## 0.16.0 — 2026-12-25
 
 Kashif learned from real scam messages, and now reads scams in Urdu, Hindi, Bengali and Filipino.

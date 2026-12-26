@@ -1480,6 +1480,38 @@
   };
   Object.keys(ADD15).forEach(function (lang) { Object.assign(I18N[lang].reasons, ADD15[lang]); });
 
+  // v0.17: links that pass you on to another site, and the statistical model's sign (Arabic comes from the engine)
+  var ADD17 = {
+    en: { "link-redirect": "The link starts with «{host}» but it sends you on to another site: «{real}»", "model": "The wording resembles real scam messages that people reported (a statistical estimate made on your device)" },
+    ur: { "link-redirect": "لنک «{host}» سے شروع ہوتا ہے لیکن آپ کو دوسری سائٹ پر لے جاتا ہے: «{real}»", "model": "پیغام کے الفاظ ان اصل فراڈ پیغامات سے ملتے جلتے ہیں جن کی لوگوں نے اطلاع دی (آپ کے فون پر لگایا گیا اندازہ)" },
+    hi: { "link-redirect": "लिंक «{host}» से शुरू होता है लेकिन आपको दूसरी साइट पर ले जाता है: «{real}»", "model": "मैसेज के शब्द उन असली धोखाधड़ी वाले मैसेज जैसे हैं जिनकी लोगों ने शिकायत की (आपके फ़ोन पर लगाया गया अनुमान)" },
+    tl: { "link-redirect": "Nagsisimula ang link sa «{host}» pero dinadala ka sa ibang site: «{real}»", "model": "Kahawig ng pagkakasulat nito ang mga totoong scam message na ini-report ng mga tao (tantiya na ginawa sa phone mo)" },
+    bn: { "link-redirect": "লিংকটি «{host}» দিয়ে শুরু হলেও আপনাকে অন্য সাইটে নিয়ে যায়: «{real}»", "model": "মেসেজের ভাষা মানুষের জানানো আসল প্রতারণার মেসেজের মতো (আপনার ফোনেই করা একটি অনুমান)" }
+  };
+  Object.keys(ADD17).forEach(function (lang) { Object.assign(I18N[lang].reasons, ADD17[lang]); });
+  // v0.17: the easy view, chats checked message by message, the picture's language
+  var ADD17UI = {
+    ar: { easyBtn: "خط كبير ونتيجة مختصرة", speak: "اسمع النتيجة", viaLabel: "يمر أولًا عبر {host}", ocrLangLabel: "لغة النص في الصورة", ocrAuto: "تلقائي ({lang})",
+      chatNote: "فحصنا المحادثة رسالةً رسالة. عدد الرسائل: {n}، وعدد الأشخاص: {k}.", chatFlag: "الرسالة رقم {n} من {who}:", chatMe: "أي اسم هو اسمك؟ لن نحسب رسائلك.",
+      easySay: { danger: "لا ترد عليها، ولا تضغط أي رابط، ولا ترسل أي رمز أو مال.", suspicious: "لا تفعل ما تطلبه الرسالة قبل أن تسأل شخصًا تثق به أو تتصل بالجهة على رقمها الرسمي.", unclear: "لم نجد علامات احتيال، لكن هذا لا يعني أنها آمنة. إن طلبت مالًا أو رمزًا، اسأل شخصًا تثق به أولًا." } },
+    en: { easyBtn: "Big text, short result", speak: "Hear the result", viaLabel: "goes through {host} first", ocrLangLabel: "Language in the picture", ocrAuto: "Automatic ({lang})",
+      chatNote: "Checked message by message. Messages: {n}, people: {k}.", chatFlag: "Message {n}, from {who}:", chatMe: "Which name is yours? We'll leave your messages out.",
+      easySay: { danger: "Don't reply, don't tap any link, and don't send any code or money.", suspicious: "Don't do what it asks until you ask someone you trust or call the organisation on its official number.", unclear: "We found no scam signs, but that doesn't mean it's safe. If it asks for money or a code, ask someone you trust first." } },
+    ur: { easyBtn: "بڑا متن، مختصر نتیجہ", speak: "نتیجہ سنیں", viaLabel: "پہلے {host} سے گزرتا ہے", ocrLangLabel: "تصویر میں لکھی زبان", ocrAuto: "خودکار ({lang})",
+      chatNote: "ہر پیغام الگ الگ جانچا گیا۔ پیغامات: {n}، افراد: {k}۔", chatFlag: "پیغام نمبر {n}، {who} کی طرف سے:", chatMe: "ان میں سے آپ کا نام کون سا ہے؟ آپ کے پیغامات شمار نہیں ہوں گے۔",
+      easySay: { danger: "جواب نہ دیں، کوئی لنک نہ دبائیں، اور کوئی کوڈ یا پیسے نہ بھیجیں۔", suspicious: "جو یہ پیغام کہتا ہے وہ نہ کریں جب تک کسی بھروسے کے شخص سے نہ پوچھ لیں یا ادارے کو اس کے سرکاری نمبر پر فون نہ کر لیں۔", unclear: "ہمیں فراڈ کی کوئی نشانی نہیں ملی، لیکن اس کا مطلب یہ نہیں کہ پیغام محفوظ ہے۔ اگر یہ پیسے یا کوڈ مانگے تو پہلے کسی بھروسے کے شخص سے پوچھیں۔" } },
+    hi: { easyBtn: "बड़ा टेक्स्ट, छोटा नतीजा", speak: "नतीजा सुनें", viaLabel: "पहले {host} से होकर जाता है", ocrLangLabel: "तस्वीर में लिखी भाषा", ocrAuto: "अपने आप ({lang})",
+      chatNote: "हर मैसेज अलग से जाँचा गया। मैसेज: {n}, लोग: {k}।", chatFlag: "मैसेज {n}, {who} की ओर से:", chatMe: "इनमें आपका नाम कौन सा है? आपके मैसेज नहीं गिने जाएँगे।",
+      easySay: { danger: "जवाब न दें, कोई लिंक न दबाएँ, और कोई कोड या पैसा न भेजें।", suspicious: "यह जो कहता है वह तब तक न करें जब तक किसी भरोसेमंद व्यक्ति से न पूछ लें या संस्था को उसके आधिकारिक नंबर पर फ़ोन न कर लें।", unclear: "हमें धोखाधड़ी का कोई संकेत नहीं मिला, लेकिन इसका मतलब यह नहीं कि यह सुरक्षित है। अगर यह पैसे या कोड माँगे, तो पहले किसी भरोसेमंद व्यक्ति से पूछें।" } },
+    tl: { easyBtn: "Malaking text, maikling resulta", speak: "Pakinggan ang resulta", viaLabel: "dumadaan muna sa {host}", ocrLangLabel: "Wika sa larawan", ocrAuto: "Awtomatiko ({lang})",
+      chatNote: "Sinuri ang bawat mensahe. Mga mensahe: {n}, mga tao: {k}.", chatFlag: "Mensahe {n}, mula kay {who}:", chatMe: "Alin dito ang pangalan mo? Hindi isasama ang mga mensahe mo.",
+      easySay: { danger: "Huwag sumagot, huwag pindutin ang anumang link, at huwag magpadala ng code o pera.", suspicious: "Huwag gawin ang hinihingi nito hangga't hindi ka nagtatanong sa taong pinagkakatiwalaan mo o tumatawag sa opisyal na numero ng kumpanya.", unclear: "Wala kaming nakitang palatandaan ng scam, pero hindi ibig sabihin na ligtas ito. Kung humihingi ito ng pera o code, magtanong muna sa taong pinagkakatiwalaan mo." } },
+    bn: { easyBtn: "বড় লেখা, ছোট ফলাফল", speak: "ফলাফল শুনুন", viaLabel: "প্রথমে {host} হয়ে যায়", ocrLangLabel: "ছবির লেখার ভাষা", ocrAuto: "নিজে থেকে ({lang})",
+      chatNote: "প্রতিটি মেসেজ আলাদা করে যাচাই করা হয়েছে। মেসেজ: {n}, মানুষ: {k}।", chatFlag: "মেসেজ {n}, {who} পাঠিয়েছে:", chatMe: "এর মধ্যে আপনার নাম কোনটি? আপনার মেসেজ ধরা হবে না।",
+      easySay: { danger: "উত্তর দেবেন না, কোনো লিংকে চাপ দেবেন না, আর কোনো কোড বা টাকা পাঠাবেন না।", suspicious: "বিশ্বস্ত কাউকে জিজ্ঞেস না করে বা প্রতিষ্ঠানের অফিসিয়াল নম্বরে ফোন না করে এটি যা চায় তা করবেন না।", unclear: "আমরা প্রতারণার কোনো চিহ্ন পাইনি, তবে এর মানে এই নয় যে এটি নিরাপদ। টাকা বা কোড চাইলে আগে বিশ্বস্ত কাউকে জিজ্ঞেস করুন।" } }
+  };
+  Object.keys(ADD17UI).forEach(function (lang) { Object.assign(I18N[lang].ui, ADD17UI[lang]); });
+
   // v0.9: link to the guide pages (in Arabic)
   var ADD9 = { ar: "أشهر رسائل الاحتيال وكيف تكشفها", en: "Common scam messages and how to spot them", ur: "عام دھوکہ دہی کے پیغامات اور انہیں کیسے پہچانیں",
     hi: "धोखाधड़ी के आम मैसेज और उन्हें पहचानने के तरीके", tl: "Karaniwang scam message at paano ito makikilala", bn: "প্রচলিত প্রতারণার মেসেজ ও কীভাবে চিনবেন" };

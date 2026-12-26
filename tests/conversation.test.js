@@ -52,7 +52,8 @@ test("a chat that goes from a wrong number or a stranger's hello to money is fla
 test("the family warning for a chat quotes the messages, not dates and names", () => {
   const w = K.warningText(IOS, "https://x/");
   assert.ok(!/20\/12\/2026|Sara:/.test(w), w);
-  assert.ok(w.includes("wrong number"));
+  assert.ok(w.includes("crypto"), w);                         // the message that raised the sign
+  assert.ok(!/Muscat|wrong number/.test(w), w);              // and none of the others
 });
 
 test("'new this month' has every item in all six languages, and its guides exist", () => {

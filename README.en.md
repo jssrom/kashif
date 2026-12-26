@@ -57,8 +57,8 @@ The tuned set is what the rules are adjusted against, so it doesn't prove real-w
 blind test, run before tuning, caught 80% of scam messages Kashif had never seen. The real figure will come
 from the sealed blind set in `tests/blind.js`.
 
-**On real messages collected by others** (December 2026, [details](docs/measuring.md)): Kashif caught 43% of 6,166 real
-English scam texts it had never seen (26% before), and wrongly flagged 0.3% of 3,910 ordinary messages. So "no signs
+**On real messages collected by others** (December 2026, [details](docs/measuring.md)): Kashif caught 63% of 6,166 real
+English scam texts it had never seen (43% in 0.16.0), and wrongly flagged 0.4% of 3,910 ordinary messages. So "no signs
 found" never means a message is safe.
 
 Kashif looks for known scam signs and cannot guarantee a message is safe. If in doubt, contact the
@@ -89,7 +89,7 @@ Full reference: **[docs/api.md](docs/api.md)**. Releases are automatic and signe
 | Path | What it is |
 | --- | --- |
 | `src/engine.js` | The detection engine's entry point: the check, scoring, the family warning and hiding personal details |
-| `src/engine/` | Its parts, in loading order: `text.js` (folding letters), `rules.js` (scam patterns), `links.js` (link analysis, official sites), `advice.js`, `phones.js` (numbers and QR codes), `chat.js` (whole conversations) |
+| `src/engine/` | Its parts, in loading order: `text.js` (folding letters), `rules.js` (scam patterns), `links.js` (link analysis, official sites), `advice.js`, `phones.js` (numbers and QR codes), `chat.js` (whole conversations), `model.js` (a small statistical model, see [docs/model.md](docs/model.md)) |
 | `src/i18n.js` | Interface text, reasons and advice in six languages |
 | `app.js`, `index.html`, `sw.js` | The web app and its offline service worker |
 | `guides/` | 15 scam guides in 6 languages (Urdu, Hindi, Filipino and Bengali are drafts for native review), built by `scripts/build-guides.js`, with share pictures from `scripts/build-og.js` |

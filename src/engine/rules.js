@@ -1,5 +1,5 @@
 /*
- * Kashif engine, part 2 of 7: The scam patterns (RULES). To add a pattern, see CONTRIBUTING.md.
+ * Kashif engine, part 2 of 8: The scam patterns (RULES). To add a pattern, see CONTRIBUTING.md.
  * Loaded before src/engine.js in the page (index.html) and the offline cache (sw.js);
  * in Node, src/engine.js requires it. Each part adds what it defines to K, the engine's shared parts.
  */
@@ -45,7 +45,7 @@
     { id: "update-data", weight: 3, advice: "bank",
       reason: "يطلب تحديث بياناتك أو تأكيد هويتك عبر رابط",
       re: [/(حدث|تحديث|حدّث|اكمل|استكمال|تاكيد) (بياناتك|البيانات|معلوماتك|هويتك|حسابك)/,
-           /(update|verify|confirm|validate) (your )?(details|information|info|account|identity)/] },
+           /(update|verify|confirm|validate) (your )?(details|information|info|account|identity)(?! (in|on|through|via) (the |our |your )?(hr|intranet|portal|school|office|employee))/] },
 
     { id: "urgency", weight: 2, advice: "general",
       reason: "يستعجلك بمهلة قصيرة حتى لا تفكر",
@@ -159,10 +159,13 @@
 
     { id: "blackmail", weight: 6, advice: "blackmail",
       reason: "تهديد بنشر صور أو مقاطع مقابل المال — ابتزاز، والدفع لا يوقفه",
-      re: [/(صورك|صوره لك|فيديو لك|مقطع لك|مقاطعك|فيديوهاتك|محادثاتك|تسجيلك).{0,50}(سانشر|ساشر|بنشر|راح انشر|سوف انشر|سارسل|بارسل|راح ارسل|لاهلك|لعائلتك|لاصدقائك|لمعارفك|فضيحه)/,
+      re: [/(صورك|صوره لك|فيديو لك|مقطع لك|مقاطعك|فيديوهاتك|محادثاتك|تسجيلك|تسجيل لك).{0,50}(سانشر|ساشر|بنشر|راح انشر|سوف انشر|سارسل|بارسل|راح ارسل|لاهلك|لعائلتك|لاصدقائك|لمعارفك|فضيحه)/,
            /(ادفع|حول|ارسل) .{0,30}(والا|او) (سانشر|سارسل|افضحك|بنشر|ستنتشر|سيتم نشر|بتنتشر)/, /(ستنتشر|سيتم نشر|سننشر|بنشر) (صورك|فيديوهاتك|مقاطعك|صورتك|محادثاتك)/,
            /(i|we) (have|recorded|got|saved) (all )?(your )?((private|intimate|personal|naked|nude|secret) )?(videos?|photos|pictures|recordings?|chats|images).{0,80}(send|share|post|leak|publish|expose)/, /pay .{0,30}or (i|we) (will|'ll) (send|share|post|leak|publish)/,
-           /pay .{0,30}(and )?(i|we) ?('ll| will) delete (everything|it all|them|the (video|videos|photos|pictures))/, /(your )?(video|videos|photos|pictures|images) (will go|goes|will be sent|will be shared|will be posted) to (all )?(your )?(contacts|family|friends|followers)/] },
+           /pay .{0,30}(and )?(i|we) ?('ll| will) delete (everything|it all|them|the (video|videos|photos|pictures))/, /(your )?(video|videos|photos|pictures|images) (will go|goes|will be sent|will be shared|will be posted) to (all )?(your )?(contacts|family|friends|followers)/,
+           /(عندي|معي|لدي|لدينا|عندنا) .{0,12}(تسجيل|تسجيلات|مقاطع|مقطع|صور|فيديو).{0,50}(تدفع|دفعت|ادفع|تحول|حولت|حول).{0,40}(انشر|بنشر|ننشر|ارسل|برسل|نرسل|لكل)/,
+           /\b(hacked|recorded|accessed|infected)\b.{0,20}\byour?\b.{0,100}\b(send|pay|transfer)\b.{0,25}(\d|btc|usdt|bitcoin)/,
+           /\b(recordings?|videos?|photos?|pictures) of you\b.{0,60}\b(pay|send)\b|\bi have your\b.{0,25}\b(recordings?|videos?|photos|pictures|camera)\b.{0,60}\b(pay|send)\b/] },
 
     { id: "is-this-you", weight: 4, advice: "account",
       reason: "يسألك \"هل هذا أنت في الفيديو؟\" برابط — حيلة لسرقة حسابات التواصل",
@@ -662,6 +665,10 @@
     "login-alert": [/\b(new|unknown|unrecogni[sz]ed|unusual|suspicious) (device|payee|log-?in|sign-?in|sign in|activity|transaction)\b.{0,130}(https?:|\bvisit\b|\bclick\b|\bverify\b|\bconfirm\b)/, /\b(placed|put) (a |an )?(temporary )?(hold|restriction|limit)s? on\b/],
     "tx-confirm": [/\b(if (this|it|that) (was|is) ?(n[o']t|not) (you|done by you)|if you did ?(n[o']t|not) (make|request|authori[sz]e|recogni[sz]e|attempt|set)|was(n't| not) you|not you)\b.{0,60}(https?:|\bvisit\b|\bclick\b|\blink\b|\bcancel (at|via|here)\b)/],
     "otp": [
+      // "The numbers that reached you", with no word for "code"
+      /(زودنا|زودني|عطني|عطنا|اعطني|اعطنا|قول لي|قولي لي|قل لي|قولي|ارسل|ارسلي|ارسل لي|اقرا لي|خبرني|ابعت|ابعتلي|هات|دزلي|املي علي).{0,14}(الارقام|رقم (التاكيد|التحقق|التفعيل)) (اللي|الي|التي|الذي|يلي) .{0,8}(وصلك|وصلتك|وصلت لك|جاك|جتك|جاتك|اجاك|اجتك|يوصلك|توصلك|تصلك|يصلك|ستصلك|بتوصلك|بيوصلك|يجيك|تجيك)/,
+      /(قول لي|قولي|قل لي|عطني|اعطني|ارسل|زودنا|خبرني).{0,8}الرقم (اللي|الي|الذي|يلي) .{0,8}(وصلك|جاك|اجاك|يوصلك|يصلك|يجيك) .{0,10}(رساله|الرساله|sms|واتساب)/,
+      /\b(send|give|tell|read|share|forward)\b.{0,14}\b(the|those|that)\b.{0,8}\b(numbers?|digits)\b.{0,14}\b(you|u) (just |have |will |are about to )?(got|gotten|get|received?)\b/,
       /\b(code|otp|pin|mpin|password)\b(?:(?! na | mat | nahi | not ).){0,60}\b(bata ?dein|bata ?den|bata ?do|batayen|batao|bhejein|bhejen|bhejo|bhej ?dein|bhej ?do|forward karein|reply karein|share karein|share karo)\b/],
     "code-by-mistake": [/\b(code|otp|digits)\b.{0,60}\b(by mistake|galti se)\b|\bgalti se\b.{0,40}\b(code|otp)\b/],
     "suspended": [
@@ -708,7 +715,7 @@
     "wrong-number": [
       /\b(got|found|saw) your (number|contact|profile|cv|resume)\b.{0,120}\b(friends?|chat|whatsapp|telegram|know (you|each other)|add me|link|job)\b/,
       /\b(my name is|i am|i'm)\b.{0,60}\b(nice to meet you|where are you from|can we be friends|want to be friends|get to know (you|each other)|looking for (a )?(serious|long[- ]?term|someone))\b|\blooking for (a )?serious relationship\b/],
-    "utility": [/\b(electricity|power|light|gas) (power |connection |supply |bill )?.{0,50}\b(will be|is going to be) (disconnected?|cut|off)\b|\bprevious month bill\b.{0,40}\bnot (updated?|paid)\b/],
+    "utility": [/\b(electricity|power|light|gas) (power |connection |supply |bill )?.{0,50}\b(will be|is going to be) (disconnected?|cut|off)\b(?!.{0,60}\b(maintenance|upgrade|works?)\b)|\bprevious month bill\b.{0,40}\bnot (updated?|paid)\b/],
     "subscription": [/\b(netflix|prime video|spotify|icloud|apple id|paypal|disney\+?)\b.{0,90}\b(failed|declined|suspend\w*|expired?|on hold|update your|problem with|failed to pay)\b/],
     "blackmail": [/\b(overdue|unpaid|not pay(ing)?)\b.{0,80}\b(contacts?|family|friends|photos?)\b.{0,30}\b(informed|shared|sent|published|told)\b/, /\bipapakalat\b|\bikakalat\b/],
     "fine": [/\b(fia|fbr|nab)\b.{0,100}\b(case|fine|jurmana|band karwane|notice|cnic)\b/, /\b(jurmana|jurmane)\b/],

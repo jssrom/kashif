@@ -1,5 +1,5 @@
 /*
- * Kashif engine, part 4 of 7: What to do, per kind of scam (Arabic; other languages are in src/i18n.js).
+ * Kashif engine, part 4 of 8: What to do, per kind of scam (Arabic; other languages are in src/i18n.js).
  * Loaded before src/engine.js in the page (index.html) and the offline cache (sw.js);
  * in Node, src/engine.js requires it. Each part adds what it defines to K, the engine's shared parts.
  */

@@ -1,9 +1,8 @@
 import UIKit
 import SwiftUI
-import JavaScriptCore
 import UniformTypeIdentifiers
 
-/// "Check with Kashif" in the iPhone share menu. Select a message in any app, share it, and the
+/// "Check with Kashif" in the iPhone share menu. Select a message (or a screenshot) in any app, share it, and the
 /// verdict appears here — checked by Kashif's own engine on the phone, with no network at all.
 final class ActionViewController: UIViewController {
     override func viewDidLoad() {
@@ -17,7 +16,29 @@ final class ActionViewController: UIViewController {
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(host.view)
         host.didMove(toParent: self)
-        loadSharedText { text in DispatchQueue.main.async { model.run(text) } }
+        loadSharedImage(model) { [weak self] found in
+            if !found { self?.loadSharedText { text in DispatchQueue.main.async { model.run(text) } } }
+        }
+    }
+
+    /// A shared screenshot: its text is read on the phone (PictureReader), then checked. Calls back false when there is none
+    private func loadSharedImage(_ model: CheckModel, _ done: @escaping (Bool) -> Void) {
+        let providers = (extensionContext?.inputItems as? [NSExtensionItem] ?? []).flatMap { $0.attachments ?? [] }
+        guard let p = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.image.identifier) }) else { return done(false) }
+        done(true)
+        model.reading = true
+        p.loadItem(forTypeIdentifier: UTType.image.identifier) { item, _ in
+            let image = (item as? UIImage) ?? (item as? URL).flatMap { UIImage(contentsOfFile: $0.path) } ?? (item as? Data).flatMap { UIImage(data: $0) }
+            let text = image.map { PictureReader.text(in: $0, language: CheckModel.language()) }
+            DispatchQueue.main.async {
+                model.reading = false
+                switch text {
+                case .some(.read(let words)): model.run(words)
+                case .some(.languageMissing): model.pictureProblem = .languageMissing
+                default: model.pictureProblem = .noText
+                }
+            }
+        }
     }
 
     /// The text (or link) the user shared
@@ -35,53 +56,6 @@ final class ActionViewController: UIViewController {
         } else {
             done("")
         }
-    }
-}
-
-/// Runs src/engine.js and src/i18n.js (bundled in the extension) in JavaScriptCore.
-final class CheckModel: ObservableObject {
-    struct Result { let level: String; let title: String; let detail: String; let reasons: [String] }
-    @Published var result: Result? = nil
-    @Published var empty = false
-
-    private lazy var context: JSContext? = {
-        let ctx = JSContext()
-        ctx?.evaluateScript("var self = this;")
-        for name in ["engine", "i18n"] {
-            guard let url = Bundle.main.url(forResource: name, withExtension: "js"),
-                  let src = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-            ctx?.evaluateScript(src, withSourceURL: url)
-        }
-        return ctx
-    }()
-
-    func run(_ text: String) {
-        let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !message.isEmpty, let ctx = context else { empty = true; return }
-        let lang = Self.language()
-        ctx.setObject(message, forKeyedSubscript: "__msg" as NSString)
-        ctx.setObject(lang, forKeyedSubscript: "__lang" as NSString)
-        let json = ctx.evaluateScript("""
-          (function () {
-            var r = Kashif.check(__msg), L = KashifI18n.I18N[__lang] || KashifI18n.I18N.en;
-            return JSON.stringify({ level: r.level, title: L.levels[r.level][0], detail: L.levels[r.level][1],
-              reasons: r.reasons.filter(function (x) { return x.weight > 0; }).slice(0, 3)
-                .map(function (x) { return KashifI18n.reasonText(__lang, x); }) });
-          })()
-        """)?.toString() ?? "{}"
-        guard let data = json.data(using: .utf8),
-              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
-        result = Result(level: obj["level"] as? String ?? "unclear", title: obj["title"] as? String ?? "",
-                        detail: obj["detail"] as? String ?? "", reasons: obj["reasons"] as? [String] ?? [])
-    }
-
-    /// The phone's language if Kashif has it, else Arabic
-    static func language() -> String {
-        for code in Locale.preferredLanguages.map({ String($0.prefix(3)).lowercased() }) {
-            let c = code.hasPrefix("fil") ? "tl" : String(code.prefix(2))
-            if ["ar", "en", "ur", "hi", "tl", "bn"].contains(c) { return c }
-        }
-        return "ar"
     }
 }
 
@@ -107,6 +81,15 @@ struct CheckView: View {
                             Text("كاشف يبحث عن علامات الاحتيال المعروفة، ولا يستطيع ضمان أن أي رسالة آمنة.\nKashif looks for known scam signs and cannot guarantee that a message is safe.")
                                 .font(.footnote).foregroundColor(.secondary)
                         }
+                    } else if model.failed {
+                        Text("تعذّر الفحص هنا. افتح تطبيق كاشف والصق الرسالة.\nThe check could not run here. Open the Kashif app and paste the message.")
+                    } else if model.reading {
+                        ProgressView()
+                    } else if let problem = model.pictureProblem {
+                        // This phone's own reader does not know every language; the app's reader does
+                        Text(problem == .languageMissing
+                             ? "قارئ الصور في هذا الآيفون لا يقرأ هذه اللغة. افتح تطبيق كاشف واختر «صورة الشاشة».\nThis iPhone can't read this language in pictures. Open the Kashif app and choose Screenshot."
+                             : "لم نجد نصًا واضحًا في الصورة. انسخ نص الرسالة وشاركه.\nNo clear text found in the picture. Copy the message text and share that.")
                     } else if model.empty {
                         Text("لم يصل نص لفحصه. حدّد نص الرسالة ثم شاركه.\nNo text arrived. Select the message text, then share it.")
                     } else {

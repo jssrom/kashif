@@ -13,8 +13,18 @@ struct KashifWebView: UIViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
+    /// Links to these open outside the app: websites, mail, WhatsApp, a call, a text message (330330 in Saudi Arabia)
+    static let openable = ["https", "mailto", "whatsapp", "tel", "sms"]
+    /// The language the person chose. The page's own storage is off (nothing is kept), so the app remembers this one thing
+    static let languageKey = "kashif-lang"
+    static func homeURL() -> URL {
+        guard let lang = UserDefaults.standard.string(forKey: languageKey), ["ar", "en", "ur", "hi", "tl", "bn"].contains(lang) else { return home }
+        return URL(string: home.absoluteString + "?lang=" + lang)!
+    }
+
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
+        config.userContentController.add(context.coordinator, name: "kashifLang")
         config.setURLSchemeHandler(LocalFiles(), forURLScheme: Self.scheme)
         config.websiteDataStore = .nonPersistent()        // nothing about checked messages is kept
         config.defaultWebpagePreferences.allowsContentJavaScript = true
@@ -24,7 +34,7 @@ struct KashifWebView: UIViewRepresentable {
         view.allowsBackForwardNavigationGestures = true
         view.isOpaque = false
         view.backgroundColor = .clear
-        view.load(URLRequest(url: Self.home))
+        view.load(URLRequest(url: Self.homeURL()))
         return view
     }
 
@@ -35,10 +45,14 @@ struct KashifWebView: UIViewRepresentable {
         var allowed = CharacterSet.urlFragmentAllowed
         allowed.remove(charactersIn: "&+#")
         let encoded = text.addingPercentEncoding(withAllowedCharacters: allowed) ?? ""
-        view.load(URLRequest(url: URL(string: "kashif-app://app/index.html#text=" + encoded)!))
+        view.load(URLRequest(url: URL(string: Self.homeURL().absoluteString + "#text=" + encoded)!))
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            if message.name == "kashifLang", let lang = message.body as? String, lang.count == 2 { UserDefaults.standard.set(lang, forKey: KashifWebView.languageKey) }
+        }
+
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             guard let url = action.request.url else { return decisionHandler(.cancel) }
@@ -46,7 +60,7 @@ struct KashifWebView: UIViewRepresentable {
                 return decisionHandler(.allow)
             }
             // Other sites and apps (https, mailto, whatsapp…): only when the user tapped a link, and outside the app
-            if action.navigationType == .linkActivated, ["https", "mailto", "whatsapp", "tel"].contains(url.scheme ?? "") {
+            if action.navigationType == .linkActivated, KashifWebView.openable.contains(url.scheme ?? "") {
                 UIApplication.shared.open(url)
             }
             decisionHandler(.cancel)
@@ -55,7 +69,7 @@ struct KashifWebView: UIViewRepresentable {
         // target="_blank" links (the "Warn your family" WhatsApp link, GitHub): open outside the app
         func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                      for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-            if let url = action.request.url, ["https", "mailto", "whatsapp"].contains(url.scheme ?? "") {
+            if let url = action.request.url, KashifWebView.openable.contains(url.scheme ?? "") {
                 UIApplication.shared.open(url)
             }
             return nil
