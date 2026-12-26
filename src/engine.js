@@ -150,7 +150,7 @@
   // Where a warning may start in the middle of a line: "…pay here Beware of fake messages", "… the bank will never ask"
   var WARN_START = /(\s)(?=(?:احذر|إحذر|تحذير|انتبه|تنبيه|beware|warning)(?:[^a-zء-ي]|وا |ي )|(?:(?:البنك|بنكك|المصرف|نحن|موظفونا|we|the bank|our staff|staff) )?(?:لن |لا (?:تشارك|تعط|تفصح|تصدق|تنخدع|نطلب|يطلب)|will never|would never|never (?:ask|share)|(?:do not|don'?t) (?:share|believe|fall))|\d{4,8} (?:is|هو) )/gi;
   // A sentence that gives the reader a code: "482913 is your code"
-  var GIVES_CODE = /(رمز|كود|الرمز|الكود|الرقم السري( المؤقت)?|code|otp|pin|passcode|كوڈ|او ?ٹي ?پي|कोड|ओ ?टी ?पी|কোড|ওটিপি)\D{0,40}\b(\d{4,8}|\d{3}[- ]\d{3})\b|\b(otp|code|pin)\b.{0,90}\b(is|hai)\b ?:? ?\d{4,8}\b|\b(\d{4,8}|\d{3}[- ]\d{3})\b\D{0,40}(رمز|كود|الرمز|الكود|code|otp|pin|passcode|كوڈ|او ?ٹي ?پي|कोड|ओ ?टी ?पी|কোড|ওটিপি)/;
+  var GIVES_CODE = /(رمز|الرمز|كود) [^\da-z]{0,60}: ?\d{4,8}\b|(رمز|كود|الرمز|الكود|الرقم السري( المؤقت)?|code|otp|pin|passcode|كوڈ|او ?ٹي ?پي|कोड|ओ ?टी ?पी|কোড|ওটিপি)\D{0,40}\b(\d{4,8}|\d{3}[- ]\d{3})\b|\b(otp|code|pin)\b.{0,90}\b(is|hai)\b ?:? ?\d{4,8}\b|\b(\d{4,8}|\d{3}[- ]\d{3})\b\D{0,40}(رمز|كود|الرمز|الكود|code|otp|pin|passcode|كوڈ|او ?ٹي ?پي|कोड|ओ ?टी ?पी|কোড|ওটিপি)/;
   // What is left of a message once its warning sentences are taken out. A real warning leaves nothing that looks like
   // a scam; a scam with "beware of fake messages" added to it still has its own request there.
   function besidesWarnings(text) {
@@ -316,7 +316,9 @@
                     "order-link", "id-app-login", "deposit-first"];
     // "Track your parcel at…" is ordinary; a problem you must fix through the link is not
     var PARCEL_PROBLEM = /(fail|unable|could ?n[o']t|unsuccessful|missed|attempt|return|address|fee\b|charge|confirm|re-?schedul|update|hold|held|pay\b|paid|waiting|pending|verify|within|تعذر|فشل|عنوان|رسوم|ادفع|سدد|تحديث|تاكيد|محجوز|معلق|پته|فيس|पता|शुल्क|ঠিকানা|ফি |bayad|kulang|hindi)/;
-    var hasDangerousAsk = hits.some(function (h) { return strongAsks.indexOf(h.id) >= 0; }) ||
+    // A notice whose only links are the company's own site or a government one ("pay it at absher.sa") is not that mix
+    var unknownLink = riskySigns.length > 0 || links.some(function (l) { return l.chat || (!l.official && !l.restricted); });
+    var hasDangerousAsk = hits.some(function (h) { return strongAsks.indexOf(h.id) >= 0 && (unknownLink || h.id === "otp" || h.id === "card"); }) ||
       // a parcel or refund message is ordinary when its link is the company's own; any other site is a reason to look twice
       ((riskySigns.length > 0 || links.some(function (l) { return !l.official && !l.restricted && !l.chat; })) &&
         hits.some(function (h) { return softAsks.indexOf(h.id) >= 0 && (h.id !== "parcel" || riskySigns.length > 0 || PARCEL_PROBLEM.test(norm)); }));
@@ -332,7 +334,11 @@
     // Requests to act. Negated verbs ("never send", «لا ترسل») are removed first: they are warnings.
     var REQUEST_EN = /\b(send|reply|forward|share|give|tell|enter|type|confirm|text|click|tap|open|call|dial|pay|transfer|install|scan)\b[^.!?\n]{0,30}\b(code|otp|pin|password|card|number|details|yes|no|it|link|here|now|app|amount|fee|money)\b/;
     var REQUEST_AR = /(^|\s)[وف]?(ارسل|ارسلي|ارسله|ارسلها|ارسلوا|ابعث|ابعثه|ابعت|ابعتلي|ابعته|ابعتهولي|اعطني|عطني|عطيني|اعطيني|ادخل|اكتب|حول|حولي|حولوا|زودنا|رد|ردي|ردوا|اعد|قلي|قولي|قوليلي|خبرني|دزلي|دزه|صيفط|صيفطو|صيفطه|صيفطلي|رجعه|رجعيه|اضغط|افتح|سجل|حدث|فعل|ادفع|سدد|ثبت|حمل|امسح|اتصل|اتصلي|كلمنا|تواصل|راسلنا)(\s|$)|(ترسله|ترسلها|ترسلولي|تبعتهولي|تبعتلي|تدزلي|تدزه|تصيفطو|تصيفطهولي|تعطيني|تعطيهولي|تقولي|تقللي|تخبرني|تحولي)(\s|$|[؟?،,.])/;
-    var normReq = withoutContacts(norm).replace(/(اذا|لو|ان|من|حين|عندما) (اتصل|كلمك|راسلك|ارسل)(?= )/g, " ").replace(/\bif (some|any)(one|body) (calls?|asks?|texts?)\b/g, " ").replace(/(don'?t|do not|never|not)[ _]\S+/g, " ").replace(/(^|\s)(لا|لن|ما|ماتش|متش|مش)\s\S+/g, " ");
+    // "Enter the code 482913": it gives the code, it does not ask for it
+    var givenCode = links.length ? /(?!)/g : /(ادخل|استخدم) (الرمز|الكود|رمز \S+|كود \S+) ?:? ?\d{4,8}(?!\d)/g;
+    // "Call the number behind your card" is the right advice, not a request
+    var cardNumberCall = /(اتصل|اتصلت|الاتصال|تواصل|كلم)[^.\n]{0,30}(ظهر|خلف|ورا|وراء) (البطاقه|بطاقتك)/;
+    var normReq = withoutContacts(norm).replace(givenCode, " ").replace(cardNumberCall, " ").replace(/(اذا|لو|ان|من|حين|عندما) (اتصل|كلمك|راسلك|ارسل)(?= )/g, " ").replace(/\bif (some|any)(one|body) (calls?|asks?|texts?)\b/g, " ").replace(/(don'?t|do not|never|not)[ _]\S+/g, " ").replace(/(^|\s)(لا|لن|ما|ماتش|متش|مش)\s\S+/g, " ");
     var REQUEST_VERB = { test: function (/** @type {string} */ _s) { return REQUEST_EN.test(normReq) || REQUEST_AR.test(normReq); } };
     var CALL_NUMBER = /(اتصل|اتصلي|اتصلوا|كلمنا|كلمني|تواصل|راسلنا|واتساب|call|dial|ring|contact|whatsapp|text)[^\d\n]{0,25}(\+|00)?\d[\d \-]{6,}/;
     var MONEY_IDS = ["money", "gift-card", "small-fee", "upfront-fee", "deposit-first", "safe-account", "money-mule"];
@@ -343,6 +349,25 @@
       return REQUEST_VERB.test(norm) || CALL_NUMBER.test(withoutContacts(norm)) || !ownContacts ||
         hits.some(function (h) { return MONEY_IDS.indexOf(h.id) >= 0; });
     }
+    // Wordings that a rule reads as a request although they are not one are taken out, and the rule is asked again about
+    // the rest: "arrives within 2 days" is not a deadline, "do not give the code to anyone" does not ask for it.
+    /** @param {string[]} ids @param {RegExp} re @param {boolean} [always] */
+    function askAgainWithout(ids, re, always) {
+      if (!hits.some(function (h) { return ids.indexOf(h.id) >= 0; }) || !re.test(norm) || (!always && asksForSomething())) return;
+      var rest = norm.replace(new RegExp(re.source, "g"), " ");
+      hits = hits.filter(function (h) {
+        if (ids.indexOf(h.id) < 0) return true;
+        var rule = RULES.filter(function (r) { return r.id === h.id; })[0];
+        if (rule.re.some(function (x) { return x.test(rest); })) return true;
+        score -= h.weight; spans = spans.filter(function (x) { return x.id !== h.id; });
+        return false;
+      });
+    }
+    askAgainWithout(["urgency"], /(يصل|تصل|سيصل|ستصل|وصول|الوصول|التوصيل|التسليم|اخلاء|ستظهر|سيعاد|يرجع|يطلع|ايداعه|اضافه المبلغ|استلمها|استلامها)[^.\n]{0,45}خلال \S+ ?\S+/);
+    askAgainWithout(["id-update", "update-data"], /(تم|جري|نتيجه|طلبك) (تجديد|تحديث|تعديل|استلام طلبك|قبول طلبك|تاكيد موعدك|لتجديد|لتحديث)[^.\n]{0,60}/);
+    askAgainWithout(["card", "callback"], cardNumberCall, true);
+    askAgainWithout(["otp"], /(اتصل|اتصال|كلم|يبي|يقول)[^\n]{0,60}(ما عطيته|ما عطيتهم|ما عطاه|وسكر|وقفلت|سكرت)|(بعد|بسبب) ادخال الرقم السري|(^|[^ء-ي])(لا|لن|ما|عدم|بعدم|ولا) (احد )?(تشارك|تعط|يعط|تفصح|مشاركه|نطلب|يطلب|عطيت|تقم ابدا باعطاء)[^.\n]{0,60}/, !/(غيري|سوي|ارسل|ارسال|زود|تزويد|عطني|اعطني|iban|ايبان|تحويل|ادفع|رابط)/.test(norm) && links.length === 0 && phones.length === 0);
+
     // Signs that come only from an institution's number or an official link next to the word "code"
     function dropContactSigns() {
       hits = hits.filter(function (h) {
@@ -354,10 +379,10 @@
     // A normal one-time-code message: gives a code, tells you not to share it, no link. The number must sit next to
     // the word "code" (so "3000 dollars" or "Hajj 2027" is not taken for a code)
     // It is also ordinary when it only gives the code ("482913 is your code") and nothing in it asks for a code.
-    var asksForCode = K.OTP_ASKS.some(function (re) { return re.test(norm); });
+    var asksForCode = K.OTP_ASKS.some(function (re) { return re.test(norm.replace(givenCode, " ")); });
     var givesCode = GIVES_CODE.test(norm);
     var looksLikeRealCode = givesCode && !asksForCode &&
-      (/(لا تشارك|لا تعطي|لا تعط|لا تفصح|do not_share|don'?t_share|never_share|do not share|don'?t share|never share|huwag_|كسي (كو|سي|كي ساته).{0,15}(نه|مت) |شيير نه |(किसी|शेयर|साझा).{0,20}(न|ना|मत|नहीं) |(কাউকে|কারো|শেযার).{0,30} না)/.test(norm) || !hits.some(function (h) { return ["otp", "generic-greeting", "login-alert", "urgency", "phone-call-given", "link-with-ask", "callback"].indexOf(h.id) < 0; })) &&
+      (/(لا تشارك|لا تعطي|لا تعط|لا تفصح|لن (نطلب|يطلب) .{0,20}(الرمز|الكود)|do not_share|don'?t_share|never_share|do not share|don'?t share|never share|huwag_|كسي (كو|سي|كي ساته).{0,15}(نه|مت) |شيير نه |(किसी|शेयर|साझा).{0,20}(न|ना|मत|नहीं) |(কাউকে|কারো|শেযার).{0,30} না)/.test(norm) || !hits.some(function (h) { return ["otp", "generic-greeting", "login-alert", "urgency", "phone-call-given", "link-with-ask", "callback"].indexOf(h.id) < 0; })) &&
       !hits.some(function (h) { return h.id === "code-by-mistake"; }) && !asksForSomething();
     if (looksLikeRealCode && !opts.rest) {
       // Cancel only the "asks for a code" sign itself: other signs (a charity account, a fee) still count
@@ -367,6 +392,43 @@
       hits = hits.filter(function (h) { return h.id !== "otp"; });
       hits.push({ id: "real-code", weight: 0, advice: "otp",
         reason: "تبدو رسالة رمز تحقق عادية. إن لم تطلب هذا الرمز بنفسك فقد يحاول أحد دخول حسابك — لا تعطه لأحد" });
+    }
+
+    // A notice that leaves you nothing to act on but the owner's own channel: its app, its branch, its official site, the
+    // number behind your card. No other link, no person's number, no request. What it says may still be untrue, so one
+    // sign stays, and the result keeps its warning.
+    var OWN_CHANNEL = /(التطبيق|تطبيقنا|تطبيق (البنك|ابشر|نفاذ|توكلنا|سهل|هويتي|mystc)|منصه (ابشر|ايفاء|نفاذ|توكلنا)|(عبر|من خلال|في) (ابشر|سداد|ايفاء)|القنوات (البنكيه )?الرسميه|اقرب (فرع|صراف)|(ظهر|خلف|ورا|وراء) (البطاقه|بطاقتك)|الرقم الموحد)/;
+    var NOTICES = ["urgency", "fine", "login-alert", "id-update", "update-data", "generic-greeting", "parcel", "refund", "utility",
+      "suspended", "id-app-login", "customs-hold", "phone-call-given"];
+    var ownNotice = score >= 3 && !asksForSomething() && (OWN_CHANNEL.test(norm) || links.length > 0) && !(links.length === 0 && /رابط|اضغط/.test(norm)) && !/ارسال|تزويد|صوره|تيليج|تليج|تلجرام|واتس|@/.test(norm) &&
+      phones.every(function (p) { return institutionNumber(p.raw); }) && /[ء-ي]/.test(norm) &&
+      hits.every(function (h) { return NOTICES.indexOf(h.id) >= 0; });
+    if (ownNotice) {
+      hits = hits.sort(function (a, b) { return a.weight - b.weight; }).slice(0, 1);
+      hits[0] = { id: hits[0].id, weight: Math.min(hits[0].weight, 2), reason: hits[0].reason, advice: hits[0].advice };
+      score = hits[0].weight;
+      linkSigns = linkSigns.filter(function (x) { return x.weight === 0; });
+    }
+
+    // A shop's advert with a shortened link: worth a note, not a warning. Not when it speaks of a bank, a prize, an account or a
+    // job, asks for anything, or promises an unlikely discount.
+    var shopAdvert = links.length > 0 && links.every(function (l) { return l.signs.some(function (x) { return x.id === "link-short"; }); }) &&
+      /(خصم|تخفيض|عروض|عرض خاص|توصيل مجاني|التوصيل مجان|اسعار اقل)/.test(norm) &&
+      !/(بنك|مصرف|جايز|جوايز|فزت|ربحت|مبروك|بطاقت|حساب|رمز|مخالف|غرام|فاتور|استثم|راتب|وظيف|قرض|نقاط|شحنت|طرد|هويه|ارسل|سجل|سدد|سداد|قسط|ادفع|مهله|اشتراك)/.test(norm) &&
+      !/(^|\D)([89]\d|100) ?[%٪]|[%٪] ?([89]\d|100)(\D|$)/.test(norm) &&
+      hits.every(function (h) { return h.id === "urgency"; }) && linkSigns.every(function (x) { return x.id === "link-short" || x.id === "link-http"; });
+    if (shopAdvert) {
+      hits = [];
+      linkSigns = linkSigns.filter(function (x) { return x.id === "link-short"; }).map(function (x) {
+        return { id: x.id, weight: 2, params: x.params, reason: x.reason };
+      });
+      score = 2;
+    }
+
+    // The link to the family's, the class's or a clinic's own chat, with nothing else in the message
+    if (score === 3 && hits.length === 1 && hits[0].id === "chat-redirect" && linkSigns.length === 1 && linkSigns[0].id === "link-chat" &&
+        /(العايله|عايلتنا|الاهل|الرحله|المدرسه|الصف|الفصل|الجيران|الحي|عزيمه|العزيمه|التجمع|الزواج|للعيد|للجمعه|موعدك|جلستك|عياده|العياده)/.test(norm)) {
+      hits = []; score = 1;
     }
 
     // "New number" plus a request for money is the classic relative-impersonation scam
@@ -433,7 +495,7 @@
 
     // The small statistical model, last: an extra sign when the wording resembles reported scams and the message has a
     // way to act on it (a link that is not official, a number, a chat or a call). Never in a warning or a real code.
-    if (!opts.rest && opts.source !== "qr" && score < 6 &&
+    if (!opts.rest && opts.source !== "qr" && score < 6 && !ownNotice &&
         !hits.some(function (h) { return h.id === "warning-about-scam" || h.id === "real-code"; }) &&
         (links.some(function (l) { return !l.official && !l.restricted; }) || phones.length > 0 || HOOK.test(norm)) && K.modelSays(text)) {
       score += 3;
@@ -583,7 +645,7 @@
   K.checkPart = checkPart;
 
   var api = { check: check, normalize: normalize, extractLinks: extractLinks,
-              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, MAX_TOTAL: MAX_TOTAL, warningText: warningText, maskPersonal: maskPersonal, reportText: reportText, modelFeatures: K.modelFeatures, modelScore: K.modelScore, parseChat: parseChat, RULES: RULES, findPhones: findPhones, qrInfo: qrInfo, regionName: regionName, version: "0.17.0" };
+              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, MAX_TOTAL: MAX_TOTAL, warningText: warningText, maskPersonal: maskPersonal, reportText: reportText, modelFeatures: K.modelFeatures, modelIsArabic: K.modelIsArabic, modelScore: K.modelScore, parseChat: parseChat, RULES: RULES, findPhones: findPhones, qrInfo: qrInfo, regionName: regionName, version: "0.17.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Kashif = api;
 })(typeof self !== "undefined" ? self : this);

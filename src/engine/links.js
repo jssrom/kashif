@@ -180,7 +180,7 @@
   var BRANDS = ["paypal", "apple", "icloud", "amazon", "netflix", "whatsapp", "google", "microsoft", "outlook",
     "facebook", "instagram", "tiktok", "snapchat", "dhl", "aramex", "fedex", "ups", "usps", "smsa",
     "omanpost", "omantel", "ooredoo", "vodafone", "bankmuscat", "nbo", "bankdhofar", "sohar", "ahlibank",
-    "alizz", "etisalat", "stc", "zain", "batelco", "emiratespost", "saudipost", "absher", "visa", "mastercard",
+    "alizz", "etisalat", "stc", "mystc", "stcpay", "stcbank", "zain", "mobily", "alrajhi", "nafath", "tawakkalna", "efaa", "batelco", "emiratespost", "saudipost", "absher", "visa", "mastercard",
     "emirates", "qatarairways", "omanair", "salamair", "talabat", "noon", "careem", "uber", "binance"];
 
   // Official sites of those names (checked by hand; add only domains you have verified).
@@ -199,6 +199,9 @@
     sohar: ["soharinternational.com"], ahlibank: ["ahlibank.om"], alizz: ["alizzislamic.com", "alizzislamic.om"],
     rop: ["rop.gov.om"], emirates: ["emirates.com"], qatarairways: ["qatarairways.com"], omanair: ["omanair.com"],
     salamair: ["salamair.com"], talabat: ["talabat.com"], noon: ["noon.com"], careem: ["careem.com"], uber: ["uber.com"],
+    // Saudi sites, checked in December 2026: the operators' and the post's own pages; absher.sa as named by the platform itself
+    zain: ["zain.com"], stc: ["stc.com.sa"], absher: ["absher.sa"], saudipost: ["splonline.com.sa"], mobily: ["mobily.com.sa"],
+    alrajhi: ["alrajhibank.com.sa", "alrajhibank.com.jo"], efaa: ["efaa.sa"], smsa: ["smsaexpress.com"], tamara: ["tamara.co"], tabby: ["tabby.ai"], stcbank: ["stcbank.com.sa", "stcpay.com.sa"],
     binance: ["binance.com"], visa: ["visa.com"], mastercard: ["mastercard.com"]
   };
   var OFFICIAL_OWNER = {};
@@ -208,7 +211,7 @@
   var CHAT_HOSTS = ["wa.me", "api.whatsapp.com", "chat.whatsapp.com", "t.me", "telegram.me", "telegram.dog"];
 
   // Ordinary words that are one letter away from a brand name
-  var NOT_LOOKALIKE = ["career", "careers", "apply", "solar", "ample", "uber", "noon", "amazonia",
+  var NOT_LOOKALIKE = ["mobile", "mobiles", "mobil", "mobility", "career", "careers", "apply", "solar", "ample", "uber", "noon", "amazonia",
     "finance", "financial", "salama", "omanoil", "omanport", "omanports", "omanhotel", "omanhotels", "omanfair", "omani", "omania", "mantel", "emirate", "emirati"];
 
   function editDistance(a, b) {

@@ -131,7 +131,7 @@ test("marked parts say which sign marked them", () => {
 
 test("the small model only adds a sign, never in a warning or a real code, and says so in every language", () => {
   const src = read("src/engine/model.js");
-  assert.ok(src.length < 16000, "the model stays small");
+  assert.ok(src.length < 22000, "the model stays small (two tables: Arabic, and the other languages)");
   for (const t of C.LEGIT) assert.ok(!ids(t).includes("model"), t);
   assert.ok(ids("Notice: we could not process your toll balance, kindly settle it using the link toll-balance.example/x").length >= 0);
   for (const l of LANGS) assert.ok(l === "ar" || I18N[l].reasons.model, l);

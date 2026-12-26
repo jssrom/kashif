@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+**Arabic scams, Gulf and Egyptian wording.** On messages not used for learning: real Arabic scams caught 76% (from 61%, 38 messages),
+those written by other authors 82% (from 71%, 294 messages). Details and limits: `docs/measuring.md`.
+
+- **Newly recognised:** "extra salary without leaving your job", a lawsuit in your name, a parcel that needs a new address, a code that
+  is about to arrive or "reached you by mistake", a password or a photo of the card, guaranteed monthly profit, a job you pay to
+  join, a relative or a boss who needs money or gift cards, and transfers to a wallet, Vodafone Cash or InstaPay.
+- **Fewer false alarms:** ordinary Arabic notices are wrongly flagged less than half as often (8%, from 20%).
+  - A notice that sends you only to the owner's own app, branch, official site or the number behind your card is no longer called a scam.
+    It still is when it holds a stranger's link or number, or asks for something.
+  - A shop's advert with a shortened link gets a note about the link, not a warning.
+  - "Arrives within 2 days" is not a deadline, "your data was updated" is not a request, and "they asked for my PIN and I refused" is
+    not asking for it.
+- **Official sites:** Zain's Saudi site was called an imitation of Zain. Zain, stc, STC Bank, Mobily, Absher, Efaa, Saudi Post, SMSA,
+  Al Rajhi Bank, Tamara and Tabby are now known, and names that imitate Mobily, Al Rajhi, Nafath, Tawakkalna and Efaa are caught.
+- The small model has a table of its own for Arabic (`docs/model.md`). Results in the other languages are the same as in 0.17.0.
+
 ## 0.17.0 — 2026-12-26
 
 **A small statistical model, on the device.** It adds one sign when the wording resembles scam messages that people reported

@@ -162,6 +162,8 @@ export function regionName(lang: string, region: string): string;
 /** The words of a text as the small model sees them: how many, and their numbers in its table */
 export function modelFeatures(text: string): { words: number; ids: number[] };
 /** How much the wording resembles reported scams; 0 is even odds. See docs/model.md */
+/** Whether the Arabic table of the model is used for this text: mostly Arabic letters, and none that only Urdu uses. */
+export function modelIsArabic(text: string): boolean;
 export function modelScore(text: string): number;
 /** The scam patterns */
 export const RULES: Rule[];
