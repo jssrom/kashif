@@ -54,22 +54,20 @@
       use.unshift(i);
     }
     var best = null, bestRun = [], mine = Object.create(null), links = [], phones = [];
-    function consider(run) {
-      var text = run.map(function (k) { return msgs[k].text; }).join("\n");
-      var r = checkFull(text, options);
-      // A longer run counts only when it says more than its messages do alone
-      if (!best || r.score > best.score) { best = r; bestRun = run; }
-      return r;
-    }
+    // Each different text is checked once ("ok" can come a hundred times), so a chat of thousands of messages stays quick
+    var done = Object.create(null);
+    function one(k) { var t = msgs[k].text; return done[t] || (done[t] = checkFull(t, options)); }
+    function says(k) { return one(k).reasons.some(function (x) { return x.weight > 0; }); }
     use.forEach(function (k) {
       if (msgs[k].who === me) return;
-      var r = consider([k]);
+      var r = one(k);
+      if (!best || r.score > best.score) { best = r; bestRun = [k]; }
       r.links.forEach(function (l) { if (links.length < 8 && !links.some(function (x) { return x.host === l.host && x.real === l.real; })) links.push(l); });
       r.phones.forEach(function (p) { if (phones.length < 8 && !phones.some(function (x) { return x.number === p.number; })) phones.push(p); });
       // A warning or a real code says "code" and "bank" too; it is not a piece of a scam
       if (r.reasons.some(function (x) { return x.id === "warning-about-scam" || x.id === "real-code"; })) return;
       var run = mine[msgs[k].who] = (mine[msgs[k].who] || []).concat(k).slice(-CHAT_RUN);
-      if (run.length > 1 && run[run.length - 1] - run[0] < 12) {
+      if (run.length > 1 && run[run.length - 1] - run[0] < 12 && run.some(says)) {
         // Only what makes a combined scam: signs from different messages that belong together
         var joined = checkFull(run.map(function (x) { return msgs[x].text; }).join("\n"), options);
         if (joined.score > best.score && joined.reasons.some(function (x) { return CHAT_COMBOS.indexOf(x.id) >= 0; })) { best = joined; bestRun = run; }
@@ -77,8 +75,9 @@
     });
     if (!best) best = checkFull("", options);
     // The long scam is one person's: the result shows that person's message, not someone else's signs
-    var esc = chatEscalation(chat, me);
-    if (esc && (!bestRun.length || msgs[bestRun[0]].who !== esc.who || bestRun[bestRun.length - 1] < esc.money - 1)) { bestRun = [esc.money - 1]; best = checkFull(msgs[esc.money - 1].text, options); }
+    var esc = chatEscalation(chat, me, one);
+    if (esc && (!bestRun.length || msgs[bestRun[0]].who !== esc.who || bestRun[bestRun.length - 1] < esc.money - 1)) { bestRun = [esc.money - 1]; best = one(esc.money - 1); }
+    best = Object.assign({}, best, { reasons: best.reasons.slice() });      // a copy: what follows adds to it
     // The place of each marked part in the original text
     var starts = [], len = 0;
     bestRun.forEach(function (k) { starts.push([len, k]); len += msgs[k].text.length + 1; });
@@ -108,7 +107,7 @@
     if (best.level !== "unclear" && bestRun.length) {
       // Which message raised it: of a run, the one with the most signs by itself
       var top = bestRun[bestRun.length - 1], high = -1;
-      bestRun.forEach(function (k) { var sc = checkPart(msgs[k].text, options).score; if (sc > high) { high = sc; top = k; } });
+      bestRun.forEach(function (k) { var sc = one(k).score; if (sc > high) { high = sc; top = k; } });
       best.chat.flagged = { number: top + 1, who: msgs[top].who, text: msgs[top].text, from: bestRun[0] + 1, to: bestRun[bestRun.length - 1] + 1 };
     }
     return best;

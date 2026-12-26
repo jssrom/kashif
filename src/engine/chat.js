@@ -51,14 +51,15 @@
   var CHAT_WHO = /(who('?s| is| are) (this|that|you)|do i know you|wrong number|من معي|من معاي|من انت|مين معي|مين معاي|منو معي|منو انت|من انتي|رقم غلط|الرقم غلط|غلطان|کون (ہے|ہیں|ہو)|कौन (है|हैं|हो|बोल)|আপনি কে|কে আপনি|sino (ka|po|to|ito))/;
   CHAT_WHO = new RegExp(K.foldWithMap(CHAT_WHO.source, true).text);   // letters written as the folded text has them
   // Messages checked one by one (the first 200)
-  function chatEscalation(chat, me) {
+  /** @param {any} chat @param {string | null} me @param {(i: number) => any} check the result of message i by itself */
+  function chatEscalation(chat, me, check) {
     var first = Object.create(null), found = null, prev = null;
     chat.messages.slice(0, 200).some(function (m, i) {
       var text = normalize(m.text).trim();
       if (CHAT_WHO.test(text) && prev && prev !== m.who) { if (first[prev]) first[prev].stranger = true; }
       prev = m.who;
       if (m.who === me) return false;
-      var ids = K.checkPart(m.text).reasons.map(function (x) { return x.id; });
+      var ids = check(i).reasons.map(function (x) { return x.id; });
       var f = first[m.who], wrong = ids.indexOf("wrong-number") >= 0;
       if (wrong || (!f && CHAT_OPENER.test(text))) { first[m.who] = { at: f ? f.at : i, stranger: wrong || !!(f && f.stranger) || /^[+\d][\d ()\-]{6,}$/.test(m.who) }; return false; }
       // A greeting from family followed by "send me 20 rials" is ordinary: only a stranger's hello counts
