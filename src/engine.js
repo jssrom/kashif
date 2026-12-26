@@ -17,8 +17,8 @@
 
   // The engine's parts (src/engine/*.js), in order; each adds what it defines to K
   var K = {};
-  var PARTS = ["text", "rules", "links", "advice", "phones", "chat"];
-  var loaded = typeof module !== "undefined" && module.exports ? [require("./engine/text.js"), require("./engine/rules.js"), require("./engine/links.js"), require("./engine/advice.js"), require("./engine/phones.js"), require("./engine/chat.js")]
+  var PARTS = ["text", "rules", "links", "advice", "phones", "chat", "model"];
+  var loaded = typeof module !== "undefined" && module.exports ? [require("./engine/text.js"), require("./engine/rules.js"), require("./engine/links.js"), require("./engine/advice.js"), require("./engine/phones.js"), require("./engine/chat.js"), require("./engine/model.js")]
     : PARTS.map(function (n) { return (root.KashifParts || {})[n]; });
   loaded.forEach(function (part, i) { if (!part) throw new Error("Kashif: src/engine/" + PARTS[i] + ".js is not loaded"); part(K); });
   var foldWithMap = K.foldWithMap, joinSpacedLetters = K.joinSpacedLetters, RULES = K.RULES, findLinks = K.findLinks, WORDISH_RE = K.WORDISH_RE, LATIN_RE = K.LATIN_RE, GRCY_RE = K.GRCY_RE, analyseLink = K.analyseLink, ADVICE = K.ADVICE, AFTER_CLICK = K.AFTER_CLICK, regionName = K.regionName, findPhones = K.findPhones, params = K.params, qrInfo = K.qrInfo, parseChat = K.parseChat, chatEscalation = K.chatEscalation;
@@ -179,6 +179,9 @@
     return kept.join("\n");
   }
 
+  // A way to act on the message: a long number, a chat app, "call", "reply", "link"
+  var HOOK = /\d[\d \-]{6,20}\d|whats ?app|telegram|viber|wa\.me|\breply\b|\bcall\b|\blink\b|واتس|تيليج|تلجرام|اتصل|تواصل|راسل|رابط/;
+
   /** @param {string} message @param {any} [options] @returns {Result} */
   function checkPart(message, options) {
     var opts = options || {};
@@ -328,7 +331,7 @@
     // Requests to act. Negated verbs ("never send", «لا ترسل») are removed first: they are warnings.
     var REQUEST_EN = /\b(send|reply|forward|share|give|tell|enter|type|confirm|text|click|tap|open|call|dial|pay|transfer|install|scan)\b[^.!?\n]{0,30}\b(code|otp|pin|password|card|number|details|yes|no|it|link|here|now|app|amount|fee|money)\b/;
     var REQUEST_AR = /(^|\s)[وف]?(ارسل|ارسلي|ارسله|ارسلها|ارسلوا|ابعث|ابعثه|ابعت|ابعتلي|ابعته|ابعتهولي|اعطني|عطني|عطيني|اعطيني|ادخل|اكتب|حول|حولي|حولوا|زودنا|رد|ردي|ردوا|اعد|قلي|قولي|قوليلي|خبرني|دزلي|دزه|صيفط|صيفطو|صيفطه|صيفطلي|رجعه|رجعيه|اضغط|افتح|سجل|حدث|فعل|ادفع|سدد|ثبت|حمل|امسح|اتصل|اتصلي|كلمنا|تواصل|راسلنا)(\s|$)|(ترسله|ترسلها|ترسلولي|تبعتهولي|تبعتلي|تدزلي|تدزه|تصيفطو|تصيفطهولي|تعطيني|تعطيهولي|تقولي|تقللي|تخبرني|تحولي)(\s|$|[؟?،,.])/;
-    var normReq = withoutContacts(norm).replace(/(don'?t|do not|never|not)[ _]\S+/g, " ").replace(/(^|\s)(لا|لن|ما|ماتش|متش|مش)\s\S+/g, " ");
+    var normReq = withoutContacts(norm).replace(/(اذا|لو|ان|من|حين|عندما) (اتصل|كلمك|راسلك|ارسل)(?= )/g, " ").replace(/\bif (some|any)(one|body) (calls?|asks?|texts?)\b/g, " ").replace(/(don'?t|do not|never|not)[ _]\S+/g, " ").replace(/(^|\s)(لا|لن|ما|ماتش|متش|مش)\s\S+/g, " ");
     var REQUEST_VERB = { test: function (/** @type {string} */ _s) { return REQUEST_EN.test(normReq) || REQUEST_AR.test(normReq); } };
     var CALL_NUMBER = /(اتصل|اتصلي|اتصلوا|كلمنا|كلمني|تواصل|راسلنا|واتساب|call|dial|ring|contact|whatsapp|text)[^\d\n]{0,25}(\+|00)?\d[\d \-]{6,}/;
     var MONEY_IDS = ["money", "gift-card", "small-fee", "upfront-fee", "deposit-first", "safe-account", "money-mule"];
@@ -425,6 +428,16 @@
         hits.push({ id: "warning-about-scam", weight: 0, advice: "general",
           reason: "تبدو رسالة تحذير من احتيال، وليست احتيالًا بنفسها" });
       }
+    }
+
+    // The small statistical model, last: an extra sign when the wording resembles reported scams and the message has a
+    // way to act on it (a link that is not official, a number, a chat or a call). Never in a warning or a real code.
+    if (!opts.rest && opts.source !== "qr" && score < 6 &&
+        !hits.some(function (h) { return h.id === "warning-about-scam" || h.id === "real-code"; }) &&
+        (links.some(function (l) { return !l.official && !l.restricted; }) || phones.length > 0 || HOOK.test(norm)) && K.modelSays(text)) {
+      score += 3;
+      hits.push({ id: "model", weight: 3, advice: "general",
+        reason: "صياغة الرسالة تشبه رسائل احتيال حقيقية بلّغ عنها الناس (تقدير إحصائي على جهازك)" });
     }
 
     var level = levelOf(score);
@@ -567,7 +580,7 @@
   K.checkPart = checkPart;
 
   var api = { check: check, normalize: normalize, extractLinks: extractLinks,
-              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, MAX_TOTAL: MAX_TOTAL, warningText: warningText, maskPersonal: maskPersonal, reportText: reportText, parseChat: parseChat, RULES: RULES, findPhones: findPhones, qrInfo: qrInfo, regionName: regionName, version: "0.16.0" };
+              analyseLink: analyseLink, realDomain: realDomain, lookalikeOf: lookalikeOf, MAX_INPUT: MAX_INPUT, MAX_TAIL: MAX_TAIL, MAX_TOTAL: MAX_TOTAL, warningText: warningText, maskPersonal: maskPersonal, reportText: reportText, modelFeatures: K.modelFeatures, modelScore: K.modelScore, parseChat: parseChat, RULES: RULES, findPhones: findPhones, qrInfo: qrInfo, regionName: regionName, version: "0.16.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Kashif = api;
 })(typeof self !== "undefined" ? self : this);

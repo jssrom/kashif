@@ -1,5 +1,5 @@
 /*
- * Kashif engine, part 6 of 7: A whole conversation copied or exported from WhatsApp.
+ * Kashif engine, part 6 of 8: A whole conversation copied or exported from WhatsApp.
  * Loaded before src/engine.js in the page (index.html) and the offline cache (sw.js);
  * in Node, src/engine.js requires it. Each part adds what it defines to K, the engine's shared parts.
  */

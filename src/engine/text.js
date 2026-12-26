@@ -1,5 +1,5 @@
 /*
- * Kashif engine, part 1 of 7: Text folding: how Arabic, look-alike letters, digits and hidden characters are made comparable.
+ * Kashif engine, part 1 of 8: Text folding: how Arabic, look-alike letters, digits and hidden characters are made comparable.
  * Loaded before src/engine.js in the page (index.html) and the offline cache (sw.js);
  * in Node, src/engine.js requires it. Each part adds what it defines to K, the engine's shared parts.
  */

@@ -1480,6 +1480,16 @@
   };
   Object.keys(ADD15).forEach(function (lang) { Object.assign(I18N[lang].reasons, ADD15[lang]); });
 
+  // v0.17: links that pass you on to another site, and the statistical model's sign (Arabic comes from the engine)
+  var ADD17 = {
+    en: { "link-redirect": "The link starts with «{host}» but it sends you on to another site: «{real}»", "model": "The wording resembles real scam messages that people reported (a statistical estimate made on your device)" },
+    ur: { "link-redirect": "لنک «{host}» سے شروع ہوتا ہے لیکن آپ کو دوسری سائٹ پر لے جاتا ہے: «{real}»", "model": "پیغام کے الفاظ ان اصل فراڈ پیغامات سے ملتے جلتے ہیں جن کی لوگوں نے اطلاع دی (آپ کے فون پر لگایا گیا اندازہ)" },
+    hi: { "link-redirect": "लिंक «{host}» से शुरू होता है लेकिन आपको दूसरी साइट पर ले जाता है: «{real}»", "model": "मैसेज के शब्द उन असली धोखाधड़ी वाले मैसेज जैसे हैं जिनकी लोगों ने शिकायत की (आपके फ़ोन पर लगाया गया अनुमान)" },
+    tl: { "link-redirect": "Nagsisimula ang link sa «{host}» pero dinadala ka sa ibang site: «{real}»", "model": "Kahawig ng pagkakasulat nito ang mga totoong scam message na ini-report ng mga tao (tantiya na ginawa sa phone mo)" },
+    bn: { "link-redirect": "লিংকটি «{host}» দিয়ে শুরু হলেও আপনাকে অন্য সাইটে নিয়ে যায়: «{real}»", "model": "মেসেজের ভাষা মানুষের জানানো আসল প্রতারণার মেসেজের মতো (আপনার ফোনেই করা একটি অনুমান)" }
+  };
+  Object.keys(ADD17).forEach(function (lang) { Object.assign(I18N[lang].reasons, ADD17[lang]); });
+
   // v0.9: link to the guide pages (in Arabic)
   var ADD9 = { ar: "أشهر رسائل الاحتيال وكيف تكشفها", en: "Common scam messages and how to spot them", ur: "عام دھوکہ دہی کے پیغامات اور انہیں کیسے پہچانیں",
     hi: "धोखाधड़ी के आम मैसेज और उन्हें पहचानने के तरीके", tl: "Karaniwang scam message at paano ito makikilala", bn: "প্রচলিত প্রতারণার মেসেজ ও কীভাবে চিনবেন" };
